@@ -2000,8 +2000,88 @@ function appliquerZoom() {
     document.getElementById('zoomSlider').value = Math.round(zoomLevel * 100);
     redessinerZonesEdition();
 }
-function zoomIn() { if (!imgNaturalW) return; zoomLevel = Math.min(3, zoomLevel + 0.01); appliquerZoom(); }
-function zoomOut() { if (!imgNaturalW) return; zoomLevel = Math.max(0.15, zoomLevel - 0.01); appliquerZoom(); }
+// ➕ / ➖ : un appui = 25 % de plus ou de moins (avant : 1 %, imperceptible),
+// en gardant le centre de la partie visible au même endroit.
+function zoomIn() { zoomAutourDe(zoomLevel * 1.25); }
+function zoomOut() { zoomAutourDe(zoomLevel / 1.25); }
+
+// Change le zoom en gardant fixe, à l'écran, le point de l'image situé en
+// (ecranX, ecranY) — par défaut le centre de la partie visible du cadre.
+function zoomAutourDe(nouveauZoom, ecranX, ecranY) {
+    const img = canvasEl.querySelector('img');
+    if (!img || !imgNaturalW) return;
+    const wrapper = document.querySelector('.wrapper-canvas');
+    const avant = img.getBoundingClientRect();
+    if (ecranX === undefined) {
+        const w = wrapper.getBoundingClientRect();
+        ecranX = Math.max(avant.left, w.left) + Math.min(avant.width, w.width) / 2;
+        ecranY = (Math.max(avant.top, 0) + Math.min(avant.bottom, window.innerHeight)) / 2;
+    }
+    const fx = (ecranX - avant.left) / avant.width;
+    const fy = (ecranY - avant.top) / avant.height;
+    zoomLevel = Math.max(0.15, Math.min(3, nouveauZoom));
+    appliquerZoom();
+    const apres = img.getBoundingClientRect();
+    wrapper.scrollLeft += (apres.left + fx * apres.width) - ecranX;
+    window.scrollBy(0, (apres.top + fy * apres.height) - ecranY);
+}
+
+/* ── Zoom et déplacement à deux doigts (iPad), pincement du trackpad (Mac) ──
+   Un doigt trace une zone ; deux doigts pincent pour zoomer et glissent pour
+   se déplacer dans l'image zoomée. */
+let pincement = null;
+
+function centreEtEcart(touches) {
+    const a = touches[0], b = touches[1];
+    return {
+        x: (a.clientX + b.clientX) / 2,
+        y: (a.clientY + b.clientY) / 2,
+        d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) || 1
+    };
+}
+
+function annulerTraceEnCours() {
+    drawing = false;
+    if (currentRect) { currentRect.remove(); currentRect = null; }
+    if (svgApercu) { svgApercu.remove(); svgApercu = null; }
+    cheminLibre = [];
+}
+
+function debutPincement(e) {
+    const c = centreEtEcart(e.touches);
+    pincement = { zoom0: zoomLevel, d0: c.d, x: c.x, y: c.y };
+}
+
+function suitePincement(e) {
+    if (!pincement) debutPincement(e);
+    const c = centreEtEcart(e.touches);
+    // Déplacement : on fait suivre l'image au milieu des deux doigts.
+    const wrapper = document.querySelector('.wrapper-canvas');
+    wrapper.scrollLeft -= c.x - pincement.x;
+    window.scrollBy(0, -(c.y - pincement.y));
+    pincement.x = c.x; pincement.y = c.y;
+    // Zoom : proportionnel à l'écartement des doigts, autour de leur milieu.
+    const cible = pincement.zoom0 * c.d / pincement.d0;
+    if (Math.abs(cible - zoomLevel) / zoomLevel > 0.01) zoomAutourDe(cible, c.x, c.y);
+}
+
+window.addEventListener('touchend', (e) => {
+    if (pincement && (!e.touches || e.touches.length < 2)) pincement = null;
+});
+
+// Mac : pincement du trackpad (Chrome/Firefox → molette + Ctrl, Safari → gesture*).
+canvasEl.addEventListener('wheel', (e) => {
+    if (!e.ctrlKey) return;
+    e.preventDefault();
+    zoomAutourDe(zoomLevel * Math.exp(-e.deltaY * 0.01), e.clientX, e.clientY);
+}, { passive: false });
+let zoomDebutGeste = 1;
+canvasEl.addEventListener('gesturestart', (e) => { e.preventDefault(); zoomDebutGeste = zoomLevel; });
+canvasEl.addEventListener('gesturechange', (e) => {
+    e.preventDefault();
+    if (pincement) return; // iPad : déjà géré par les événements tactiles
+    zoomAutourDe(zoomDebutGeste * e.scale, e.clientX, e.clientY);
+});
 function zoomDepuisCurseur(valeurPourcent) { if (!imgNaturalW) return; zoomLevel = Math.max(0.15, Math.min(3, valeurPourcent / 100)); appliquerZoom(); }
 function zoomReset() {
     if (!imgNaturalW) return;
@@ -2034,7 +2114,13 @@ function handleStart(e) {
     if (e.target && e.target.closest && e.target.closest('.rect-label')) return;
     if (e.type === 'touchstart') {
         e.preventDefault();
-        if (e.touches.length >= 2) return; // on ignore le multi-doigts : zoom uniquement via les boutons
+        if (e.touches.length >= 2) {
+            // Deuxième doigt posé : ce n'est plus un tracé mais un zoom/déplacement.
+            annulerTraceEnCours();
+            debutPincement(e);
+            return;
+        }
+        if (pincement) return;
     }
     const p = posRelative(e);
     startX = p.x; startY = p.y; drawing = true;
@@ -2066,7 +2152,7 @@ function handleStart(e) {
 }
 
 function handleMove(e) {
-    if (e.type === 'touchmove' && e.touches.length >= 2) { e.preventDefault(); return; }
+    if (e.type === 'touchmove' && e.touches.length >= 2) { e.preventDefault(); suitePincement(e); return; }
     if (!drawing) return;
     if (e.type === 'touchmove') e.preventDefault();
     const p = posRelative(e);
