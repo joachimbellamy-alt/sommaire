@@ -174,6 +174,10 @@ main{padding:14px 16px;max-width:800px;margin:0 auto;}
 .feuille-indice-btn{flex:1;padding:14px;border-radius:12px;border:none;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit;-webkit-appearance:none;appearance:none;}
 .feuille-indice-btn.effacer{background:#FFEBEA;color:#FF3B30;}
 .feuille-indice-btn.enregistrer{background:#007AFF;color:#fff;}
+.propos-indice-texte{font-size:14px;color:#3C3C43;text-align:center;margin:-6px 0 12px;line-height:1.4;}
+.propos-indice-rappel{background:#F2F2F7;border-radius:12px;padding:10px 12px;margin-bottom:12px;text-align:center;font-size:14px;line-height:1.4;max-height:30vh;overflow:auto;white-space:pre-line;}
+.propos-indice-question{font-weight:600;color:#1C1C1E;}
+.propos-indice-reponse{color:#3C3C43;margin-top:4px;}
 #infoEdition{color:var(--gris-texte);font-size:12px;margin-bottom:10px;}
 #infoEdition strong{color:var(--texte);}
 
@@ -1499,6 +1503,24 @@ body.filtre-actif .masque:not(.due){display:none;}
         <div class="feuille-indice-actions">
             <button type="button" class="feuille-indice-btn effacer" onclick="effacerFeuilleIndiceZone()">🗑 Effacer</button>
             <button type="button" class="feuille-indice-btn enregistrer" onclick="validerFeuilleIndiceZone()">✓ Enregistrer</button>
+        </div>
+    </div>
+</div>
+
+<!-- Proposition d'indice quand une flashcard résiste (2 difficultés de suite) -->
+<div id="feuilleProposIndice" class="feuille-indice-zone" style="display:none;">
+    <div class="feuille-indice-boite">
+        <div class="sheet-handle-bar"></div>
+        <div class="feuille-indice-titre">💡 Cette carte te résiste</div>
+        <div class="propos-indice-texte">Écris-toi un indice pour la prochaine fois : un mot-clé, une image, une astuce… sans recopier la réponse.</div>
+        <div class="propos-indice-rappel" id="proposIndiceRappel"></div>
+        <div class="feuille-indice-ligne">
+            <input type="text" id="proposIndiceChamp" class="feuille-indice-input" placeholder="Ex : ça me fait penser à…" onkeydown="if(event.key==='Enter'){this.blur();fermerPropositionIndiceFlash(true);}">
+            <button type="button" class="btn-media btn-dictee" title="Dicter au micro" onclick="demarrerDictee(document.getElementById('proposIndiceChamp'), this)">🎤</button>
+        </div>
+        <div class="feuille-indice-actions">
+            <button type="button" class="feuille-indice-btn" style="background:#F2F2F7;color:#1C1C1E;" onclick="fermerPropositionIndiceFlash(false)">Plus tard</button>
+            <button type="button" class="feuille-indice-btn enregistrer" onclick="fermerPropositionIndiceFlash(true)">✓ Enregistrer</button>
         </div>
     </div>
 </div>

@@ -110,6 +110,24 @@ function majEchecsConsecutifs(etat, bon) {
     etat.echecsConsecutifs = bon ? 0 : (etat.echecsConsecutifs || 0) + 1;
     etat.difficile = etat.echecsConsecutifs >= 3;
 }
+
+/* ── Indice proposé quand une zone ou une carte résiste ──
+   Plutôt que de demander un indice à la création (on ne sait pas encore ce
+   qui posera problème), l'app le propose après 2 difficultés de suite
+   (✗ ou 〜, "Aucune idée" ou "Incomplète"), seulement s'il n'y a pas déjà
+   d'indice. "Plus tard" : on ne redemande pas pendant cette session. */
+const SEUIL_DIFFICULTES_INDICE = 2;
+const indicesReportesSession = new Set();
+
+function majDifficultesConsecutives(etat, reussi) {
+    etat.difficultesConsecutives = reussi ? 0 : (etat.difficultesConsecutives || 0) + 1;
+}
+
+function doitProposerIndice(etat, aDejaUnIndice, cleSession) {
+    return !aDejaUnIndice
+        && (etat.difficultesConsecutives || 0) >= SEUIL_DIFFICULTES_INDICE
+        && !indicesReportesSession.has(cleSession);
+}
 const canvasEl = document.getElementById('zoneCanvas');
 
 /* ---------------- Stockage (IndexedDB, avec repli et migration depuis localStorage) ---------------- */
@@ -312,7 +330,7 @@ const TUTORIEL_CONTENU = {
             'Crée une nouvelle fiche → choisis "Cours masqué"',
             'Tape 📷 Photo pour prendre une photo de ton cours ou en importer une depuis tes photos, ou 📄 PDF pour importer un PDF',
             'Appuie et glisse sur l\'image pour créer une zone à mémoriser',
-            'Tape sur le 💡 d\'une zone pour ajouter un indice',
+            'Si tu veux, touche le numéro d\'une zone pour lui ajouter un indice. Sinon, l\'app te proposera d\'en écrire un si la zone te pose problème',
             'Tape "🧠 Réviser maintenant" quand tu as fini',
         ] },
         { section: 'Réviser', etapes: [
@@ -2211,8 +2229,6 @@ function handleEnd(e) {
         majCompteurZonesEdition();
         masquerOnboardingZone();
         sauvegarderSupports();
-        // Propose tout de suite d'ajouter un indice à la zone qui vient d'être tracée.
-        ouvrirBulleIndice(null, pageEnCours().zones.length - 1);
         return;
     }
 
@@ -2240,8 +2256,6 @@ function handleEnd(e) {
     majCompteurZonesEdition();
     masquerOnboardingZone();
     sauvegarderSupports();
-    // Propose tout de suite d'ajouter un indice à la zone qui vient d'être tracée.
-    ouvrirBulleIndice(null, pageEnCours().zones.length - 1);
 }
 
 canvasEl.addEventListener('mousedown', handleStart);
@@ -2758,6 +2772,7 @@ function declarer(masque, resultat) {
     masque.classList.add(bon ? 'correcte' : moyen ? 'moyenne' : 'incorrecte');
     const cle = masque.dataset.cle;
     majEchecsConsecutifs(etatRevision[cle], bon || moyen);
+    majDifficultesConsecutives(etatRevision[cle], bon);
     const qualiteZone = bon ? 5 : moyen ? 4 : 0;
     appliquerSM2(etatRevision[cle], qualiteZone);
     sauvegarderSupports();
@@ -2765,6 +2780,48 @@ function declarer(masque, resultat) {
     haptic(bon ? 'success' : moyen ? 'light' : 'error');
     afficherToast(bon, document.querySelectorAll('#conteneurImage .masque').length);
     actualiserAffichageRevision();
+
+    const e = etatRevision[cle];
+    const z = pageEnCours().zones[parseInt(cle.split('_')[1], 10)];
+    const aUnIndice = !!(z && z.indice) || !!e.indicePerso || !!(e.indicePersoAudio && e.indicePersoAudio.length > 100);
+    const cleSession = supportActif.id + ':' + cle;
+    if (doitProposerIndice(e, aUnIndice, cleSession)) proposerIndiceZone(masque, cleSession);
+}
+
+// Propose, dans la bulle collée à la zone, d'écrire un indice personnel.
+function proposerIndiceZone(masque, cleSession) {
+    const bulle = masque.querySelector('.bulle-indice-zone');
+    if (!bulle) return;
+    const cle = masque.dataset.cle;
+    bulle.textContent = '';
+    const texte = document.createElement('div');
+    texte.className = 'bulle-indice-ligne';
+    texte.textContent = '💡 Cette zone te résiste. Écris-toi un indice pour la prochaine fois ?';
+    bulle.appendChild(texte);
+    const actions = document.createElement('div');
+    actions.className = 'bulle-indice-actions';
+    const btnPlusTard = document.createElement('button');
+    btnPlusTard.type = 'button';
+    btnPlusTard.textContent = 'Plus tard';
+    btnPlusTard.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        indicesReportesSession.add(cleSession);
+        masque.classList.remove('indice-visible');
+    });
+    const btnEcrire = document.createElement('button');
+    btnEcrire.type = 'button';
+    btnEcrire.textContent = '✏️ Écrire un indice';
+    btnEcrire.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        masque.classList.remove('indice-visible');
+        const z = pageEnCours().zones[parseInt(cle.split('_')[1], 10)];
+        ouvrirFeuilleIndicePerso(cle, z && z.indice);
+    });
+    actions.appendChild(btnPlusTard);
+    actions.appendChild(btnEcrire);
+    bulle.appendChild(actions);
+    document.querySelectorAll('#conteneurImage .masque.indice-visible').forEach(m => m.classList.remove('indice-visible'));
+    masque.classList.add('indice-visible');
 }
 
 function actualiserAffichageRevision() {
@@ -5088,6 +5145,7 @@ function evaluerFlash(resultat) {
     const bon = resultat === 'satisfaisant' || resultat === 'maitrise' || resultat === 'oui';
     const moyen = resultat === 'fragile' || resultat === 'moyen';
     majEchecsConsecutifs(etat, bon || moyen);
+    majDifficultesConsecutives(etat, bon);
     // Qualité SM-2 : maîtrise=5, satisfaisant=4, fragile=2, insuffisant=0
     const qualite = (resultat === 'maitrise') ? 5
                   : (resultat === 'satisfaisant' || resultat === 'oui') ? 4
@@ -5127,12 +5185,65 @@ function evaluerFlash(resultat) {
         ecrireTexteRiche(bandeau, texteBandeau);
     }
     bandeau.style.display = '';
+
+    const carteEval = item.support.cartes[item.idx];
+    const aUnIndice = !!(carteEval.indice || carteEval.indiceAudio || etat.indicePerso || etat.indicePersoAudio);
+    const cleSession = item.support.id + ':' + cleEtat;
+    if (doitProposerIndice(etat, aUnIndice, cleSession)) {
+        // On attend la réponse de l'élève avant de passer à la carte suivante.
+        proposerIndiceFlash(item, etat, cleSession);
+        return;
+    }
+    passerCarteSuivanteFlash();
+}
+
+function passerCarteSuivanteFlash() {
     flashIndex++;
     if (flashIndex >= flashSession.length) {
         afficherFinSessionFlash();
     } else {
         afficherCarteFlash();
     }
+}
+
+let propositionIndiceFlash = null;
+
+function proposerIndiceFlash(item, etat, cleSession) {
+    propositionIndiceFlash = { etat, cleSession };
+    const qa = construireQA(item);
+    const rappel = document.getElementById('proposIndiceRappel');
+    rappel.textContent = '';
+    const q = document.createElement('div');
+    q.className = 'propos-indice-question';
+    ecrireTexteRiche(q, qa.question || '');
+    const r = document.createElement('div');
+    r.className = 'propos-indice-reponse';
+    ecrireTexteRiche(r, '→ ' + (qa.reponse || ''));
+    rappel.appendChild(q);
+    rappel.appendChild(r);
+    document.getElementById('proposIndiceChamp').value = '';
+    const feuille = document.getElementById('feuilleProposIndice');
+    const boite = feuille.querySelector('.feuille-indice-boite');
+    feuille.style.display = 'flex';
+    boite.style.animation = 'none';
+    void boite.offsetWidth;
+    boite.style.animation = '';
+}
+
+function fermerPropositionIndiceFlash(enregistrer) {
+    if (!propositionIndiceFlash) return;
+    arreterDicteeEnCours();
+    const texte = document.getElementById('proposIndiceChamp').value.trim();
+    if (enregistrer && texte) {
+        propositionIndiceFlash.etat.indicePerso = texte;
+        sauvegarderSupports();
+        afficherToastMsg('💡 Indice enregistré — il t\'attend sur la carte', 2500);
+    } else {
+        indicesReportesSession.add(propositionIndiceFlash.cleSession);
+    }
+    propositionIndiceFlash = null;
+    document.getElementById('feuilleProposIndice').style.display = 'none';
+    passerCarteSuivanteFlash();
 }
 
 function verifierSaisieFlash() {
