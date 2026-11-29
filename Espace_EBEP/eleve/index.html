@@ -183,6 +183,9 @@ main{padding:14px 16px;max-width:800px;margin:0 auto;}
 .propos-indice-texte{font-size:14px;color:#3C3C43;text-align:center;margin:-6px 0 12px;line-height:1.4;}
 .propos-indice-rappel{background:#F2F2F7;border-radius:12px;padding:10px 12px;margin-bottom:12px;text-align:center;font-size:14px;line-height:1.4;max-height:30vh;overflow:auto;white-space:pre-line;}
 .propos-indice-question{font-weight:600;color:#1C1C1E;}
+.guide-cloud-etapes{display:flex;flex-direction:column;gap:10px;margin-bottom:16px;}
+.guide-cloud-etape{display:flex;gap:12px;align-items:flex-start;font-size:15px;line-height:1.4;color:#1C1C1E;}
+.guide-cloud-num{flex-shrink:0;width:26px;height:26px;border-radius:50%;background:#007AFF;color:#fff;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;}
 .propos-indice-reponse{color:#3C3C43;margin-top:4px;}
 #infoEdition{color:var(--gris-texte);font-size:12px;margin-bottom:10px;}
 #infoEdition strong{color:var(--texte);}
@@ -754,7 +757,7 @@ body.filtre-actif .masque:not(.due){display:none;}
         <span style="font-size:20px;flex-shrink:0;">💾</span>
         <div style="flex:1;font-size:13px;color:#7A4E00;line-height:1.4;" id="texteBanniereSauvegarde"></div>
         <div style="display:flex;flex-direction:column;gap:6px;flex-shrink:0;">
-            <button onclick="exporterDonnees()" style="-webkit-appearance:none;background:#FF9500;color:#fff;border:none;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;">Sauvegarder</button>
+            <button onclick="sauvegarderDansCloud()" style="-webkit-appearance:none;background:#FF9500;color:#fff;border:none;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;">☁️ Sauvegarder</button>
             <button onclick="cacherBannieresSauvegarde()" style="-webkit-appearance:none;background:none;color:#7A4E00;border:none;font-size:11px;cursor:pointer;font-family:inherit;">Plus tard</button>
         </div>
     </div>
@@ -1039,8 +1042,12 @@ body.filtre-actif .masque:not(.due){display:none;}
     </div>
     <div id="listeBibliotheque"></div>
     <div style="margin-top:12px;padding-bottom:8px;display:flex;gap:8px;">
-        <button class="icon-btn" onclick="exporterDonnees()" style="flex:1;justify-content:center;">💾 Sauvegarder tout</button>
-        <button class="icon-btn" onclick="document.getElementById('inputImport').click()" style="flex:1;justify-content:center;">📂 Restaurer</button>
+        <button class="icon-btn" onclick="sauvegarderDansCloud()" style="flex:1;justify-content:center;">☁️ Sauvegarder dans mon cloud</button>
+        <button class="icon-btn" onclick="restaurerDepuisCloud()" style="flex:1;justify-content:center;">☁️ Restaurer</button>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:var(--gris-texte);padding-bottom:8px;">
+        <span id="infoDerniereSauvegarde"></span>
+        <button type="button" onclick="ouvrirGuideCloud(false)" style="-webkit-appearance:none;background:none;border:none;color:var(--bleu);font-size:12px;cursor:pointer;font-family:inherit;padding:4px 0;">Comment faire ?</button>
     </div>
 </div>
 
@@ -1099,14 +1106,19 @@ body.filtre-actif .masque:not(.due){display:none;}
     </div>
 
     <div class="settings-group">
-        <div class="settings-row" onclick="exporterDonnees()">
-            <span class="settings-icon">💾</span>
-            <span class="settings-label">Exporter une sauvegarde</span>
+        <div class="settings-row" onclick="sauvegarderDansCloud()">
+            <span class="settings-icon">☁️</span>
+            <span class="settings-label">Sauvegarder dans mon cloud</span>
             <span class="settings-arrow">›</span>
         </div>
-        <div class="settings-row" onclick="document.getElementById('inputImport').click()">
-            <span class="settings-icon">📂</span>
-            <span class="settings-label">Importer une sauvegarde</span>
+        <div class="settings-row" onclick="restaurerDepuisCloud()">
+            <span class="settings-icon">📥</span>
+            <span class="settings-label">Restaurer depuis mon cloud</span>
+            <span class="settings-arrow">›</span>
+        </div>
+        <div class="settings-row" onclick="ouvrirGuideCloud(false)">
+            <span class="settings-icon">❓</span>
+            <span class="settings-label">Comment sauvegarder dans mon cloud</span>
             <span class="settings-arrow">›</span>
         </div>
         <input type="file" id="inputImport" multiple style="display:none;">
@@ -1559,18 +1571,18 @@ body.filtre-actif .masque:not(.due){display:none;}
         <div class="sheet-handle-bar"></div>
         <div class="sheet-ajouter-titre">Sauvegarder / Restaurer</div>
         <div class="sheet-tuiles">
-            <button type="button" class="sheet-tuile" onclick="fermerSheetExportImport();exporterDonnees()">
-                <div class="sheet-tuile-ic">💾</div>
+            <button type="button" class="sheet-tuile" onclick="fermerSheetExportImport();sauvegarderDansCloud()">
+                <div class="sheet-tuile-ic">☁️</div>
                 <div class="sheet-tuile-texte">
-                    <div class="sheet-tuile-titre">Sauvegarder toutes mes fiches</div>
-                    <div class="sheet-tuile-sous">Export complet — à conserver précieusement</div>
+                    <div class="sheet-tuile-titre">Sauvegarder dans mon cloud</div>
+                    <div class="sheet-tuile-sous">Toutes mes fiches, dans iCloud Drive ou mon cloud</div>
                 </div>
             </button>
-            <button type="button" class="sheet-tuile" onclick="fermerSheetExportImport();document.getElementById('inputImportTotal').click()">
+            <button type="button" class="sheet-tuile" onclick="fermerSheetExportImport();restaurerDepuisCloud()">
                 <div class="sheet-tuile-ic">📥</div>
                 <div class="sheet-tuile-texte">
-                    <div class="sheet-tuile-titre">Restaurer une sauvegarde</div>
-                    <div class="sheet-tuile-sous">Importer un export complet précédent</div>
+                    <div class="sheet-tuile-titre">Restaurer depuis mon cloud</div>
+                    <div class="sheet-tuile-sous">Retrouver mes fiches sur cet appareil ou un nouveau</div>
                 </div>
             </button>
         </div>
@@ -1578,6 +1590,19 @@ body.filtre-actif .masque:not(.due){display:none;}
     </div>
 </div>
 <input type="file" id="inputImportTotal" multiple style="display:none;">
+
+<!-- Mini-guide : sauvegarder dans son cloud (iCloud Drive, OneDrive, Drive…) -->
+<div id="feuilleGuideCloud" class="feuille-indice-zone" style="display:none;" onclick="fermerGuideCloudSiExterieur(event)">
+    <div class="feuille-indice-boite">
+        <div class="sheet-handle-bar"></div>
+        <div class="feuille-indice-titre" style="font-size:16px;color:#1C1C1E;">☁️ Sauvegarder dans ton cloud</div>
+        <div class="propos-indice-texte">Ta sauvegarde sera à l'abri, et tu pourras la retrouver sur n'importe quel appareil.</div>
+        <div id="guideCloudEtapes" class="guide-cloud-etapes"></div>
+        <div class="feuille-indice-actions">
+            <button type="button" class="feuille-indice-btn enregistrer" id="guideCloudBtn">J'ai compris</button>
+        </div>
+    </div>
+</div>
 
 <!-- ===================== ONBOARDING ===================== -->
 <div id="overlayOnboarding" style="display:none;position:fixed;inset:0;z-index:9000;background:#F2F2F7;flex-direction:column;">

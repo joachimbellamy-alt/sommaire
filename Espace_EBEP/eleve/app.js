@@ -355,10 +355,11 @@ const TUTORIEL_CONTENU = {
     ],
     sauvegarder: [
         { section: null, etapes: [
-            'Vas dans "Mes fiches" → bouton "💾 Sauvegarder tout" en bas',
-            'Un fichier .json est créé — enregistre-le dans Fichiers ou iCloud',
-            "Si tu changes d'iPad ou vides le cache → importe ce fichier pour tout récupérer",
-            "L'app te rappelle de sauvegarder si tu ne l'as pas fait depuis 14 jours",
+            'Vas dans "Mes fiches" → bouton "☁️ Sauvegarder dans mon cloud" en bas',
+            'Dans la fenêtre qui s\'ouvre : "Enregistrer dans Fichiers" → "iCloud Drive" (ou ton cloud) → "Enregistrer"',
+            'Le fichier porte toujours le même nom : choisis "Remplacer" pour mettre à jour ta sauvegarde',
+            "Si tu changes d'iPad ou vides le cache → \"☁️ Restaurer depuis mon cloud\" pour tout récupérer",
+            "L'app te rappelle de sauvegarder si tu ne l'as pas fait depuis 7 jours",
         ], avertissement: '⚠️ Sans sauvegarde, tu risques de perdre tes fiches si Safari vide son cache.' },
     ],
 };
@@ -671,12 +672,77 @@ function exporterDonnees() {
     if (supports.length === 0) { alert("Tu n'as encore aucune fiche à exporter."); return; }
     const paquet = { type: 'sauvegarde-memo-revisions', version: 1, exporteLe: new Date().toISOString(), supports: supports };
     const blob = new Blob([JSON.stringify(paquet, null, 2)], { type: 'application/octet-stream' });
-    const dateStr = new Date().toISOString().slice(0, 10);
-    exporterFichierApp(blob, 'sauvegarde-revisions-' + dateStr + '.json').then((reussi) => {
+    // Toujours le même nom : dans son cloud, l'élève remplace l'ancienne
+    // sauvegarde au lieu d'en accumuler une par date.
+    exporterFichierApp(blob, NOM_FICHIER_SAUVEGARDE).then((reussi) => {
         if (!reussi) return; // annulé par l'élève : ne pas marquer la sauvegarde comme faite
         localStorage.setItem('memo_derniere_sauvegarde', Date.now().toString());
         cacherBannieresSauvegarde();
+        majDerniereSauvegardeUI();
     });
+}
+
+/* ── Sauvegarde dans le cloud de l'élève (iCloud Drive, OneDrive, Drive…) ──
+   Une app web ne peut pas écrire seule dans le cloud : on ouvre la feuille de
+   partage, et un mini-guide montre, la première fois, les 3 touchers à faire. */
+const NOM_FICHIER_SAUVEGARDE = 'memo-revisions-sauvegarde.json';
+const CLE_GUIDE_CLOUD = 'memo_guide_cloud_vu';
+
+function estAppareilIOS() {
+    return /iP(hone|ad|od)/.test(navigator.userAgent)
+        || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); // iPad en mode "ordinateur"
+}
+
+function sauvegarderDansCloud() {
+    if (supports.length === 0) { alert("Tu n'as encore aucune fiche à sauvegarder."); return; }
+    let dejaVu = false;
+    try { dejaVu = !!localStorage.getItem(CLE_GUIDE_CLOUD); } catch (e) { /* tant pis */ }
+    if (dejaVu) { exporterDonnees(); return; }
+    ouvrirGuideCloud(true);
+}
+
+function ouvrirGuideCloud(puisSauvegarder) {
+    const ios = estAppareilIOS();
+    const etapes = ios ? [
+        'Dans la fenêtre qui s\'ouvre, choisis <strong>« Enregistrer dans Fichiers »</strong>.',
+        'Choisis <strong>« iCloud Drive »</strong> (ou ton cloud : OneDrive, Google Drive…).',
+        'Touche <strong>« Enregistrer »</strong>. Si on te le demande, choisis <strong>« Remplacer »</strong> : ta sauvegarde sera mise à jour.'
+    ] : [
+        'Le fichier <strong>' + NOM_FICHIER_SAUVEGARDE + '</strong> va dans tes Téléchargements.',
+        'Range-le dans ton dossier <strong>iCloud Drive</strong> (ou OneDrive, Google Drive…).',
+        'La prochaine fois, remplace l\'ancien fichier par le nouveau.'
+    ];
+    document.getElementById('guideCloudEtapes').innerHTML = etapes.map((t, i) =>
+        '<div class="guide-cloud-etape"><span class="guide-cloud-num">' + (i + 1) + '</span><span>' + t + '</span></div>'
+    ).join('');
+    const btn = document.getElementById('guideCloudBtn');
+    btn.textContent = puisSauvegarder ? 'J\'ai compris, on y va →' : 'J\'ai compris';
+    btn.onclick = () => {
+        try { localStorage.setItem(CLE_GUIDE_CLOUD, '1'); } catch (e) { /* tant pis */ }
+        document.getElementById('feuilleGuideCloud').style.display = 'none';
+        if (puisSauvegarder) exporterDonnees();
+    };
+    document.getElementById('feuilleGuideCloud').style.display = 'flex';
+}
+
+function fermerGuideCloudSiExterieur(ev) {
+    if (ev.target.id === 'feuilleGuideCloud') document.getElementById('feuilleGuideCloud').style.display = 'none';
+}
+
+function restaurerDepuisCloud() {
+    document.getElementById('inputImportTotal').click();
+}
+
+// "Dernière sauvegarde : il y a X jours", sous les boutons de Mes fiches.
+function majDerniereSauvegardeUI() {
+    const el = document.getElementById('infoDerniereSauvegarde');
+    if (!el) return;
+    let t = 0;
+    try { t = parseInt(localStorage.getItem('memo_derniere_sauvegarde') || '0'); } catch (e) { /* tant pis */ }
+    if (!t) { el.textContent = '⚠️ Aucune sauvegarde pour l\'instant'; el.style.color = '#C93400'; return; }
+    const jours = Math.floor((Date.now() - t) / 86400000);
+    el.textContent = 'Dernière sauvegarde : ' + (jours === 0 ? 'aujourd\'hui' : jours === 1 ? 'hier' : 'il y a ' + jours + ' jours');
+    el.style.color = jours >= 7 ? '#C93400' : '';
 }
 
 function exporterSupportId(id) {
@@ -5779,7 +5845,7 @@ let obTypeChoisi = 'texte';
 function cacherBannieresSauvegarde() {
     const el = document.getElementById('banniereSauvegarde');
     if (el) el.style.display = 'none';
-    // Ne pas re-montrer avant 7 jours même sans sauvegarder
+    // Ne pas re-montrer avant 3 jours même sans sauvegarder
     localStorage.setItem('memo_banniere_ignoree', Date.now().toString());
 }
 
@@ -5788,8 +5854,8 @@ function verifierRappelSauvegarde() {
     const banniere = document.getElementById('banniereSauvegarde');
     if (!banniere) return;
 
-    const DELAI_SAUVEGARDE = 14 * 24 * 60 * 60 * 1000; // 14 jours
-    const DELAI_IGNORE = 7 * 24 * 60 * 60 * 1000;       // 7 jours si ignorée
+    const DELAI_SAUVEGARDE = 7 * 24 * 60 * 60 * 1000; // 7 jours
+    const DELAI_IGNORE = 3 * 24 * 60 * 60 * 1000;      // 3 jours si ignorée
 
     const derniereSauvegarde = parseInt(localStorage.getItem('memo_derniere_sauvegarde') || '0');
     const derniereIgnoree = parseInt(localStorage.getItem('memo_banniere_ignoree') || '0');
@@ -5798,15 +5864,15 @@ function verifierRappelSauvegarde() {
     // Ne pas afficher si ignorée il y a moins de 7 jours
     if (derniereIgnoree && maintenant - derniereIgnoree < DELAI_IGNORE) return;
 
-    // Afficher si jamais sauvegardé ou si ça fait plus de 14 jours
+    // Afficher si jamais sauvegardé ou si ça fait plus de 7 jours
     if (!derniereSauvegarde || maintenant - derniereSauvegarde > DELAI_SAUVEGARDE) {
         const texteEl = document.getElementById('texteBanniereSauvegarde');
         if (texteEl) {
             if (!derniereSauvegarde) {
-                texteEl.textContent = 'Tu n\'as jamais sauvegardé tes fiches. En cas de problème, tu pourrais tout perdre.';
+                texteEl.textContent = 'Tu n\'as jamais sauvegardé tes fiches. Mets-les à l\'abri dans ton cloud : en cas de problème, tu pourrais tout perdre.';
             } else {
                 const joursDepuis = Math.round((maintenant - derniereSauvegarde) / (24 * 60 * 60 * 1000));
-                texteEl.textContent = 'Dernière sauvegarde il y a ' + joursDepuis + ' jours — pense à exporter tes fiches.';
+                texteEl.textContent = 'Dernière sauvegarde il y a ' + joursDepuis + ' jours — pense à mettre tes fiches à jour dans ton cloud.';
             }
         }
         banniere.style.display = 'flex';
@@ -5984,6 +6050,7 @@ function htmlLigneFicheBib(s) {
 }
 
 function afficherBibliotheque(filtre) {
+    majDerniereSauvegardeUI();
     const liste = document.getElementById('listeBibliotheque');
     if (!liste) return;
     const recherche = (filtre || '').toLowerCase().trim();
