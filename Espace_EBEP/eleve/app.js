@@ -2363,6 +2363,7 @@ function fermerFeuilleIndicePerso() {
     }
     document.getElementById('feuilleIndicePerso').style.display = 'none';
     zoneIndicePersoCleActuelle = null;
+    document.querySelectorAll('#conteneurImage .masque.indice-visible').forEach(remplirBulleIndiceZone);
     actualiserAffichageRevision();
 }
 
@@ -2546,12 +2547,20 @@ function chargerPageRevision() {
         indiceBtn.textContent = '💡';
         indiceBtn.addEventListener('click', (ev) => {
             ev.stopPropagation();
-            ouvrirFeuilleIndicePerso(cle, z.indice);
+            basculerBulleIndiceZone(masque);
         });
         masque.appendChild(indiceBtn);
 
+        // Bulle d'indice affichée sur le document, du côté opposé aux boutons
+        // ✓ 〜 ✗ pour ne pas les recouvrir une fois la zone révélée.
+        const boutonsDessous = z.yPct < 12;
+        const bulle = document.createElement('div');
+        bulle.className = 'bulle-indice-zone' + (boutonsDessous ? ' au-dessus' : '') + (z.xPct > 55 ? ' a-droite' : '');
+        bulle.addEventListener('click', (ev) => ev.stopPropagation());
+        masque.appendChild(bulle);
+
         const declare = document.createElement('div');
-        declare.className = 'declare' + (z.yPct < 12 ? ' dessous' : '');
+        declare.className = 'declare' + (boutonsDessous ? ' dessous' : '');
         declare.addEventListener('click', (ev) => ev.stopPropagation());
         const btnOk = document.createElement('button');
         btnOk.className = 'btn-ok';
@@ -2583,6 +2592,57 @@ function chargerPageRevision() {
 
 function toggleRevele(masque) { masque.classList.toggle('revele'); }
 
+// Affiche (ou cache) l'indice de la zone directement sur le document. La bulle
+// reste visible quand la zone est révélée, et disparaît à l'auto-évaluation.
+function basculerBulleIndiceZone(masque) {
+    const dejaVisible = masque.classList.contains('indice-visible');
+    document.querySelectorAll('#conteneurImage .masque.indice-visible').forEach(m => m.classList.remove('indice-visible'));
+    if (dejaVisible) return;
+    remplirBulleIndiceZone(masque);
+    masque.classList.add('indice-visible');
+}
+
+function remplirBulleIndiceZone(masque) {
+    const bulle = masque.querySelector('.bulle-indice-zone');
+    if (!bulle) return;
+    const cle = masque.dataset.cle;
+    const z = pageEnCours() && pageEnCours().zones[parseInt(cle.split('_')[1], 10)];
+    const e = etatRevision[cle] || {};
+    const audioPerso = e.indicePersoAudio && e.indicePersoAudio.length > 100 ? e.indicePersoAudio : null;
+    bulle.textContent = '';
+
+    const ajouterLigne = (texte, classe) => {
+        const ligne = document.createElement('div');
+        ligne.className = 'bulle-indice-ligne' + (classe ? ' ' + classe : '');
+        ligne.textContent = texte;
+        bulle.appendChild(ligne);
+    };
+    if (z && z.indice) ajouterLigne('💡 ' + z.indice);
+    if (e.indicePerso) ajouterLigne('✏️ ' + e.indicePerso, 'perso');
+    if (!(z && z.indice) && !e.indicePerso && !audioPerso) {
+        const vide = document.createElement('div');
+        vide.className = 'bulle-indice-vide';
+        vide.textContent = 'Pas d\'indice pour cette zone.';
+        bulle.appendChild(vide);
+    }
+
+    const actions = document.createElement('div');
+    actions.className = 'bulle-indice-actions';
+    if (audioPerso) {
+        const btnEcouter = document.createElement('button');
+        btnEcouter.type = 'button';
+        btnEcouter.textContent = '🔊 Écouter';
+        btnEcouter.addEventListener('click', (ev) => { ev.stopPropagation(); jouerAudioFlash(audioPerso); });
+        actions.appendChild(btnEcouter);
+    }
+    const btnModifier = document.createElement('button');
+    btnModifier.type = 'button';
+    btnModifier.textContent = e.indicePerso || audioPerso ? '✏️ Mon indice' : '✏️ Ajouter le mien';
+    btnModifier.addEventListener('click', (ev) => { ev.stopPropagation(); ouvrirFeuilleIndicePerso(cle, z && z.indice); });
+    actions.appendChild(btnModifier);
+    bulle.appendChild(actions);
+}
+
 function afficherToastMsg(msg, duree) {
     const toast = document.getElementById('toast');
     const toastMsg = document.getElementById('toastMsg');
@@ -2608,7 +2668,7 @@ function afficherToast(bon, total) {
 function declarer(masque, resultat) {
     const bon = resultat === 'oui' || resultat === true;
     const moyen = resultat === 'moyen';
-    masque.classList.remove('correcte', 'incorrecte', 'moyenne');
+    masque.classList.remove('correcte', 'incorrecte', 'moyenne', 'indice-visible');
     masque.classList.add(bon ? 'correcte' : moyen ? 'moyenne' : 'incorrecte');
     const cle = masque.dataset.cle;
     majEchecsConsecutifs(etatRevision[cle], bon || moyen);
@@ -2720,7 +2780,7 @@ function majCompteurRevision() {
 
 function remasquerToutRevision() {
     document.querySelectorAll('#conteneurImage .masque').forEach(m => {
-        m.classList.remove('revele', 'correcte', 'incorrecte', 'moyenne');
+        m.classList.remove('revele', 'correcte', 'incorrecte', 'moyenne', 'indice-visible');
     });
     majCompteurRevision();
     actualiserAffichageRevision();
@@ -4832,7 +4892,7 @@ function voirReponseFlash() {
 // en plus du bouton "Voir la réponse" qui reste disponible.
 function tapCarteFlash(ev) {
     // Ignore les taps sur les contrôles internes (indice, audio, champ perso...)
-    if (ev.target.closest('#btnIndiceFlash, #btnAudioQuestion, .bloc-indice-flash')) return;
+    if (ev.target.closest('#zoneIndiceFlash, #btnAudioQuestion')) return;
     if (flashRevele || modeRevisionFlash === 'saisie') return;
     voirReponseFlash();
 }
@@ -5130,14 +5190,19 @@ function majEcheancesEvaluation(item) {
 // l'indice du prof (texte ou audio) ou l'indice personnel de l'élève
 // (texte ou audio) — même logique que les zones masquées.
 function majBoutonIndiceFlash(carte, etat) {
-    const btn = document.getElementById('btnIndiceFlash');
-    if (!btn) return;
+    const aide = document.getElementById('zoneIndiceAide');
+    if (!aide) return;
     const aUnIndice = !!(carte.indice || carte.indiceAudio || (etat && (etat.indicePerso || etat.indicePersoAudio)));
-    btn.classList.toggle('a-un-indice', aUnIndice);
+    aide.textContent = aUnIndice ? 'Touche pour le voir' : 'Pas encore d\'indice — touche pour ajouter le tien';
 }
 
-function toggleIndiceFlash() {
-    document.getElementById('carteFlashcard').classList.toggle('indice-ouvert');
+// Zone indice de la carte : un toucher l'ouvre, un autre la referme, à volonté.
+// Une fois ouverte, seul l'en-tête la referme, pour pouvoir écrire son
+// indice personnel ou écouter l'audio sans qu'elle se ferme.
+function toggleIndiceFlash(ev) {
+    const carte = document.getElementById('carteFlashcard');
+    if (ev && carte.classList.contains('indice-ouvert') && !ev.target.closest('.zone-indice-entete')) return;
+    carte.classList.toggle('indice-ouvert');
 }
 
 function afficherResumeBoitesFlash() { /* conservé pour compatibilité */ }
