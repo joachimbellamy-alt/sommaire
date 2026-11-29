@@ -210,9 +210,11 @@ async function sauvegarderSupports() {
 // tapée peut créer une sensation de saccade. On regroupe donc les frappes
 // rapprochées et on n'écrit qu'une fois la pause dépassée.
 let _timerSauvegardeDifferee = null;
+let sauvegardeDiffereeEnAttente = false;
 function sauvegarderSupportsDifferee(delaiMs = 400) {
     clearTimeout(_timerSauvegardeDifferee);
-    _timerSauvegardeDifferee = setTimeout(sauvegarderSupports, delaiMs);
+    sauvegardeDiffereeEnAttente = true;
+    _timerSauvegardeDifferee = setTimeout(() => { sauvegardeDiffereeEnAttente = false; sauvegarderSupports(); }, delaiMs);
 }
 
 function genererId() {
@@ -911,15 +913,37 @@ function fermerBanniereEcranAccueil() {
 /* ---------------- Bannière de mise à jour du service worker ---------------- */
 let swMiseAJourEnAttente = null;
 
+// Mise à jour automatique : une nouvelle version est appliquée d'elle-même,
+// mais seulement quand l'élève est sur un écran "calme" (accueil, Mes fiches,
+// Agenda, Réglages) — jamais en pleine révision ni pendant la création d'une
+// fiche. Sinon elle attend le prochain passage sur un de ces écrans.
+const VUES_SANS_RISQUE_MAJ = ['accueil', 'supports', 'agenda', 'reglages', 'tutoriel'];
+let miseAJourEnCours = false;
+
 function afficherBanniereMiseAJour(worker) {
     swMiseAJourEnAttente = worker;
-    const banniere = document.getElementById('banniereMiseAJour');
-    if (banniere) banniere.style.display = 'flex';
+    appliquerMiseAJourSiPossible();
 }
 
-function appliquerMiseAJourDisponible() {
+function appliquerMiseAJourSiPossible() {
+    if (!swMiseAJourEnAttente || miseAJourEnCours) return;
+    if (!VUES_SANS_RISQUE_MAJ.includes(vueActuelle)) return;
+    if (document.visibilityState === 'hidden') return;
+    appliquerMiseAJourDisponible();
+}
+
+document.addEventListener('visibilitychange', appliquerMiseAJourSiPossible);
+
+async function appliquerMiseAJourDisponible() {
+    miseAJourEnCours = true;
     const banniere = document.getElementById('banniereMiseAJour');
     if (banniere) banniere.style.display = 'none';
+    // Une sauvegarde différée en attente est écrite avant de recharger.
+    if (sauvegardeDiffereeEnAttente) {
+        clearTimeout(_timerSauvegardeDifferee);
+        try { await sauvegarderSupports(); } catch (e) { /* on recharge quand même */ }
+    }
+    try { sessionStorage.setItem('maj_appliquee', '1'); } catch (e) { /* tant pis */ }
     if (swMiseAJourEnAttente) swMiseAJourEnAttente.postMessage('skipWaiting');
     // Filet de sécurité : si l'activation du nouveau SW ne déclenche pas
     // "controllerchange" (cas rare), on recharge quand même après un court délai.
@@ -987,6 +1011,12 @@ function afficherVue(nom) {
     const titreEl = document.getElementById('titreHeader');
     if (titreEl) titreEl.textContent = titres[nom] || 'Mes révisions';
     vueActuelle = nom;
+    if (nom === 'edition') {
+        // Hauteur réelle de l'en-tête, pour coller la barre d'outils juste dessous.
+        const entete = document.querySelector('header');
+        if (entete) document.documentElement.style.setProperty('--hauteur-entete', entete.offsetHeight + 'px');
+    }
+    if (typeof appliquerMiseAJourSiPossible === 'function') setTimeout(appliquerMiseAJourSiPossible, 0);
 
     // Le bouton flottant "+" n'a de sens que là où on gère la liste de fiches
     const fab = document.getElementById('fabAjouter');
@@ -1698,6 +1728,8 @@ function supprimerPageActuelle() {
 
 function chargerCanvasEdition() {
     canvasEl.innerHTML = '';
+    zoneSelectionnee = null;
+    manipZone = null;
     const page = pageEnCours();
     if (page && page.image) {
         const img = document.createElement('img');
@@ -2060,6 +2092,7 @@ function centreEtEcart(touches) {
 
 function annulerTraceEnCours() {
     drawing = false;
+    manipZone = null;
     if (currentRect) { currentRect.remove(); currentRect = null; }
     if (svgApercu) { svgApercu.remove(); svgApercu = null; }
     cheminLibre = [];
@@ -2127,9 +2160,81 @@ function choisirForme(forme) {
     document.querySelectorAll('.forme-btn').forEach(b => b.classList.toggle('actif', b.dataset.forme === forme));
 }
 
+/* ── Zone sélectionnée : déplacer, redimensionner, supprimer ──
+   Toucher une zone la sélectionne (avant : un toucher la supprimait sans
+   prévenir). Une zone sélectionnée se déplace en la faisant glisser,
+   s'agrandit avec la poignée ↘, et se supprime avec 🗑. */
+let zoneSelectionnee = null;
+let manipZone = null;
+
+function zoneAuPoint(xPct, yPct) {
+    const zones = pageEnCours().zones;
+    for (let i = zones.length - 1; i >= 0; i--) {
+        const z = zones[i];
+        if (xPct >= z.xPct && xPct <= z.xPct + z.wPct && yPct >= z.yPct && yPct <= z.yPct + z.hPct) return i;
+    }
+    return null;
+}
+
+function selectionnerZone(idx) {
+    zoneSelectionnee = idx;
+    redessinerZonesEdition();
+}
+
+function pointEnPct(p) {
+    return { x: p.x / p.canvasW * 100, y: p.y / p.canvasH * 100 };
+}
+
+function debutManipZone(e, type) {
+    const z = pageEnCours().zones[zoneSelectionnee];
+    manipZone = { type, depart: pointEnPct(posRelative(e)), z0: { xPct: z.xPct, yPct: z.yPct, wPct: z.wPct, hPct: z.hPct }, bouge: false };
+}
+
+function suiteManipZone(e) {
+    const z = pageEnCours().zones[zoneSelectionnee];
+    if (!z) { manipZone = null; return; }
+    const p = pointEnPct(posRelative(e));
+    const dx = p.x - manipZone.depart.x, dy = p.y - manipZone.depart.y;
+    if (Math.abs(dx) + Math.abs(dy) > 0.2) manipZone.bouge = true;
+    const z0 = manipZone.z0;
+    if (manipZone.type === 'deplacer') {
+        z.xPct = Math.max(0, Math.min(100 - z0.wPct, z0.xPct + dx));
+        z.yPct = Math.max(0, Math.min(100 - z0.hPct, z0.yPct + dy));
+    } else {
+        z.wPct = Math.max(1, Math.min(100 - z0.xPct, z0.wPct + dx));
+        z.hPct = Math.max(1, Math.min(100 - z0.yPct, z0.hPct + dy));
+    }
+    redessinerZonesEdition();
+}
+
+function finManipZone() {
+    if (manipZone && manipZone.bouge) sauvegarderSupports();
+    manipZone = null;
+}
+
+// Supprime une zone et décale l'état de révision des zones suivantes, pour
+// que chaque zone garde sa propre progression (les clés sont "page_zone").
+function supprimerZone(idx) {
+    const zones = pageEnCours().zones;
+    if (idx === null || idx < 0 || idx >= zones.length) return;
+    zones.splice(idx, 1);
+    const etat = supportActif.etat;
+    if (etat) {
+        for (let j = idx; j < zones.length; j++) {
+            const suivante = etat[pageActuelle + '_' + (j + 1)];
+            if (suivante) etat[pageActuelle + '_' + j] = suivante; else delete etat[pageActuelle + '_' + j];
+        }
+        delete etat[pageActuelle + '_' + zones.length];
+    }
+    zoneSelectionnee = null;
+    redessinerZonesEdition();
+    majCompteurZonesEdition();
+    sauvegarderSupports();
+}
+
 function handleStart(e) {
     if (!canvasEl.querySelector('img')) return;
-    if (e.target && e.target.closest && e.target.closest('.rect-label')) return;
+    if (e.target && e.target.closest && e.target.closest('.rect-label, .btn-suppr-zone')) return;
     if (e.type === 'touchstart') {
         e.preventDefault();
         if (e.touches.length >= 2) {
@@ -2139,6 +2244,11 @@ function handleStart(e) {
             return;
         }
         if (pincement) return;
+    }
+    if (zoneSelectionnee !== null) {
+        if (e.target && e.target.closest && e.target.closest('.poignee-redim')) { debutManipZone(e, 'redim'); return; }
+        const pp = pointEnPct(posRelative(e));
+        if (zoneAuPoint(pp.x, pp.y) === zoneSelectionnee) { debutManipZone(e, 'deplacer'); return; }
     }
     const p = posRelative(e);
     startX = p.x; startY = p.y; drawing = true;
@@ -2171,6 +2281,7 @@ function handleStart(e) {
 
 function handleMove(e) {
     if (e.type === 'touchmove' && e.touches.length >= 2) { e.preventDefault(); suitePincement(e); return; }
+    if (manipZone) { if (e.type === 'touchmove') e.preventDefault(); suiteManipZone(e); return; }
     if (!drawing) return;
     if (e.type === 'touchmove') e.preventDefault();
     const p = posRelative(e);
@@ -2193,6 +2304,7 @@ function handleMove(e) {
 }
 
 function handleEnd(e) {
+    if (manipZone) { finManipZone(); return; }
     if (!drawing) { return; }
     drawing = false;
     const p = posRelative(e);
@@ -2205,7 +2317,7 @@ function handleEnd(e) {
         const largeur = maxX - minX, hauteur = maxY - minY;
 
         if (largeur <= CLICK_THRESHOLD && hauteur <= CLICK_THRESHOLD) {
-            supprimerZoneAuPoint((p.x / p.canvasW) * 100, (p.y / p.canvasH) * 100);
+            selectionnerZone(zoneAuPoint((p.x / p.canvasW) * 100, (p.y / p.canvasH) * 100));
             cheminLibre = [];
             return;
         }
@@ -2225,6 +2337,7 @@ function handleEnd(e) {
             indice: ''
         });
         cheminLibre = [];
+        zoneSelectionnee = null;
         redessinerZonesEdition();
         majCompteurZonesEdition();
         masquerOnboardingZone();
@@ -2239,7 +2352,7 @@ function handleEnd(e) {
 
     if (width <= CLICK_THRESHOLD && height <= CLICK_THRESHOLD) {
         currentRect.remove(); currentRect = null;
-        supprimerZoneAuPoint((x / p.canvasW) * 100, (y / p.canvasH) * 100);
+        selectionnerZone(zoneAuPoint((x / p.canvasW) * 100, (y / p.canvasH) * 100));
         return;
     }
 
@@ -2252,6 +2365,7 @@ function handleEnd(e) {
         indice: ''
     });
     currentRect.remove(); currentRect = null;
+    zoneSelectionnee = null;
     redessinerZonesEdition();
     majCompteurZonesEdition();
     masquerOnboardingZone();
@@ -2275,31 +2389,18 @@ window.addEventListener('keydown', (e) => {
     if ((e.ctrlKey || e.metaKey) && touche === 'z') { e.preventDefault(); effacerDerniereZone(); }
 });
 
-function supprimerZoneAuPoint(xPct, yPct) {
-    const zones = pageEnCours().zones;
-    for (let i = zones.length - 1; i >= 0; i--) {
-        const z = zones[i];
-        if (xPct >= z.xPct && xPct <= z.xPct + z.wPct && yPct >= z.yPct && yPct <= z.yPct + z.hPct) {
-            zones.splice(i, 1);
-            redessinerZonesEdition();
-            majCompteurZonesEdition();
-            sauvegarderSupports();
-            return;
-        }
-    }
-}
-
 function effacerDerniereZone() {
     if (!supportActif || pageEnCours().zones.length === 0) return;
-    pageEnCours().zones.pop();
-    redessinerZonesEdition();
-    majCompteurZonesEdition();
-    sauvegarderSupports();
+    supprimerZone(pageEnCours().zones.length - 1);
 }
 
 function effacerToutesZones() {
     if (!supportActif) return;
+    const n = pageEnCours().zones.length;
+    if (n > 1 && !confirm('Effacer les ' + n + ' zones de cette page ?')) return;
+    if (supportActif.etat) for (let j = 0; j < n; j++) delete supportActif.etat[pageActuelle + '_' + j];
     pageEnCours().zones = [];
+    zoneSelectionnee = null;
     redessinerZonesEdition();
     majCompteurZonesEdition();
     sauvegarderSupports();
@@ -2363,6 +2464,23 @@ function redessinerZonesEdition() {
             ouvrirBulleIndice(label, i);
         });
         conteneur.appendChild(label);
+
+        if (i === zoneSelectionnee) {
+            conteneur.classList.add('selectionnee');
+            const poignee = document.createElement('span');
+            poignee.className = 'poignee-redim';
+            poignee.title = 'Agrandir ou réduire';
+            conteneur.appendChild(poignee);
+            const suppr = document.createElement('button');
+            suppr.type = 'button';
+            suppr.className = 'btn-suppr-zone';
+            suppr.title = 'Supprimer cette zone';
+            suppr.textContent = '🗑';
+            suppr.addEventListener('click', (ev) => { ev.stopPropagation(); supprimerZone(i); });
+            suppr.addEventListener('touchstart', (ev) => ev.stopPropagation(), { passive: true });
+            suppr.addEventListener('mousedown', (ev) => ev.stopPropagation());
+            conteneur.appendChild(suppr);
+        }
         canvasEl.appendChild(conteneur);
     });
 }
@@ -2748,8 +2866,14 @@ function afficherToastMsg(msg, duree) {
     const toastMsg = document.getElementById('toastMsg');
     if (!toast || !toastMsg) return;
     toastMsg.textContent = msg;
-    toast.classList.add('visible');
-    setTimeout(() => toast.classList.remove('visible'), duree || 3000);
+    // La feuille de style ne connaît que la classe "show" (l'ancienne classe
+    // "visible" laissait ces messages invisibles).
+    const score = document.getElementById('toastScore');
+    if (score) score.textContent = '';
+    toast.classList.remove('bonne', 'mauvaise', 'moyenne');
+    toast.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), duree || 3000);
 }
 
 function afficherToast(bon, total) {
@@ -4948,7 +5072,12 @@ function afficherCarteFlash() {
     btnAR.onclick = qa.reponseAudio ? () => jouerAudioFlash(qa.reponseAudio) : null;
 
     // Indice (celui saisi à la création de la fiche)
-    afficherTexteOuAudio('indiceProfFlash', c.indice ? '💡 ' + c.indice : (c.indiceAudio ? '💡' : ''), c.indiceAudio);
+    // En sens inversé, l'indice du prof (écrit pour le sens normal) pourrait
+    // donner la réponse : on ne l'affiche pas. L'indice personnel, lui, est
+    // propre à chaque sens (clé "_inv").
+    const indiceProf = item.inverse ? '' : (c.indice || '');
+    const indiceProfAudio = item.inverse ? null : c.indiceAudio;
+    afficherTexteOuAudio('indiceProfFlash', indiceProf ? '💡 ' + indiceProf : (indiceProfAudio ? '💡' : ''), indiceProfAudio);
     const champIndicePerso = document.getElementById('indicePersoFlash');
     champIndicePerso.value = etat ? (etat.indicePerso || '') : '';
     // Enregistrement immédiat à la saisie : avant ce correctif, l'indice
@@ -4973,13 +5102,13 @@ function afficherCarteFlash() {
             }
             itemCourant.support.etat[cle].indicePerso = champIndicePerso.value;
             sauvegarderSupportsDifferee();
-            majBoutonIndiceFlash(carteCourante, itemCourant.support.etat[cle]);
+            majBoutonIndiceFlash(itemCourant.inverse ? {} : carteCourante, itemCourant.support.etat[cle]);
         });
     }
     document.getElementById('carteFlashcard').classList.remove('indice-ouvert', 'correcte', 'incorrecte', 'revelee');
     // Charger l'audio de l'indice perso si existant
     majUIIndiceAudio(etat && etat.indicePersoAudio ? etat.indicePersoAudio : null);
-    majBoutonIndiceFlash(c, etat);
+    majBoutonIndiceFlash(item.inverse ? {} : c, etat);
 
     animerEntree(document.getElementById('carteFlashcard'), 'anim-entree');
     animerEntree(document.getElementById('zoneConfiance'), 'anim-entree');
@@ -5187,7 +5316,7 @@ function evaluerFlash(resultat) {
     bandeau.style.display = '';
 
     const carteEval = item.support.cartes[item.idx];
-    const aUnIndice = !!(carteEval.indice || carteEval.indiceAudio || etat.indicePerso || etat.indicePersoAudio);
+    const aUnIndice = !!((!item.inverse && (carteEval.indice || carteEval.indiceAudio)) || etat.indicePerso || etat.indicePersoAudio);
     const cleSession = item.support.id + ':' + cleEtat;
     if (doitProposerIndice(etat, aUnIndice, cleSession)) {
         // On attend la réponse de l'élève avant de passer à la carte suivante.
@@ -6140,9 +6269,21 @@ async function traiterImportDepuisLien() {
             // updateViaCache: 'none' empêche le navigateur de servir une copie
             // périmée de service-worker.js lui-même depuis le cache HTTP —
             // sans ça, une mise à jour peut ne jamais être détectée.
+            // Après une mise à jour automatique, un petit message le confirme.
+            try {
+                if (sessionStorage.getItem('maj_appliquee')) {
+                    sessionStorage.removeItem('maj_appliquee');
+                    setTimeout(() => afficherToastMsg('✅ L\'application a été mise à jour', 2500), 800);
+                }
+            } catch (e) { /* tant pis */ }
             navigator.serviceWorker.register('service-worker.js', { updateViaCache: 'none' }).then((registration) => {
-                // Force une vérification immédiate d'une nouvelle version.
+                // Force une vérification immédiate d'une nouvelle version,
+                // puis à chaque retour dans l'app (iPad : l'app reste souvent
+                // ouverte en arrière-plan pendant des jours).
                 registration.update();
+                document.addEventListener('visibilitychange', () => {
+                    if (document.visibilityState === 'visible') registration.update().catch(() => {});
+                });
 
                 // Une mise à jour déjà téléchargée attend d'être activée (l'app a
                 // été rouverte après coup) : on prévient l'élève tout de suite.

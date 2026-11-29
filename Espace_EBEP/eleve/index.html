@@ -154,6 +154,12 @@ main{padding:14px 16px;max-width:800px;margin:0 auto;}
 
 /* ── Barre d'outils édition image ── */
 .toolbar-ios{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;align-items:center;}
+/* Barre d'outils de la vue d'édition : reste visible sous l'en-tête quand on zoome et défile */
+#vueEdition .toolbar-ios{position:sticky;top:var(--hauteur-entete,52px);z-index:45;background:rgba(242,242,247,0.94);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);padding:6px 0;margin-left:-4px;margin-right:-4px;}
+.rect.selectionnee{box-shadow:0 0 0 2px #fff,0 0 0 4px #007AFF;}
+.poignee-redim{position:absolute;right:-14px;bottom:-14px;width:28px;height:28px;border-radius:50%;background:#007AFF;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4);pointer-events:auto;cursor:nwse-resize;z-index:6;box-sizing:border-box;}
+.poignee-redim::after{content:"↘";color:#fff;font-size:13px;font-weight:800;position:absolute;inset:0;display:flex;align-items:center;justify-content:center;}
+.btn-suppr-zone{position:absolute;top:-14px;right:-14px;width:30px;height:30px;border-radius:50%;background:#FF3B30 !important;color:#fff;border:3px solid #fff !important;box-shadow:0 1px 4px rgba(0,0,0,.4);pointer-events:auto;cursor:pointer;z-index:6;font-size:13px;padding:0;line-height:1;-webkit-appearance:none;appearance:none;display:flex;align-items:center;justify-content:center;}
 .forme-btn.actif{background:var(--bleu);color:#fff;}
 #zoneCanvas{position:relative;display:inline-block;cursor:crosshair;border:1px solid #ccc;background:#fff;user-select:none;touch-action:none;overflow:visible;}
     .wrapper-canvas{overflow-x:auto;-webkit-overflow-scrolling:touch;}
@@ -823,7 +829,7 @@ body.filtre-actif .masque:not(.due){display:none;}
             <button class="icon-btn danger" onclick="effacerToutesZones()">🗑 Tout effacer</button>
         </div>
     </div>
-    <div id="infoEdition">Trace une zone avec un doigt sur ce que tu veux mémoriser. Pour zoomer, pince avec deux doigts ; pour te déplacer, glisse avec deux doigts. Touche le numéro d'une zone pour lui ajouter un indice. <strong id="compteurZonesEdition">0 zone(s)</strong></div>
+    <div id="infoEdition">Trace une zone avec un doigt sur ce que tu veux mémoriser. Touche une zone pour la sélectionner : fais-la glisser pour la déplacer, agrandis-la avec ↘, supprime-la avec 🗑. Pour zoomer, pince avec deux doigts ; pour te déplacer, glisse avec deux doigts. Touche le numéro d'une zone pour lui ajouter un indice. <strong id="compteurZonesEdition">0 zone(s)</strong></div>
     <div class="wrapper-canvas" style="position:relative;">
         <div id="onboardingZone" class="onboarding-zone" style="display:none;">👆 Appuie et glisse pour créer une zone à mémoriser</div>
         <div id="zoneCanvas"></div>
