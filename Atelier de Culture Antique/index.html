@@ -26,6 +26,14 @@
         .emoji { font-size: 1.5rem; margin-right: 15px; }
         .retour { display: inline-block; margin-top: 30px; color: #95a5a6; text-decoration: none; font-weight: bold; }
         .retour:hover { color: #7f8c8d; text-decoration: underline; }
+        .avec-qr { display: flex; gap: 10px; align-items: stretch; }
+        .avec-qr .item { flex: 1; min-width: 0; }
+        .qr { flex: none; padding: 4px; background: white; border: 2px solid #16a085; border-radius: 10px; cursor: zoom-in; }
+        .qr img { display: block; }
+        .qr-grand { border: 0; border-radius: 15px; padding: 20px; text-align: center; }
+        .qr-grand::backdrop { background: rgba(0,0,0,0.7); }
+        .qr-grand img { display: block; width: min(75vw, 70vh); height: auto; }
+        .qr-grand button { margin-top: 12px; padding: 10px 20px; font: inherit; font-weight: bold; color: white; background: #16a085; border: 0; border-radius: 10px; }
     </style>
 </head>
 <body>
@@ -135,10 +143,19 @@
             <span class="emoji">🐉</span>
             <span>Bestiaire : ma fiche monstre de l'Antiquité</span>
         </a>
-        <a href="fiche_expressions_mythologie.html" class="item">
-            <span class="emoji">🗡️</span>
-            <span>Petites histoires des expressions de la mythologie : ma fiche de lecture</span>
-        </a>
+        <div class="avec-qr">
+            <a href="fiche_expressions_mythologie.html" class="item">
+                <span class="emoji">🗡️</span>
+                <span>Petites histoires des expressions de la mythologie : ma fiche de lecture</span>
+            </a>
+            <button type="button" class="qr" onclick="document.getElementById('qr-expressions').showModal()" aria-label="Agrandir le QR code de la fiche sur les expressions">
+                <img src="qr_fiche_expressions.png" alt="" width="130" height="130">
+            </button>
+            <dialog id="qr-expressions" class="qr-grand" onclick="this.close()" aria-label="QR code de la fiche sur les expressions">
+                <img src="qr_fiche_expressions.png" alt="QR code vers la fiche sur les expressions de la mythologie">
+                <button type="button">Fermer</button>
+            </dialog>
+        </div>
     </div>
 
     <hr style="margin-top: 40px; border: 0; border-top: 1px solid #eee;">
