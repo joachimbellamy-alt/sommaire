@@ -1,0 +1,796 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Les accords dans le groupe nominal</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f1ea;color:#22303c;font:18px/1.5 system-ui,-apple-system,sans-serif}
+header{background:#22435f;color:#fff;padding:12px 20px}
+h1{font-size:22px;margin:0}
+main{max-width:980px;margin:0 auto;padding:16px}
+.carte{background:#fff;border:1px solid #d9d4c6;border-radius:14px;padding:14px 18px;margin-bottom:12px}
+.barre{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button{font:inherit;font-size:16px;min-height:44px;padding:6px 14px;border-radius:10px;border:2px solid #9aa8b3;background:#fff;color:#22303c;cursor:pointer}
+button.actif{background:#22435f;border-color:#22435f;color:#fff}
+button.primaire{background:#1f6f4a;border-color:#1f6f4a;color:#fff}
+button:disabled{opacity:.45;cursor:default}
+.phase{font-weight:700;font-size:19px;margin:0 0 4px}
+.consigne{margin:0}
+#scene{position:relative;padding-top:20px;touch-action:manipulation}
+#scene.p2{padding-top:30px}
+#calque{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+#phrase{font-size:29px;line-height:1.9;margin:0}
+.p2 #phrase{line-height:3.5}
+.mot{display:inline-block;line-height:1.35;padding:2px 5px;border-radius:8px;cursor:pointer;border-bottom:4px solid transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.relier .mot{touch-action:none}
+.mot.sel{background:#ffe9a8;outline:3px solid #d99a00}
+.mot.faux{background:#fde1df}
+.mot.juste{background:#e2f4e8}
+.mot.noyau{font-weight:700}
+.bulle{border:3px solid #22435f;border-radius:50%;padding:0 5px;margin:0 1px}
+.bulle.ok{border-color:#1f6f4a;background:#bfe6cd}
+.bulle.ko{border-color:#c22f25;background:#fbd0cc;border-style:dashed}
+.bulle.vide{font-size:19px;margin-left:4px;vertical-align:middle}
+.groupe{border-left:8px solid;padding:8px 12px;margin:8px 0;background:#faf9f5;border-radius:8px}
+.groupe .barre{margin-top:6px}
+.groupe .lib{min-width:130px;font-size:16px}
+.groupe button{min-height:40px}
+#msg:empty{display:none}
+#msg{padding:10px 14px;border-radius:10px;background:#e8f0f7;margin:10px 0}
+#msg.ko{background:#fde1df}#msg.ok{background:#d8f1e1}
+#msg ul{margin:4px 0;padding-left:22px}
+[hidden]{display:none!important}
+dialog{border:0;border-radius:14px;padding:20px;max-width:92vw}dialog::backdrop{background:rgba(20,35,50,.55)}#code-msg{color:#c22f25;min-height:1.4em;margin:6px 0}
+header{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;align-items:center}
+input,textarea,select{font:inherit;font-size:24px;padding:6px 10px;border:2px solid #22435f;border-radius:8px;width:min(260px,100%)}
+input.champ,textarea,select{font-size:17px}textarea{width:100%;display:block}input.court{width:110px}select{width:auto}#ed-url{width:100%}
+#prof label{display:inline-block;margin:6px 0;max-width:100%}#prof label:has(textarea){display:block}
+.lienb{display:inline-block;padding:8px 14px;border:2px solid #9aa8b3;border-radius:10px;font-size:16px;color:#22303c;text-decoration:none;cursor:pointer}
+.emot{display:inline-block;padding:4px 6px;border-radius:7px;border-bottom:4px solid transparent;cursor:pointer}.emot.sel{background:#ffe9a8;outline:2px solid #d99a00}
+.edt{font-size:23px;margin:6px 0}.edp{border-top:1px solid #d9d4c6;padding:10px 0}
+.av{padding:8px 14px;border-radius:10px;background:#fff0cf;margin-bottom:8px}.av.ko{background:#fde1df}.av.ok{background:#d8f1e1}.av ul{margin:2px 0;padding-left:22px}
+.cl{min-height:36px;padding:2px 12px;color:#22303c}.cl.D{background:#cfe3ff}.cl.NC{background:#ffe3a3}.cl.ADJ{background:#c9f0c9}
+#prof td input{width:100%;min-width:60px}
+.lettre{font-size:30px;min-width:46px;padding:4px 8px}
+.bilan{width:100%;border-collapse:collapse}.bilan td,.bilan th{border:1px solid #cfc9ba;padding:6px 10px;text-align:left}
+.page{display:block;width:100%;border:1px solid #cfc9ba;margin:10px 0}#impression{display:none}
+@page{margin:0}
+@media print{body.impression>*{display:none!important}body.impression #impression{display:block!important}#impression .page{border:0;margin:0;break-after:page;width:100%}header,.noprint{display:none!important}body{background:#fff}.carte{border:0}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+</style></head><body>
+<header><h1>Les accords dans le groupe nominal</h1><span class="barre"><a href="index.html" style="color:#fff">🏠 Sommaire</a><button id="bascule">Espace enseignant</button></span></header>
+<main id="eleve">
+<div class="carte noprint"><p class="phase" id="titre"></p><div class="barre" id="nav"></div>
+  <div class="barre" style="margin-top:10px"><label>Nom <input class="champ" id="el-nom" autocomplete="off"></label><label>Prénom <input class="champ" id="el-prenom" autocomplete="off"></label><label>Classe <input class="champ court" id="el-classe" autocomplete="off"></label><button id="rendre">📤 Rendre mon travail en PDF</button></div><div id="rendu"></div></div>
+<div class="carte">
+  <p class="phase" id="phase"></p><p class="consigne noprint" id="consigne"></p>
+  <div id="scene"><p id="phrase"></p><svg id="calque" aria-hidden="true"></svg></div>
+  <div id="panneau" class="noprint"></div>
+  <div id="msg" role="status" aria-live="polite"></div>
+  <div class="barre noprint" id="actions"></div>
+</div>
+</main>
+<main id="prof" hidden>
+<div class="barre" style="margin-bottom:12px"><button id="on-creer" class="actif">✏️ Créer un exercice</button><button id="on-corr">✅ Corriger des copies</button><button id="deco" style="margin-left:auto">🔒 Se déconnecter</button></div>
+<div id="pan-creer">
+<div class="carte">
+  <p class="phase">1. Les phrases</p>
+  <label>Titre <input id="ed-titre" class="champ"></label>
+  <details id="ia" hidden><summary>✨ Faire préparer les phrases par Claude.ai</summary>
+    <div class="barre">
+      <label>Thème <input id="ia-theme" class="champ" placeholder="Yvain, le chevalier au lion"></label>
+      <label>Phrases <input id="ia-n" class="champ court" type="number" min="1" max="12" value="5"></label>
+      <label>Classe <select id="ia-cl"><option>6e</option><option selected>5e</option></select></label>
+      <label>Erreurs <select id="ia-err"><option value="nombre">de nombre</option><option value="genre">de genre</option><option value="les deux" selected>des deux sortes</option></select></label>
+    </div>
+    <div class="barre"><a id="ia-ouvrir" class="lienb" target="_blank" rel="noopener" href="https://claude.ai/new">↗ Ouvrir Claude.ai avec la demande</a><button id="ia-copier">📋 Copier la demande</button></div>
+    <label>Réponse de Claude à coller ici<textarea id="ia-rep" rows="4" placeholder="Les/D/1 monstres/NC/1*mp[monstre]{s} cruels/ADJ/1[cruel]{s} dévorent un/D/2 marin/NC/2*ms fatigué/ADJ/2[fatigués]{} ."></textarea></label>
+    <div class="barre"><button id="ia-rempl" class="primaire">Remplacer les phrases</button><button id="ia-ajout">Ajouter à la suite</button></div>
+  </details>
+  <label>Phrases <strong>correctes</strong>, une par ligne<textarea id="ed-texte" rows="5"></textarea></label>
+</div>
+<div class="carte">
+  <p class="phase">2. Les groupes et les erreurs</p>
+  <p class="consigne">Touchez les mots d'un groupe, puis « Créer le groupe ». Tapez ensuite la forme fautive des mots à piéger (case vide = mot laissé juste). Marque : les lettres à entourer ; laissez vide pour ∅ ; séparez par / si plusieurs réponses sont acceptées.</p>
+  <div id="ed-phrases"></div>
+</div>
+<div class="carte">
+  <p class="phase">3. Donner l'exercice</p>
+  <div id="ed-bilan"></div>
+  <div class="barre">
+    <button id="ed-test" class="primaire">👁 Tester comme un élève</button>
+    <button id="ed-lien">🔗 Copier le lien pour les élèves</button>
+    <button id="ed-dl">💾 Télécharger l'exercice</button>
+    <label class="lienb">📂 Ouvrir un exercice<input type="file" id="ed-ouvrir" accept=".json,application/json" hidden></label>
+    <button id="ed-neuf">Nouvel exercice</button><button id="ed-ex">Charger l'exemple</button>
+  </div>
+  <p id="ed-msg" role="status"></p><input id="ed-url" class="champ" readonly hidden aria-label="Lien de l'exercice">
+</div>
+</div>
+<div id="pan-corr" hidden><div class="carte">
+  <p class="phase">Copies rendues en PDF</p>
+  <div class="barre"><label class="lienb">📂 Ouvrir des copies (plusieurs possibles)<input type="file" id="co-fichiers" accept=".pdf,application/pdf" multiple hidden></label><button id="co-tout" hidden>🖨 Imprimer toutes les copies</button><button id="co-vider" hidden>Vider la liste</button></div>
+  <p id="co-msg" role="status">Les fichiers s'appellent « accords_classe_nom_prénom.pdf ». Ils sont lus sur cet appareil et ne sont envoyés nulle part.</p>
+  <div id="co-liste"></div><div id="co-detail"></div>
+</div></div>
+</main>
+<div id="impression"></div>
+<dialog id="dlg"><form method="dialog" id="fcode"><p class="phase">Espace enseignant</p><label>Code d'accès<br><input type="password" id="code" autocomplete="off" autocapitalize="off"></label><p id="code-msg" role="alert"></p><div class="barre"><button type="button" class="primaire" id="code-ok">Entrer</button><button type="button" id="code-non">Annuler</button></div></form></dialog>
+<script>
+'use strict';
+/* m : marques d'accord acceptées dans le mot juste ('' = pas de marque) */
+let PHRASES=[],EX=null,TITRE='',T=[];
+const PHRASES_EX=[
+ /* Règle : le déterminant est toujours juste et les erreurs ne s'entendent pas. */
+ {mots:['Les','chevalier','cruel','défient','un','géant','épuisés','.'],
+  groupes:[{i:[0,1,2],noyau:1,g:'m',n:'p',bon:['Les','chevaliers','cruels'],m:[['s','es'],['s'],['s']]},
+           {i:[4,5,6],noyau:5,g:'m',n:'s',bon:['un','géant','épuisé'],m:[[''],[''],['']]}]},
+ {mots:['Cette','forêt','noir','cache','des','brigand','redouté','.'],
+  groupes:[{i:[0,1,2],noyau:1,g:'f',n:'s',bon:['Cette','forêt','noire'],m:[['te','tte','ette','e'],[''],['e']]},
+           {i:[4,5,6],noyau:5,g:'m',n:'p',bon:['des','brigands','redoutés'],m:[['s','es'],['s'],['s']]}]},
+ {mots:['Le','lion','blessée','protège','des','dame','vraiment','triste','.'],
+  groupes:[{i:[0,1,2],noyau:1,g:'m',n:'s',bon:['Le','lion','blessé'],m:[['','e'],[''],['']]},
+           {i:[4,5,7],noyau:5,g:'f',n:'p',bon:['des','dames','tristes'],m:[['s','es'],['s'],['s']]}]}
+];
+const COUL=['#1763b0','#a8480c','#6b3fa0','#0f766e'];
+const G={m:'masculin',f:'féminin'},N={s:'singulier',p:'pluriel'};
+let CLE='';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const neuf=()=>PHRASES.map(p=>({phase:1,groupes:[],essais1:0,aide1:false,formes:[...p.mots],faits:{},essais:{},ana:[],reps:{},fini:false}));
+let cur=0,sel=[],outil='',actif=null,message=null;
+const E=()=>T[cur],P=()=>PHRASES[cur];
+function sauver(){try{localStorage.setItem(CLE,JSON.stringify(T))}catch(e){}}
+const estMot=t=>/[a-zà-ÿœ]/i.test(t);
+const norm=s=>s.trim().normalize('NFC').toLowerCase().replace(/’/g,"'");
+const groupeDe=i=>P().groupes.findIndex(g=>g.i.includes(i));
+const libelle=g=>(g.g==='m'?'masc.':'fém.')+' '+(g.n==='s'?'sing.':'plur.');
+const long=g=>G[g.g]+' '+N[g.n];
+function dire(t,c){message={t,c:c||''}}
+const file=()=>P().groupes.flatMap(g=>g.i);
+const suivant=()=>file().find(i=>!E().faits[i]);
+/* ---------- affichage ---------- */
+function rendre(){
+  const e=E(),p=P();
+  if(e.phase===2&&!e.fini&&(actif===null||e.faits[actif]))actif=suivant()??null;
+  $('#titre').textContent=TITRE;
+  $('#nav').innerHTML=PHRASES.map((_,i)=>'<button data-p="'+i+'" class="'+(i===cur?'actif':'')+'">Phrase '+(i+1)+(T[i].fini?' ✓':'')+'</button>').join('')+'<button id="raz" style="margin-left:auto">Tout recommencer</button>';
+  $('#scene').className=e.phase===2?'p2':'';
+  $('#phase').textContent=e.fini?'Phrase terminée':e.phase===1?'Phase 1 : j\'analyse':'Phase 2 : je vérifie';
+  $('#consigne').textContent=e.fini?'':e.phase===1?'Touche un nom, puis les mots qui s\'accordent avec lui. Choisis ensuite le genre et le nombre. Attention, certains accords sont faux.':'Vérifie chaque mot surligné : corrige-le s\'il est faux, puis valide.';
+  let h='';
+  p.mots.forEach((t,i)=>{
+    h+=esp(i?p.mots[i-1]:null,t);
+    if(!estMot(t)){h+=esc(t);return}
+    let cl='mot',st='',c=esc(t);
+    if(e.phase===1){
+      const k=e.groupes.findIndex(g=>g.i.includes(i));
+      if(k>=0){st='border-color:'+COUL[k%4];if(e.groupes[k].i[0]===i)cl+=' noyau'}
+    }else{
+      const k=groupeDe(i);c=esc(e.formes[i]);
+      if(k>=0){
+        const g=p.groupes[k];st='border-color:'+COUL[k%4];if(g.noyau===i)cl+=' noyau';
+        if(actif===i&&!e.fini)cl+=' sel';
+        if(e.faits[i]){
+          const f=e.formes[i],q=g.m[g.i.indexOf(i)][0],b='<span class="bulle'+(q?'':' vide')+(e.faits[i]==='aide'?' ko':' ok')+'">'+esc(q?f.slice(f.length-q.length):'∅')+'</span>';
+          c=esc(q?f.slice(0,f.length-q.length):f)+b;
+        }
+      }
+    }
+    h+='<span class="'+cl+'" data-i="'+i+'" style="'+st+'">'+c+'</span>';
+  });
+  $('#phrase').innerHTML=h;
+  panneau();actions();
+  $('#msg').className=message?message.c:'';$('#msg').innerHTML=message?message.t:'';
+  tracer();sauver();
+}
+const encours=()=>E().groupes.findIndex(g=>!g.g);
+function panneau(){
+  const e=E(),p=P();let h='';
+  if(e.phase===1){
+    e.groupes.forEach((g,k)=>{
+      const mots=[...g.i].sort((a,b)=>a-b).map(i=>esc(p.mots[i])).join(' ');
+      h+='<div class="groupe" style="border-color:'+COUL[k%4]+'"><div class="barre"><strong>'+mots+'</strong>'+
+        ['ms','mp','fs','fp'].map(v=>'<button data-gn="'+v+'" data-k="'+k+'"'+(g.i.length<2?' disabled':'')+' class="'+(g.g+g.n===v?'actif':'')+'">'+libelle({g:v[0],n:v[1]})+'</button>').join('')+
+        '<button data-suppr="'+k+'" style="margin-left:auto" aria-label="Supprimer ce groupe">✕</button></div></div>';
+    });
+  }else if(!e.fini&&actif!==null){
+    const g=p.groupes[groupeDe(actif)];
+    h='<form class="barre" id="saisie"><span>Groupe <strong>'+long(g)+'</strong></span><input id="champ" aria-label="Vérifier le mot" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" value="'+esc(e.formes[actif])+'"><button class="primaire">✔ Valider</button></form>';
+  }
+  $('#panneau').innerHTML=h;
+}
+function actions(){
+  const e=E();let h='';
+  if(e.phase===1)h='<button id="verif1" class="primaire"'+(e.groupes.length&&encours()<0?'':' disabled')+'>Continuer ▶</button>';
+  else if(e.fini)h=(cur<PHRASES.length-1?'<button id="suite" class="primaire">Phrase suivante</button>':'');
+  $('#actions').innerHTML=h;
+}
+/* ---------- lignes d'accord ---------- */
+/* x et t : haut de la bulle (l'accord) ; y : haut du mot, qui fixe la hauteur du trait */
+function boite(i){
+  const el=$('.mot[data-i="'+i+'"]'),r=el.getBoundingClientRect(),s=$('#scene').getBoundingClientRect(),q=el.querySelector('.bulle'),c=q?q.getBoundingClientRect():r;
+  return{x:c.left-s.left+c.width/2,y:r.top-s.top,t:c.top-s.top-1};
+}
+const LAR=()=>$('#scene').clientWidth;
+function chemin(a,b,X0=0,X1=LAR()){
+  const H=20,R=10;
+  if(Math.abs(a.y-b.y)<12){
+    const y=Math.min(a.y,b.y)-H,s=b.x>a.x?1:-1;
+    return 'M'+a.x+' '+a.t+'V'+(y+R)+'Q'+a.x+' '+y+' '+(a.x+s*R)+' '+y+'H'+(b.x-s*R)+'Q'+b.x+' '+y+' '+b.x+' '+(y+R)+'V'+(b.t-5);
+  }
+  /* mots sur deux lignes : le trait sort au bord et reprend de l'autre côté */
+  const s=b.y>a.y?1:-1,x1=s>0?X1:X0,x2=s>0?X0:X1,ya=a.y-H,yb=b.y-H;
+  return 'M'+a.x+' '+a.t+'V'+(ya+R)+'Q'+a.x+' '+ya+' '+(a.x+s*R)+' '+ya+'H'+x1+'M'+x2+' '+yb+'H'+(b.x-s*R)+'Q'+b.x+' '+yb+' '+b.x+' '+(yb+R)+'V'+(b.t-5);
+}
+function tracer(){
+  const e=E();let h='';
+  if(e.phase===2)P().groupes.forEach((g,k)=>{
+    const L=g.i.filter(i=>e.faits[i]);if(!L.length)return;
+    const a=boite(g.noyau),c=COUL[k%4];
+    L.forEach(i=>{if(i===g.noyau)return;const b=boite(i);h+='<path d="'+chemin(a,b)+'" fill="none" stroke="'+c+'" stroke-width="3"/><path d="M'+(b.x-7)+' '+(b.t-9)+'h14l-7 10z" fill="'+c+'"/>'});
+    const w=104,x=Math.max(w/2,Math.min(LAR()-w/2,a.x));
+    h+='<rect x="'+(x-w/2)+'" y="'+(a.y-33)+'" width="'+w+'" height="26" rx="13" fill="'+c+'"/><text x="'+x+'" y="'+(a.y-15)+'" text-anchor="middle" fill="#fff" font-size="15" font-weight="600">'+libelle(g)+'</text>';
+  });
+  $('#calque').innerHTML=h;
+}
+/* ---------- actions ---------- */
+function verif1(){
+  const e=E(),p=P(),err=[];let trouves=0;
+  e.ana.push(JSON.parse(JSON.stringify(e.groupes)));
+  e.groupes.forEach(g=>{
+    const ids=[...g.i].sort((a,b)=>a-b),nom='« '+ids.map(i=>esc(p.mots[i])).join(' ')+' » : ',a=p.groupes.find(x=>x.i.join()===ids.join());
+    if(!a){
+      const pr=p.groupes.find(x=>ids.some(i=>x.i.includes(i)));
+      err.push(nom+(pr&&ids.every(i=>pr.i.includes(i))?'il manque un mot.':'un mot au moins ne s\'accorde pas avec les autres.'));return;
+    }
+    trouves++;
+    if(g.i[0]!==a.noyau)err.push(nom+'commence par le nom, c\'est lui qui commande l\'accord.');
+    if(g.g!==a.g)err.push(nom+'vérifie le genre du nom (essaie un / une).');
+    if(g.n!==a.n)err.push(nom+'vérifie le nombre (regarde le déterminant).');
+  });
+  const reste=p.groupes.length-trouves;
+  if(!err.length&&reste>0)err.push('Il reste '+reste+' groupe'+(reste>1?'s':'')+' à trouver.');
+  if(!err.length){e.phase=2;actif=null;dire('Analyse juste !','ok');return}
+  if(++e.essais1>=2){
+    e.aide1=true;e.phase=2;actif=null;
+    dire('Voici l\'analyse :<ul>'+p.groupes.map(g=>'<li>« '+g.i.map(i=>esc(p.mots[i])).join(' ')+' » : '+long(g)+', commandé par « '+esc(p.mots[g.noyau])+' »</li>').join('')+'</ul>');
+  }else dire('Encore un essai :<ul>'+err.map(x=>'<li>'+x+'</li>').join('')+'</ul>','ko');
+}
+function valider(v){
+  const e=E(),i=actif,g=P().groupes[groupeDe(i)],j=g.i.indexOf(i),bon=g.bon[j];
+  (e.reps[i]=e.reps[i]||[]).push(v);
+  if(norm(v)===norm(bon)){e.faits[i]=e.essais[i]?'2':'1';e.formes[i]=bon;message=null;actif=null}
+  else{
+    e.essais[i]=(e.essais[i]||0)+1;
+    if(e.essais[i]>=2){e.faits[i]='aide';e.formes[i]=bon;actif=null;dire('La bonne forme est « '+esc(bon)+' » : '+long(g)+'.')}
+    else{e.formes[i]=v;dire('« '+esc(v)+' » ne convient pas. Le groupe est '+long(g)+'. Encore un essai.','ko')}
+  }
+  if(suivant()===undefined){e.fini=true;const aide=message?message.t+'<br>':'';dire(aide+'Phrase terminée.'+bilan(),'ok')}
+}
+function bilan(){
+  const e=E(),t=file(),n=x=>t.filter(i=>e.faits[i]===x).length,l=(a,b)=>'<tr><td>'+a+'</td><td>'+b+'</td></tr>';
+  return '<table class="bilan">'+l('J\'analyse',e.aide1?'Avec aide':e.essais1?'Réussi au 2ᵉ essai':'Réussi au 1ᵉʳ essai')+
+    l('Je vérifie',n('1')+' / '+t.length+' mots justes au 1ᵉʳ essai'+(n('2')?', '+n('2')+' au 2ᵉ':'')+(n('aide')?', '+n('aide')+' avec aide':''))+'</table>';
+}
+function toucher(i){
+  const e=E();if(e.fini)return;message=null;
+  if(e.phase===1){
+    const k=e.groupes.findIndex(g=>g.i.includes(i));
+    if(k>=0){const g=e.groupes[k];if(g.i[0]===i)e.groupes.splice(k,1);else{g.i=g.i.filter(x=>x!==i);if(g.i.length<2)g.g=g.n=null}}
+    else{const c=encours();if(c>=0)e.groupes[c].i.push(i);else e.groupes.push({i:[i],g:null,n:null})}
+  }else if(groupeDe(i)>=0&&!e.faits[i])actif=i;
+  rendre();viser();
+}
+function viser(){const c=$('#champ');if(c){c.focus({preventScroll:true});c.setSelectionRange(c.value.length,c.value.length)}}
+document.addEventListener('submit',ev=>{ev.preventDefault();if(ev.target.id==='fcode'){validerCode();return}const v=$('#champ').value.trim();if(!v)return;valider(v);rendre();viser()});
+document.addEventListener('click',ev=>{
+  const m=ev.target.closest('.mot');if(m){toucher(+m.dataset.i);return}
+  const b=ev.target.closest('button');if(!b||b.disabled||b.closest('form')||!b.closest('#eleve'))return;
+  const d=b.dataset,e=E();
+  if(d.p){cur=+d.p;actif=null;message=E().fini?{t:bilan(),c:'ok'}:null}
+  else if(b.id==='raz'){if(!confirm('Effacer tout le travail ?'))return;try{localStorage.setItem(CLE+':raz',nbRaz()+1)}catch(x){}T=neuf();cur=0;$('#rendu').innerHTML='';actif=null;message=null}
+  else if(d.gn){Object.assign(e.groupes[d.k],{g:d.gn[0],n:d.gn[1]});message=null}
+  else if(d.suppr){e.groupes.splice(+d.suppr,1);message=null}
+  else if(b.id==='verif1'){verif1();rendre();viser();return}
+  else if(b.id==='suite'){cur++;actif=null;message=E().fini?{t:bilan(),c:'ok'}:null}
+  else if(b.id==='rendre'){rendrePDF();return}
+  rendre();
+});
+const retracer=()=>{if(!$('#eleve').hidden)tracer()};
+addEventListener('resize',retracer);addEventListener('beforeprint',retracer);addEventListener('afterprint',retracer);
+/* ========== Exercice : format, chargement ========== */
+const tok=t=>String(t).match(/[A-Za-zÀ-ÖØ-öø-ÿŒœ0-9]+(?:-[A-Za-zÀ-ÖØ-öø-ÿŒœ0-9]+)*['’]?|[^\sA-Za-zÀ-ÖØ-öø-ÿŒœ0-9]/g)||[];
+function esp(a,b){if(a==null||/['’(«]$/.test(a)&&a!=='«'||/^[,.)…]/.test(b))return'';return /^[;:!?»]/.test(b)||a==='«'?' ':' '}
+const texte=m=>m.reduce((s,t,i)=>s+esp(i?m[i-1]:null,t)+t,'');
+function propre(x){ /* contrôle tout fichier ou lien reçu */
+  if(!x||x.type!=='accords-gn'||!Array.isArray(x.phrases)||x.phrases.length>40)throw new Error('format');
+  return{titre:String(x.titre||'Les accords'),phrases:x.phrases.map(p=>{
+    const mots=p.mots.map(String),pris=new Set();
+    return{mots,relu:p.relu===true,groupes:(p.groupes||[]).map(g=>{
+      const i=g.i.map(Number);
+      if(i.some(k=>!(mots[k]&&estMot(mots[k]))||pris.has(k)))throw new Error('groupe');
+      i.forEach(k=>pris.add(k));
+      return{i,noyau:i.includes(g.noyau)?g.noyau:null,g:g.g==='m'||g.g==='f'?g.g:null,n:g.n==='s'||g.n==='p'?g.n:null,
+        c:i.map((k,j)=>['D','NC','ADJ'].includes((g.c||[])[j])?g.c[j]:null),
+        faux:i.map((k,j)=>String((g.faux||[])[j]||'')),m:i.map((k,j)=>Array.isArray((g.m||[])[j])?g.m[j].map(String):null)};
+    })};
+  })};
+}
+const emballer=x=>({type:'accords-gn',version:1,titre:x.titre,phrases:x.phrases});
+const enc=x=>btoa(unescape(encodeURIComponent(JSON.stringify(emballer(x))))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'').split('').reverse().join('');
+const dec=s=>propre(JSON.parse(decodeURIComponent(escape(atob(s.split('').reverse().join('').replace(/-/g,'+').replace(/_/g,'/'))))));
+function hacher(s){let h=5381;for(const c of s)h=((h<<5)+h+c.codePointAt(0))|0;return(h>>>0).toString(36)}
+function jouable(x){
+  return x.phrases.map(p=>{
+    const mots=[...p.mots];
+    const groupes=p.groupes.map(g=>({i:g.i,noyau:g.noyau,g:g.g,n:g.n,bon:g.i.map(k=>p.mots[k]),m:g.i.map((k,j)=>g.m[j]||marques(g,j,p.mots))}));
+    p.groupes.forEach(g=>g.i.forEach((k,j)=>{if(g.faux[j])mots[k]=g.faux[j]}));
+    return{mots,groupes};
+  });
+}
+function charger(x){
+  EX=x;PHRASES=jouable(x);$('#rendu').innerHTML='';
+  TITRE=x.titre;CLE='accords-gn3:'+hacher(JSON.stringify(x.phrases.map(p=>[p.mots,p.groupes])));
+  T=neuf();cur=0;sel=[];actif=null;outil='ecrire';message=null;
+  try{const s=JSON.parse(localStorage.getItem(CLE));if(s&&s.length===PHRASES.length)T=s}catch(e){}
+  if(E().fini)message={t:bilan(),c:'ok'};
+}
+/* ========== Marques proposées et contrôle à l'oreille ========== */
+const DET={le:['','e'],la:['a'],un:[''],une:['e'],cette:['te','tte','ette','e'],ce:[''],cet:[''],ma:['a'],ta:['a'],sa:['a'],mon:[''],ton:[''],son:[''],aux:['x'],nos:['s','os'],vos:['s','os'],toute:['e'],toutes:['es'],quelle:['le','lle','e'],quelles:['les','lles','es']};
+const PLUR=['les','des','ces','mes','tes','ses'];
+function marques(g,j,mots){
+  const w=mots[g.i[j]].toLowerCase(),f=(g.faux[j]||'').toLowerCase();
+  if(DET[w])return DET[w];
+  if(PLUR.includes(w))return['s','es'];
+  const avantNoyau=g.noyau!=null&&g.i[j]<g.noyau;
+  if(j===0&&avantNoyau&&!/s$/.test(w))return[''];
+  let p='';
+  if(g.n==='p'){if(/s$/.test(w))p='s';else if(/x$/.test(w)&&(f&&f+'x'===w||/eaux$/.test(w)))p='x'}
+  if(g.g==='f'&&g.i[j]!==g.noyau&&f){
+    const base=f.replace(/s$/,''),r=w.startsWith(base)?w.slice(base.length):'';
+    if(r&&r!==p){const l=[r];if(r.length>1&&r.endsWith('e'+p)&&!l.includes('e'+p))l.push('e'+p);return l}
+  }
+  if(g.g==='f'&&p==='s'&&/(é|i|u)es$/.test(w)&&g.i[j]!==g.noyau)return['es'];
+  if(g.g==='f'&&!p&&/(é|i|u)e$/.test(w)&&g.i[j]!==g.noyau)return['e'];
+  return[p];
+}
+const IRR=/^(œufs?|oeufs?|bœufs?|boeufs?|os)$/;
+function son(w){
+  w=w.toLowerCase();
+  if(IRR.test(w))return'?'+w;
+  w=w.replace(/[sx]$/,'').replace(/ç/g,'ss');
+  const e=/e$/.test(w);if(e)w=w.slice(0,-1);
+  if(e&&/ill$/.test(w))return w+'j';
+  w=w.replace(/cqu$|qu$/,'c').replace(/([bcdfglmnprstz])\1/g,'$1');
+  if(/[aeiouyéèêëàâîïôûùü]$/.test(w))return w;
+  return w+(e||/[lrcfq]$/.test(w)?'!':'');
+}
+/* genre et nombre donnés par le déterminant ('?' = genre non marqué) */
+const DACC={};
+[['ms','le un ce cet du au aucun quel tout certain'],['fs','la une cette ma ta sa aucune quelle toute certaine'],['mp','quels tous certains'],['fp','quelles toutes certaines'],
+ ['?s',"l' mon ton son notre votre leur chaque"],['?p','les des ces mes tes ses nos vos leurs aux plusieurs quelques deux trois quatre cinq six sept huit neuf dix onze douze vingt trente cent mille']].forEach(([a,l])=>l.split(' ').forEach(d=>DACC[d]=a));
+const ADVERBES='très trop plus moins assez bien si aussi tout peu fort tellement vraiment extrêmement particulièrement presque'.split(' ');
+const ETRE='est sont était étaient sera seront fut furent semble semblent semblait semblaient paraît paraissent paraissait paraissaient devient deviennent devenait devenaient reste restent restait restaient'.split(' ');
+const NOMCL={D:'D',NC:'Nom',ADJ:'Adj'};
+const estDet=w=>norm(w) in DACC;
+function classe(g,j,p){return g.c[j]||(g.i[j]===g.noyau?'NC':estDet(p.mots[g.i[j]])&&(g.noyau==null||g.i[j]<g.noyau)?'D':'ADJ')}
+function coherence(p,g,nom,al){
+  const cl=g.i.map((k,j)=>classe(g,j,p)),noms=cl.filter(c=>c==='NC').length;
+  if(noms!==1)al.push(nom+(noms?'il y a plusieurs noms':'il n\'y a aucun nom')+' ; il en faut un seul.');
+  if(cl[g.i.indexOf(g.noyau)]!=='NC')al.push(nom+'le noyau « '+p.mots[g.noyau]+' » n\'est pas classé comme nom.');
+  g.i.forEach((k,j)=>{
+    const t=p.mots[k],w=norm(t);
+    if(cl[j]==='D'){
+      const a=DACC[w];
+      if(!a)al.push(nom+'« '+t+' » est classé déterminant, mais ne fait pas partie des déterminants courants.');
+      else if(a[1]!==g.n||(a[0]!=='?'&&a[0]!==g.g))al.push(nom+'« '+t+' » ne correspond pas à '+long(g)+'.');
+      if(k>g.noyau)al.push(nom+'le déterminant « '+t+' » est placé après le nom.');
+    }else{
+      if(cl[j]==='ADJ'&&ADVERBES.includes(w)||/[^m]ment$/.test(w)&&cl[j]==='ADJ'&&w!=='clément')al.push(nom+'« '+t+' » ressemble à un adverbe, donc invariable : il ne doit pas être dans le groupe.');
+      if(estDet(t)&&!ADVERBES.includes(w))al.push(nom+'« '+t+' » est classé '+(cl[j]==='NC'?'nom':'adjectif')+', mais c\'est d\'ordinaire un déterminant.');
+      if(g.n==='p'&&!/[sxz]$/.test(w))al.push(nom+'« '+t+' » devrait avoir une marque de pluriel dans la phrase correcte.');
+    }
+  });
+  const deb=Math.min(...g.i),fin=Math.max(...g.i),v=p.mots.slice(deb,fin).find((t,x)=>!g.i.includes(deb+x)&&ETRE.includes(norm(t)));
+  if(v)al.push(nom+'« '+v+' » sépare les mots : l\'adjectif est sans doute attribut, pas dans le groupe.');
+}
+function controler(p,n){
+  const al=[],er=[];
+  if(!p.groupes.length)er.push('phrase '+n+' : aucun groupe.');
+  let fautes=0;
+  p.groupes.forEach(g=>{
+    const nom='phrase '+n+', « '+g.i.map(k=>p.mots[k]).join(' ')+' » : ';
+    if(g.noyau==null||!g.g||!g.n){er.push(nom+'indiquez le noyau, le genre et le nombre.');return}
+    coherence(p,g,nom,al);
+    g.i.forEach((k,j)=>{
+      const b=p.mots[k],f=g.faux[j];
+      const ms=g.m[j]||marques(g,j,p.mots);
+      const ko=ms.find(x=>!b.toLowerCase().endsWith(x.toLowerCase()));
+      if(ko!==undefined)er.push(nom+'« '+b+' » ne se termine pas par « '+ko+' ».');
+      if(!f)return;
+      if(norm(f)===norm(b)){er.push(nom+'la forme fautive « '+f+' » est identique à la bonne.');return}
+      fautes++;
+      const lb=b.toLowerCase();
+      if(DET[lb]||PLUR.includes(lb))al.push(nom+'le déterminant devrait rester juste.');
+      if(son(f)!==son(b))al.push(nom+'« '+f+' » et « '+b+' » ne semblent pas se prononcer de la même façon.');
+    });
+  });
+  if(p.groupes.length&&!fautes)al.push('phrase '+n+' : elle ne contient aucune erreur.');
+  return{al,er};
+}
+/* ========== Éditeur ========== */
+const CLE_ED='accords-gn5:brouillon';
+let ED={titre:'',phrases:[]},edSel={};
+function exemple(){return propre({type:'accords-gn',titre:'Yvain et ses aventures',phrases:PHRASES_EX.map(p=>{
+  const mots=[...p.mots];p.groupes.forEach(g=>g.i.forEach((k,j)=>mots[k]=g.bon[j]));
+  return{mots,relu:true,groupes:p.groupes.map(g=>({i:g.i,noyau:g.noyau,g:g.g,n:g.n,faux:g.i.map((k,j)=>p.mots[k]===g.bon[j]?'':p.mots[k]),m:g.m}))};
+})})}
+function edSauver(){try{localStorage.setItem(CLE_ED,JSON.stringify(emballer(ED)))}catch(e){}}
+function edChamps(){$('#ed-titre').value=ED.titre;$('#ed-texte').value=ED.phrases.map(p=>texte(p.mots)).join('\n')}
+function edBilan(){
+  const c=ED.phrases.map((p,i)=>controler(p,i+1)),er=c.flatMap(x=>x.er),al=c.flatMap(x=>x.al);
+  if(!ED.phrases.length)er.push('écrivez au moins une phrase.');
+  const l=a=>'<ul>'+a.map(x=>'<li>'+esc(x[0].toUpperCase()+x.slice(1))+'</li>').join('')+'</ul>';
+  $('#ed-bilan').innerHTML=(er.length?'<div class="av ko"><strong>À compléter</strong>'+l(er)+'</div>':'')+(al.length?'<div class="av"><strong>À vérifier</strong> (l\'exercice reste utilisable)'+l(al)+'</div>':'')+(!er.length&&!al.length?'<div class="av ok">✓ Aucun problème détecté par les contrôles automatiques.</div>':'');
+  const nr=ED.phrases.map((p,i)=>p.relu?0:i+1).filter(Boolean);
+  if(!er.length&&nr.length)$('#ed-bilan').innerHTML+='<div class="av"><strong>À relire avant de copier le lien :</strong> phrase'+(nr.length>1?'s ':' ')+nr.join(', ')+'.</div>';
+  else if(!er.length)$('#ed-bilan').innerHTML+='<div class="av ok">✓ Toutes les phrases sont relues : le lien peut être copié.</div>';
+  ['#ed-test','#ed-dl'].forEach(s=>$(s).disabled=er.length>0);
+  $('#ed-lien').disabled=er.length>0||nr.length>0;
+  if($('#ed-lien').disabled){$('#ed-url').hidden=true;$('#ed-url').value=''}
+  ED.phrases.forEach((p,i)=>{const b=$('[data-relu="'+i+'"]');if(b){b.className=p.relu?'primaire':'';b.textContent=p.relu?'✓ Relu':'Marquer comme relu';b.disabled=controler(p,i+1).er.length>0}});
+  edSauver();return!er.length;
+}
+function edRendre(){
+  $('#ed-phrases').innerHTML=ED.phrases.map((p,s)=>{
+    const ss=edSel[s]||[];
+    let h='<div class="edp"><p class="edt">'+(s+1)+'. ';
+    p.mots.forEach((t,i)=>{
+      h+=esp(i?p.mots[i-1]:null,t);
+      if(!estMot(t)){h+=esc(t);return}
+      const k=p.groupes.findIndex(g=>g.i.includes(i));
+      h+='<span class="emot'+(ss.includes(i)?' sel':'')+'" data-s="'+s+'" data-i="'+i+'"'+(k>=0?' style="border-color:'+COUL[k%4]+'"':'')+'>'+esc(t)+'</span>';
+    });
+    h+='</p><button data-cr="'+s+'"'+(ss.length<2?' disabled':'')+'>Créer le groupe</button> <button data-relu="'+s+'"></button>';
+    p.groupes.forEach((g,k)=>{
+      const b=(t,a,v)=>'<button data-s="'+s+'" data-k="'+k+'" data-a="'+a+'" data-v="'+v+'" class="'+(String(g[a])===String(v)?'actif':'')+'">'+t+'</button>';
+      h+='<div class="groupe" style="border-color:'+COUL[k%4]+'"><div class="barre"><span>Noyau</span>'+g.i.map(i=>b(esc(p.mots[i]),'noyau',i)).join('')+b('masc.','g','m')+b('fém.','g','f')+b('sing.','n','s')+b('plur.','n','p')+'<button data-sup="'+k+'" data-s="'+s+'" style="margin-left:auto" aria-label="Supprimer le groupe">✕</button></div><table class="bilan"><tr><th>Mot juste</th><th>Classe</th><th>Forme fautive</th><th>Marque</th></tr>'+
+      g.i.map((i,j)=>'<tr><td>'+esc(p.mots[i])+'</td><td><button class="cl '+classe(g,j,p)+'" data-cl="'+j+'" data-k="'+k+'" data-s="'+s+'" aria-label="Changer la classe de '+esc(p.mots[i])+'">'+NOMCL[classe(g,j,p)]+'</button></td><td><input class="champ" data-s="'+s+'" data-k="'+k+'" data-j="'+j+'" data-c="faux" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="juste" value="'+esc(g.faux[j])+'"></td><td><input class="champ court" data-s="'+s+'" data-k="'+k+'" data-j="'+j+'" data-c="m" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="∅" value="'+esc((g.m[j]||marques(g,j,p.mots)).join('/'))+'"></td></tr>').join('')+'</table></div>';
+    });
+    return h+'</div>';
+  }).join('')||'<p>Aucune phrase pour l\'instant.</p>';
+  edBilan();
+}
+const edMsg=t=>{$('#ed-msg').textContent=t};
+function ouvrirEd(x){ED=x;edSel={};edChamps();edRendre()}
+function demande(){
+  const er=$('#ia-err').value,th=$('#ia-theme').value.trim()||'Yvain, le chevalier au lion';
+  return 'Tu es professeur de français en '+$('#ia-cl').value+'. Écris '+Math.min(12,Math.max(1,+$('#ia-n').value||5))+' phrases simples sur le thème : '+th+'. Elles servent à un exercice : les élèves corrigent les accords dans les groupes nominaux (déterminant + nom + adjectif ou participe épithète).\n\n'+
+  'RÈGLES SUR LES ERREURS ('+(er==='les deux'?'de genre ou de nombre, selon les mots':'uniquement de '+er)+')\n'+
+  '- Une erreur ne doit JAMAIS s\'entendre : lue à voix haute, la phrase fautive se prononce exactement comme la phrase juste.\n'+
+  '- Le déterminant est toujours juste.\n'+(er==='les deux'?'- Un mot peut cumuler une erreur de genre et une erreur de nombre si rien ne s\'entend (des fleur fané → des fleurs fanées).\n':'')+
+  '- Nombre : enlève ou ajoute seulement le s ou le x muet (monstre/monstres). Jamais cheval/chevaux.\n'+
+  '- Genre : seulement des adjectifs dont le féminin sonne comme le masculin (cruel/cruelle, mortel/mortelle, noir/noire, pointu/pointue, épuisé/épuisée). Jamais prudent/prudente, furieux/furieuse.\n'+
+  '- L\'adjectif est séparé de la suite ou suivi d\'un mot qui n\'oblige à aucune liaison révélant l\'erreur.\n- Laisse certains mots justes. 1 à 3 erreurs par phrase, au moins une.\n- À éviter absolument : attribut du sujet (les marins sont épuisés) ; article contracté ou partitif (du, au, aux, de la, « des » valant de + les) ; pronoms le, la, les, leur ; mots à double classe (un aveugle / aveugle) ; nom suivi d\'un complément du nom et d\'un adjectif (un troupeau de moutons effrayés) ; adverbe à l\'intérieur d\'un groupe.\n- Un seul nom par groupe : c\'est le noyau. Le code D, NC ou ADJ doit être exact.\n- Le verbe est juste. Le genre et le nombre se déduisent du déterminant et du nom.\n\n'+
+  'FORMAT, strictement : une phrase par ligne, sans numéro, dans un seul bloc de code, sans autre texte. J\'écris le mot JUSTE, puis les codes :\n'+
+  'mot/CLASSE/groupe : CLASSE = D, NC ou ADJ ; groupe = 1, 2…\n*xy après le nom noyau : x = m ou f, y = s ou p\n[forme fautive] si le mot est piégé\n{lettres} = marque d\'accord à entourer à la fin du mot juste ; {} si rien n\'est ajouté ; plusieurs réponses séparées par |\n'+
+  'Les mots hors groupe (verbe, adverbe, préposition…) n\'ont pas de code. Espace avant la ponctuation.\n\nExemple :\n'+
+  'Les/D/1{s|es} monstres/NC/1*mp[monstre]{s} cruels/ADJ/1[cruel]{s} dévorent un/D/2{} marin/NC/2*ms{} fatigué/ADJ/2[fatigués]{} .\n'+
+  'Des/D/1{s|es} fleurs/NC/1*fp[fleur]{s} fanées/ADJ/1[fané]{es} couvrent le/D/2{|e} rocher/NC/2*ms{} pointu/ADJ/2[pointue]{} .\n'+
+  'Cette/D/1{te|tte|e} créature/NC/1*fs{} cruelle/ADJ/1[cruel]{le|lle|e} garde des/D/2{s|es} trésors/NC/2*mp[trésor]{s} cachés/ADJ/2{s} .\n\nRelis chaque erreur à voix haute avant de répondre.';
+}
+function lireIA(t){
+  const out=[],rate=[];
+  t.split('\n').forEach(l=>{
+    l=l.replace(/`/g,'').replace(/^\s*(\d+[.)]|[-•])\s+/,'').trim();
+    if(!/\/(D|NC|NP|ADJ)\/\d/i.test(l))return;
+    const mots=[],gr={};
+    /* un code par mot ; les espaces à l'intérieur des crochets sont interdits */
+    l.split(/\s+/).forEach(x=>{
+      const m=/^(.+?)\/(D|NC|NP|ADJ)\/(\d+)(?:\*([mf])([sp]))?(?:\[([^\]]*)\])?(?:\{([^}]*)\})?([,.;:!?…»)]*)$/i.exec(x);
+      if(!m){tok(x.replace(/\/(D|NC|NP|ADJ|V|PRO)$/i,'')).forEach(y=>mots.push(y));return}
+      const ts=tok(m[1]),av=ts.slice(0,-1);av.forEach(y=>mots.push(y));
+      const i=mots.push(ts[ts.length-1])-1,g=gr[m[3]]||(gr[m[3]]={i:[],noyau:null,g:null,n:null,c:[],faux:[],m:[]});
+      g.i.push(i);g.c.push(m[2].toUpperCase()==='NP'?'NC':m[2].toUpperCase());g.faux.push(m[6]&&norm(m[6])!==norm(mots[i])?m[6]:'');
+      const ms=m[7]==null?null:m[7].split('|').map(y=>y.trim().replace(/^∅$/,''));
+      g.m.push(ms&&ms.every(y=>mots[i].toLowerCase().endsWith(y.toLowerCase()))?ms:null);
+      if(m[4]){g.noyau=i;g.g=m[4].toLowerCase();g.n=m[5].toLowerCase()}
+      tok(m[8]).forEach(y=>mots.push(y));
+    });
+    try{
+      if(mots.some(y=>/[\/\[\]{}*]/.test(y)))throw 0;
+      out.push(propre({type:'accords-gn',phrases:[{mots,groupes:Object.values(gr).filter(g=>g.i.length>1)}]}).phrases[0]);
+    }catch(e){rate.push(l)}
+  });
+  return{out,rate};
+}
+function remplirIA(aj){
+  const r=lireIA($('#ia-rep').value);
+  if(!r.out.length)return edMsgIA('Aucune phrase reconnue. Vérifiez que toute la réponse de Claude est collée.');
+  ED.phrases=aj?[...ED.phrases,...r.out]:r.out;edSel={};
+  if(!ED.titre)ED.titre=$('#ia-theme').value.trim()||'Les accords';
+  edChamps();edRendre();edMsgIA(r.out.length+' phrase(s) ajoutée(s)'+(r.rate.length?' ; '+r.rate.length+' ligne(s) illisible(s) ignorée(s).':'.'));
+}
+function edMsgIA(t){let e=$('#ia-msg');if(!e){e=document.createElement('p');e.id='ia-msg';$('#ia').append(e)}e.textContent=t}
+function copier(t,ok,ko){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(ok,ko)}
+function ecran(prof){$('#prof').hidden=!prof;$('#eleve').hidden=prof;$('#bascule').textContent=prof?'← Espace élève':'Espace enseignant';if(prof)edRendre();else rendre();scrollTo(0,0)}
+/* même code que l'outil « classes variables » */
+const EMPREINTES={prof:'aoir7l',collegue:'1d49jbl'},CLE_ACCES='accords-gn:prof';
+let accesMem=null;
+const acces=()=>{try{return sessionStorage.getItem(CLE_ACCES)||accesMem}catch(e){return accesMem}};
+const autorise=()=>Object.values(EMPREINTES).includes(acces());
+function ouvrirProf(){$('#ia').hidden=acces()!==EMPREINTES.prof;ecran(true)}
+function validerCode(){
+  const v=$('#code').value.trim(),h=hacher('cgv-prof|'+v)===EMPREINTES.prof?EMPREINTES.prof:hacher('cgv-prof|'+v.toLowerCase())===EMPREINTES.collegue?EMPREINTES.collegue:null;
+  if(!h){$('#code-msg').textContent='Code incorrect.';$('#code').select();return}
+  accesMem=h;try{sessionStorage.setItem(CLE_ACCES,h)}catch(e){}
+  $('#dlg').close();$('#code').value='';ouvrirProf();
+}
+$('#bascule').onclick=()=>{
+  if(!$('#prof').hidden)ecran(false);
+  else if(autorise())ouvrirProf();
+  else{$('#code').value='';$('#code-msg').textContent='';$('#dlg').showModal();$('#code').focus()}
+};
+$('#code-ok').onclick=validerCode;$('#code-non').onclick=()=>$('#dlg').close();
+$('#deco').onclick=()=>{accesMem=null;try{sessionStorage.removeItem(CLE_ACCES)}catch(e){}COPIES=[];ouverte=-1;$('#co-msg').textContent='';rendreCopies();$('#ia').hidden=true;ecran(false)};
+$('#ed-titre').oninput=e=>{ED.titre=e.target.value;edSauver()};
+$('#ed-texte').oninput=e=>{
+  const anc=[...ED.phrases];
+  ED.phrases=e.target.value.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{
+    const mots=tok(l),k=anc.findIndex(p=>p&&p.mots.join('\u0001')===mots.join('\u0001'));
+    if(k>=0){const p=anc[k];anc[k]=null;return p}
+    return{mots,relu:false,groupes:[]};
+  });edSel={};edRendre();
+};
+$('#prof').addEventListener('input',e=>{
+  const d=e.target.dataset;if(!d.c)return;
+  ED.phrases[d.s].relu=false;
+  const g=ED.phrases[d.s].groupes[d.k],v=e.target.value.trim();
+  if(d.c==='faux'){g.faux[d.j]=v;
+    if(!g.m[d.j])$('#prof input[data-c="m"][data-s="'+d.s+'"][data-k="'+d.k+'"][data-j="'+d.j+'"]').value=marques(g,+d.j,ED.phrases[d.s].mots).join('/')}
+  else g.m[d.j]=v.split('/').map(x=>x.trim().replace(/^∅$/,''));
+  edBilan();
+});
+$('#prof').addEventListener('click',e=>{
+  const w=e.target.closest('.emot');
+  if(w){const s=+w.dataset.s,i=+w.dataset.i;if(ED.phrases[s].groupes.some(g=>g.i.includes(i)))return;
+    const a=edSel[s]||[];edSel[s]=a.includes(i)?a.filter(x=>x!==i):[...a,i].sort((x,y)=>x-y);edRendre();return}
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.relu){const p=ED.phrases[d.relu];p.relu=!p.relu;edBilan();return}
+  if(d.cr||d.s)ED.phrases[d.cr||d.s].relu=false;
+  if(d.cl){const p=ED.phrases[d.s],g=p.groupes[d.k],o=['D','NC','ADJ'];g.c[d.cl]=o[(o.indexOf(classe(g,d.cl,p))+1)%3];edRendre()}
+  else if(d.cr){const i=edSel[d.cr];ED.phrases[d.cr].groupes.push({i,noyau:null,g:null,n:null,c:i.map(()=>null),faux:i.map(()=>''),m:i.map(()=>null)});edSel[d.cr]=[];edRendre()}
+  else if(d.sup){ED.phrases[d.s].groupes.splice(+d.sup,1);edRendre()}
+  else if(d.a){ED.phrases[d.s].groupes[d.k][d.a]=d.a==='noyau'?+d.v:d.v;edRendre()}
+});
+$('#ia-rempl').onclick=()=>{if(!ED.phrases.length||confirm('Remplacer les phrases actuelles ?'))remplirIA(false)};
+$('#ia-ajout').onclick=()=>remplirIA(true);
+$('#ia-ouvrir').onclick=()=>{$('#ia-ouvrir').href='https://claude.ai/new?q='+encodeURIComponent(demande())};
+$('#ia-copier').onclick=()=>copier(demande(),()=>edMsgIA('Demande copiée.'),()=>{$('#ia-rep').value=demande();$('#ia-rep').select();edMsgIA('Copie automatique impossible : copiez le texte ci-dessus, puis effacez-le.')});
+$('#ed-test').onclick=()=>{charger(propre(JSON.parse(JSON.stringify(emballer(ED)))));T=neuf();message=null;ecran(false)};
+$('#ed-lien').onclick=()=>{if(!edBilan()||ED.phrases.some(p=>!p.relu))return;const u=location.href.split('#')[0]+'#ex='+enc(ED);$('#ed-url').hidden=false;$('#ed-url').value=u;copier(u,()=>edMsg('Lien copié.'),()=>{$('#ed-url').select();edMsg('Copiez le lien ci-dessous.')})};
+$('#ed-dl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(emballer(ED))],{type:'application/json'}));a.download='accords_'+(norm(ED.titre).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'exercice')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
+$('#ed-ouvrir').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{ouvrirEd(propre(JSON.parse(await f.text())));edMsg('Exercice ouvert.')}catch(x){edMsg('Ce fichier n\'est pas un exercice sur les accords.')}};
+$('#ed-neuf').onclick=()=>{if(confirm('Effacer l\'exercice en cours ?'))ouvrirEd({titre:'',phrases:[]})};
+$('#ed-ex').onclick=()=>{if(!ED.phrases.length||confirm('Remplacer l\'exercice en cours par l\'exemple ?'))ouvrirEd(exemple())};
+/* ========== Évaluer un travail (recalculé à partir des réponses) ========== */
+function evaluer(jp,trav){
+  const r={phrases:[],rep:0,gn:0,nbG:0,corr:0,nbF:0,gard:0,nbJ:0,mots:0,vus:0,finies:0};
+  jp.forEach((p,s)=>{
+    const e=trav[s]||{},ana=Array.isArray(e.ana)?e.ana:[],q={mots:{},ana:[],vu:ana.length>0};
+    p.groupes.forEach(g=>{
+      r.nbG++;
+      const un=(ana[0]||[]).find(x=>[...x.i].sort((a,b)=>a-b).join()===g.i.join());
+      const okR=!!un&&un.i[0]===g.noyau,okG=!!un&&un.g===g.g&&un.n===g.n;
+      if(okR)r.rep++;if(okG)r.gn++;
+      q.ana.push({okR,okG});
+      g.i.forEach((i,j)=>{
+        const L=((e.reps||{})[i]||[]).slice(0,2).map(String),k=L.findIndex(v=>norm(v)===norm(g.bon[j])),juste=norm(p.mots[i])===norm(g.bon[j]);
+        const etat=k===0?'1':k===1?'2':L.length>=2?'aide':'';
+        q.mots[i]={etat,L,juste,forme:etat?g.bon[j]:L.length?L[L.length-1]:p.mots[i]};
+        r.mots++;if(etat)r.vus++;
+        if(juste){r.nbJ++;if(k===0)r.gard++}else{r.nbF++;if(k===0)r.corr++}
+      });
+    });
+    q.fini=p.groupes.every(g=>g.i.every(i=>q.mots[i].etat));if(q.fini)r.finies++;
+    r.phrases.push(q);
+  });
+  return r;
+}
+/* ========== Dessin de la copie (canvas A4, 150 ppp) ========== */
+const PW=1240,PH=1754,MG=80,FT='system-ui,-apple-system,Helvetica,Arial,sans-serif';
+function notes(p,q){
+  const L=[];
+  if(!q.vu)return['Phrase non commencée.'];
+  p.groupes.forEach((g,k)=>{
+    const a=q.ana[k],t='« '+g.i.map(i=>q.mots[i].forme).join(' ')+' »';
+    if(!a.okR)L.push('Analyse : groupe '+t+' mal repéré au 1er essai.');
+    else if(!a.okG)L.push('Analyse : '+t+' est '+long(g)+' (erreur au 1er essai).');
+    g.i.forEach((i,j)=>{const m=q.mots[i];
+      if(m.etat==='2')L.push(g.bon[j]+' : a d\'abord écrit « '+m.L[0]+' ».');
+      else if(m.etat==='aide')L.push(g.bon[j]+' : a écrit « '+m.L.join(' », puis « ')+' » ; forme donnée.');
+      else if(!m.etat)L.push('« '+p.mots[i]+' » : '+(m.L.length?'a écrit « '+m.L[0]+' », pas terminé.':'pas vérifié.'))});
+  });
+  return L.map(x=>x.length>110?x.slice(0,109)+'…':x);
+}
+function dessinerPhrase(c,p,q,num,y0,vrai){
+  const X0=MG+50,X1=PW-MG,F=36,LH=116,pos={};
+  let x=X0,y=y0+78;
+  const police=(g)=>{c.font=(g?'700 ':'400 ')+F+'px '+FT};
+  if(vrai){c.fillStyle='#22435f';police(true);c.textAlign='left';c.fillText(num+'.',MG,y)}
+  p.mots.forEach((t,i)=>{
+    const k=p.groupes.findIndex(g=>g.i.includes(i)),g=p.groupes[k],m=q.mots[i],gras=!!g&&g.noyau===i;
+    police(gras);
+    let forme=m?m.forme:t,suf=null;
+    if(m&&m.etat)suf=g.m[g.i.indexOf(i)][0];
+    const st=suf?forme.slice(0,forme.length-suf.length):forme,fin=suf?forme.slice(st.length):'';
+    const ws=c.measureText(st).width,wb=suf===null?0:suf?c.measureText(fin).width+22:36;
+    const es=esp(i?p.mots[i-1]:null,t)?14:0,w=ws+(wb?wb+(suf===''?6:0):0);
+    /* la ponctuation reste avec le mot qui précède */
+    if(x+es+w>X1&&x>X0&&es&&estMot(t)){x=X0;y+=LH}else x+=es;
+    if(vrai){
+      c.fillStyle='#22303c';c.textAlign='left';c.fillText(st,x,y);
+      if(suf!==null){
+        const bx=x+ws+(suf===''?6:0),cx=bx+wb/2,ok=m.etat!=='aide',col=ok?'#1f6f4a':'#c22f25',ry=suf?24:17,cy=y-12;
+        c.beginPath();c.ellipse(cx,cy,wb/2-1,ry,0,0,7);c.fillStyle=ok?(m.etat==='2'?'#fff0cf':'#bfe6cd'):'#fbd0cc';c.fill();
+        c.lineWidth=3;c.strokeStyle=m.etat==='2'?'#a86a00':col;c.setLineDash(ok?[]:[6,4]);c.stroke();c.setLineDash([]);
+        c.fillStyle='#22303c';c.textAlign='center';
+        if(suf)c.fillText(fin,cx,y);else{c.font='400 24px '+FT;c.fillText('∅',cx,y-4)}
+      }
+      if(g){c.fillStyle=COUL[k%4];c.fillRect(x,y+17,w,4)}
+    }
+    if(g){const bx=suf!==null?x+ws+(suf===''?6:0)+wb/2:x+w/2;pos[i]={x:bx,y:y-40,t:suf===null?y-36:suf?y-38:y-31,fait:!!(m&&m.etat)}}
+    x+=w;
+  });
+  if(vrai)p.groupes.forEach((g,k)=>{
+    const L=g.i.filter(i=>pos[i].fait);if(!L.length)return;
+    const a=pos[g.noyau],col=COUL[k%4];
+    L.forEach(i=>{if(i===g.noyau)return;const b=pos[i];
+      c.strokeStyle=col;c.lineWidth=3;c.stroke(new Path2D(chemin(a,b,X0-10,X1)));
+      c.fillStyle=col;c.fill(new Path2D('M'+(b.x-8)+' '+(b.t-10)+'h16l-8 11z'))});
+    const w=124,lx=Math.max(X0+w/2,Math.min(X1-w/2,a.x));
+    c.fillStyle=col;c.beginPath();c.rect(lx-w/2,a.y-35,w,29);c.fill();
+    c.fillStyle='#fff';c.textAlign='center';c.font='600 19px '+FT;c.fillText(libelle(g),lx,a.y-14);
+  });
+  y+=56;
+  notes(p,q).forEach(n=>{if(vrai){c.textAlign='left';c.font='400 21px '+FT;c.fillStyle='#8a2a20';c.fillText('• '+n,X0,y)}y+=29});
+  return y-y0+6;
+}
+function pages(w){
+  const out=[];let c,y;
+  const neuve=()=>{const cv=document.createElement('canvas');cv.width=PW;cv.height=PH;c=cv.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,PW,PH);out.push(cv);y=MG};
+  neuve();
+  const coupe=(t,m)=>{while(t.length>1&&c.measureText(t).width>m)t=t.slice(0,-2)+'…';return t};
+  c.fillStyle='#22435f';c.fillRect(0,0,PW,96);c.fillStyle='#fff';c.font='700 38px '+FT;c.fillText(coupe('Accords : '+w.ex.titre,PW-2*MG),MG,62);
+  c.fillStyle='#22303c';c.font='700 30px '+FT;c.fillText(coupe(w.eleve.prenom+' '+w.eleve.nom.toUpperCase()+' · '+w.eleve.classe,PW-2*MG-320),MG,146);
+  c.font='400 24px '+FT;c.textAlign='right';c.fillText(dateFr(w.date),PW-MG,146);c.textAlign='left';
+  const r=w.res;
+  [['Repérer le groupe',r.rep,r.nbG],['Genre et nombre',r.gn,r.nbG],['Corriger les erreurs',r.corr,r.nbF],['Garder les mots justes',r.gard,r.nbJ]].forEach(([t,a,b],k)=>{
+    const L=(PW-2*MG-36)/4,x=MG+k*(L+12);
+    c.fillStyle='#eef3f7';c.fillRect(x,168,L,84);c.fillStyle='#22303c';c.font='400 21px '+FT;c.fillText(t,x+12,198);c.font='700 30px '+FT;c.fillText(a+' / '+b,x+12,238);
+  });
+  c.font='400 20px '+FT;c.fillStyle='#4a5866';
+  c.fillText('Résultats au 1er essai. Phrases terminées : '+r.finies+' / '+w.jp.length+'. Vert : juste ; orange : 2e essai ; rouge en pointillé : forme donnée.',MG,284);
+  y=300;
+  w.jp.forEach((p,s)=>{
+    const h=dessinerPhrase(c,p,r.phrases[s],s+1,0,false);
+    if(y+h>PH-MG&&y>MG)neuve();
+    dessinerPhrase(c,p,r.phrases[s],s+1,y,true);y+=h+8;
+  });
+  return out;
+}
+const dateFr=d=>{const x=new Date(d);return isNaN(x)?'?':x.toLocaleDateString('fr-FR')+' à '+x.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})};
+/* ========== Écriture du PDF (sans bibliothèque) ========== */
+const b64u=s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const deb64u=b=>{b=b.replace(/-/g,'+').replace(/_/g,'/');return decodeURIComponent(escape(atob(b)))};
+const slug=s=>String(s||'').trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'x';
+function ecrirePDF(cvs,titre,cle){
+  const ob=[],n=cvs.length;
+  ob[1]='<< /Type /Catalog /Pages 2 0 R >>';
+  ob[2]='<< /Type /Pages /Count '+n+' /Kids ['+cvs.map((_,k)=>(4+3*k)+' 0 R').join(' ')+'] >>';
+  ob[3]='<< /Title ('+titre+') /Keywords ('+cle+') >>';
+  cvs.forEach((cv,k)=>{
+    const o=4+3*k,im=atob(cv.toDataURL('image/jpeg',.9).split(',')[1]),ct='q 595.28 0 0 841.89 0 0 cm /I Do Q';
+    ob[o]='<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /I '+(o+2)+' 0 R >> >> /Contents '+(o+1)+' 0 R >>';
+    ob[o+1]='<< /Length '+ct.length+' >>\nstream\n'+ct+'\nendstream';
+    ob[o+2]='<< /Type /XObject /Subtype /Image /Width '+cv.width+' /Height '+cv.height+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+im.length+' >>\nstream\n'+im+'\nendstream';
+  });
+  let s='%PDF-1.4\n%\xE2\xE3\xCF\xD3\n';const off=[];
+  for(let k=1;k<ob.length;k++){off[k]=s.length;s+=k+' 0 obj\n'+ob[k]+'\nendobj\n'}
+  const x=s.length;
+  s+='xref\n0 '+ob.length+'\n0000000000 65535 f \n';
+  for(let k=1;k<ob.length;k++)s+=String(off[k]).padStart(10,'0')+' 00000 n \n';
+  s+='trailer\n<< /Size '+ob.length+' /Root 1 0 R /Info 3 0 R >>\nstartxref\n'+x+'\n%%EOF\n';
+  const o=new Uint8Array(s.length);for(let k=0;k<s.length;k++)o[k]=s.charCodeAt(k);
+  return new Blob([o],{type:'application/pdf'});
+}
+/* ========== Rendu de l'élève ========== */
+const CLE_EL='accords-gn:eleve',champs=['nom','prenom','classe'];
+const eleve=()=>Object.fromEntries(champs.map(k=>[k,$('#el-'+k).value.trim().slice(0,60)]));
+try{const v=JSON.parse(localStorage.getItem(CLE_EL))||{};champs.forEach(k=>$('#el-'+k).value=v[k]||'')}catch(e){}
+champs.forEach(k=>$('#el-'+k).addEventListener('input',()=>{try{localStorage.setItem(CLE_EL,JSON.stringify(eleve()))}catch(e){}}));
+let lienPDF=null;
+function faireTravail(){return{type:'travail-accords-gn',version:1,eleve:eleve(),date:new Date().toISOString(),exercice:emballer(EX),
+  travail:T.map(e=>({ana:e.ana,reps:e.reps})),raz:nbRaz()}}
+function rendrePDF(){
+  const e=eleve(),man=champs.filter(k=>!e[k]);
+  if(man.length){$('#rendu').innerHTML='<p class="av ko">Écris ton nom, ton prénom et ta classe.</p>';$('#el-'+man[0]).focus();return}
+  const reste=T.filter(x=>!x.fini).length;
+  if(reste&&!confirm('Il reste '+reste+' phrase'+(reste>1?'s':'')+' à terminer. Rendre quand même ?'))return;
+  try{
+    const f=faireTravail(),w=lireTravail(f),b=ecrirePDF(pages(w),'Travail de '+slug(e.prenom+' '+e.nom),'ACCGN1.'+b64u(JSON.stringify(f))+'.FIN');
+    if(lienPDF)URL.revokeObjectURL(lienPDF);lienPDF=URL.createObjectURL(b);
+    const nom='accords_'+slug(e.classe)+'_'+slug(e.nom)+'_'+slug(e.prenom)+'.pdf';
+    $('#rendu').innerHTML='<p class="av ok"><strong>✓ Ton PDF est prêt.</strong> <a class="lienb" href="'+lienPDF+'" download="'+nom+'">📥 Télécharger mon PDF</a><br>Envoie-le ensuite à ton professeur.</p>';
+  }catch(x){$('#rendu').innerHTML='<p class="av ko">Le PDF n\'a pas pu être créé. Ton travail est conservé.</p>'}
+}
+function nbRaz(){try{return +localStorage.getItem(CLE+':raz')||0}catch(e){return 0}}
+/* ========== Enseignant : copies ========== */
+let COPIES=[],ouverte=-1;
+function lireTravail(f){
+  if(!f||f.type!=='travail-accords-gn'||!Array.isArray(f.travail))throw new Error('format');
+  const ex=propre(f.exercice),jp=jouable(ex),e=f.eleve||{};
+  const trav=f.travail.map(t=>({ana:(Array.isArray(t.ana)?t.ana:[]).map(a=>a.map(g=>({i:g.i.map(Number),g:g.g,n:g.n}))),reps:t.reps||{}}));
+  return{ex,jp,eleve:{nom:String(e.nom||''),prenom:String(e.prenom||''),classe:String(e.classe||'')},date:String(f.date||''),raz:f.raz|0,res:evaluer(jp,trav)};
+}
+async function lirePDF(fichier){
+  const o=new Uint8Array(await fichier.arrayBuffer());let t='';
+  for(let i=0;i<o.length;i+=32768)t+=String.fromCharCode.apply(null,o.subarray(i,i+32768));
+  const m=/ACCGN1\.([A-Za-z0-9_-]+)\.FIN/.exec(t);if(!m)throw new Error('pdf');
+  return lireTravail(JSON.parse(deb64u(m[1])));
+}
+async function ouvrirCopies(fs){
+  let ok=0;const ko=[];
+  for(const f of fs){try{
+    const w=await lirePDF(f),i=COPIES.findIndex(x=>x.date===w.date&&x.eleve.nom===w.eleve.nom&&x.eleve.prenom===w.eleve.prenom);
+    if(i>=0)COPIES[i]=w;else COPIES.push(w);ok++;
+  }catch(e){ko.push(f.name)}}
+  COPIES.sort((a,b)=>a.eleve.classe.localeCompare(b.eleve.classe,'fr')||a.eleve.nom.localeCompare(b.eleve.nom,'fr')||a.eleve.prenom.localeCompare(b.eleve.prenom,'fr'));
+  ouverte=COPIES.length===1?0:-1;
+  $('#co-msg').textContent=ok+' copie'+(ok>1?'s ouvertes':' ouverte')+'.'+(ko.length?' Fichiers ignorés (pas de travail sur les accords) : '+ko.join(', '):'');
+  rendreCopies();
+}
+function bilanClasse(){
+  const ex={};
+  COPIES.forEach(w=>{const k=hacher(JSON.stringify(w.ex.phrases.map(p=>[p.mots,p.groupes])));(ex[k]=ex[k]||[]).push(w)});
+  return Object.values(ex).filter(a=>a.length>1).map(a=>{
+    const L=[];
+    a[0].jp.forEach((p,s)=>p.groupes.forEach(g=>g.i.forEach((i,j)=>{
+      const v=a.map(w=>w.res.phrases[s].mots[i]).filter(m=>m.L.length),n=v.filter(m=>m.etat!=='1').length;
+      if(n)L.push({n,t:v.length,x:'phrase '+(s+1)+', « '+g.bon[j]+' »'+(norm(p.mots[i])===norm(g.bon[j])?' (déjà juste)':' (donné : '+p.mots[i]+')')});
+    })));
+    L.sort((x,y)=>y.n/y.t-x.n/x.t);
+    return'<div class="av"><strong>'+esc(a[0].ex.titre)+' : mots les plus ratés au 1ᵉʳ essai</strong> ('+a.length+' copies)<ul>'+(L.slice(0,8).map(x=>'<li>'+esc(x.x)+' : '+x.n+' / '+x.t+' élèves</li>').join('')||'<li>Aucun.</li>')+'</ul></div>';
+  }).join('');
+}
+function rendreCopies(){
+  $('#co-tout').hidden=$('#co-vider').hidden=!COPIES.length;
+  $('#co-liste').innerHTML=COPIES.length?bilanClasse()+'<div style="overflow-x:auto"><table class="bilan"><tr><th>Classe</th><th>Élève</th><th>Exercice</th><th>Repérer</th><th>Genre, nombre</th><th>Corriger</th><th>Garder juste</th><th>Phrases finies</th></tr>'+
+    COPIES.map((w,i)=>{const r=w.res;return'<tr'+(i===ouverte?' style="background:#e8f0f7"':'')+'><td>'+esc(w.eleve.classe)+'</td><td><button data-co="'+i+'">'+esc(w.eleve.nom.toUpperCase()+' '+w.eleve.prenom)+'</button></td><td>'+esc(w.ex.titre)+'</td><td>'+r.rep+' / '+r.nbG+'</td><td>'+r.gn+' / '+r.nbG+'</td><td>'+r.corr+' / '+r.nbF+'</td><td>'+r.gard+' / '+r.nbJ+'</td><td>'+r.finies+' / '+w.jp.length+'</td></tr>'}).join('')+'</table></div>':'';
+  const w=COPIES[ouverte];
+  $('#co-detail').innerHTML=w?'<p>Rendu le '+esc(dateFr(w.date))+(w.raz?' · exercice recommencé '+w.raz+' fois':'')+'</p><button id="co-une">🖨 Imprimer cette copie</button>'+images(w):'';
+}
+const images=w=>pages(w).map(c=>'<img class="page" alt="Copie de '+esc(w.eleve.prenom+' '+w.eleve.nom)+'" src="'+c.toDataURL('image/jpeg',.9)+'">').join('');
+async function imprimer(L){
+  $('#impression').innerHTML=L.map(images).join('');document.body.classList.add('impression');
+  await Promise.all([...document.querySelectorAll('#impression img')].map(i=>i.decode().catch(()=>{})));print();
+}
+addEventListener('afterprint',()=>{document.body.classList.remove('impression');$('#impression').innerHTML=''});
+function onglet(c){$('#pan-creer').hidden=c;$('#pan-corr').hidden=!c;$('#on-creer').className=c?'':'actif';$('#on-corr').className=c?'actif':''}
+$('#on-creer').onclick=()=>onglet(false);$('#on-corr').onclick=()=>onglet(true);
+$('#co-fichiers').onchange=async e=>{const f=[...e.target.files];await ouvrirCopies(f);e.target.value=''};
+$('#co-vider').onclick=()=>{COPIES=[];ouverte=-1;$('#co-msg').textContent='';rendreCopies()};
+$('#co-tout').onclick=()=>imprimer(COPIES);
+$('#pan-corr').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.co){ouverte=+b.dataset.co;rendreCopies();$('#co-detail').scrollIntoView()}else if(b.id==='co-une')imprimer([COPIES[ouverte]])});
+/* ========== Démarrage ========== */
+try{ED=propre(JSON.parse(localStorage.getItem(CLE_ED)))}catch(e){}
+edChamps();
+function demarrer(){
+  let x=exemple(),err=false;
+  if(location.hash.startsWith('#ex=')){try{x=dec(location.hash.slice(4));if(x.phrases.some((p,i)=>controler(p,i+1).er.length))throw 0}catch(e){x=exemple();err=true}}
+  charger(x);if(err)dire('Le lien de l\'exercice est incomplet : voici l\'exemple. Demande le lien à ton professeur.','ko');
+  ecran(false);
+}
+addEventListener('hashchange',demarrer);
+demarrer();
+</script></body></html>
