@@ -59,7 +59,11 @@ input.champ,textarea,select{font-size:17px}textarea{width:100%;display:block}inp
 </style></head><body>
 <header><h1>Les accords dans le groupe nominal</h1><span class="barre"><a href="index.html" style="color:#fff">🏠 Sommaire</a><button id="bascule">Espace enseignant</button></span></header>
 <main id="eleve">
-<div class="carte noprint"><p class="phase" id="titre"></p><div class="barre" id="nav"></div>
+<div class="carte noprint"><p class="phase" id="titre"></p>
+  <details id="importer" style="margin-bottom:10px"><summary>📂 Ouvrir l'exercice de mon professeur</summary>
+    <div class="barre" style="margin-top:8px"><label class="lienb">📂 Choisir le fichier<input type="file" id="el-fichier" accept=".json,application/json,text/plain" hidden></label><span>ou</span><input class="champ" id="el-lien" placeholder="Colle ici le lien" aria-label="Lien de l'exercice" autocomplete="off" autocapitalize="off" spellcheck="false"><button id="el-lien-ok">Ouvrir le lien</button></div>
+    <p id="el-msg" role="status"></p></details>
+  <div class="barre" id="nav"></div>
   <div class="barre" style="margin-top:10px"><label>Nom <input class="champ" id="el-nom" autocomplete="off"></label><label>Prénom <input class="champ" id="el-prenom" autocomplete="off"></label><label>Classe <input class="champ court" id="el-classe" autocomplete="off"></label><button id="rendre">📤 Rendre mon travail en PDF</button></div><div id="rendu"></div></div>
 <div class="carte">
   <p class="phase" id="phase"></p><p class="consigne noprint" id="consigne"></p>
@@ -319,6 +323,8 @@ function propre(x){ /* contrôle tout fichier ou lien reçu */
 const emballer=x=>({type:'accords-gn',version:1,titre:x.titre,phrases:x.phrases});
 const enc=x=>btoa(unescape(encodeURIComponent(JSON.stringify(emballer(x))))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'').split('').reverse().join('');
 const dec=s=>propre(JSON.parse(decodeURIComponent(escape(atob(s.split('').reverse().join('').replace(/-/g,'+').replace(/_/g,'/'))))));
+/* fichier d'exercice : codé (les réponses ne se lisent pas en clair) ou ancien format */
+function lireFichier(t){const j=JSON.parse(t);return j&&j.type==='accords-gn'&&typeof j.code==='string'?dec(j.code):propre(j)}
 function hacher(s){let h=5381;for(const c of s)h=((h<<5)+h+c.codePointAt(0))|0;return(h>>>0).toString(36)}
 function jouable(x){
   return x.phrases.map(p=>{
@@ -427,17 +433,18 @@ function exemple(){return propre({type:'accords-gn',titre:'Les monstres',phrases
 })})}
 function edSauver(){try{localStorage.setItem(CLE_ED,JSON.stringify(emballer(ED)))}catch(e){}}
 function edChamps(){$('#ed-titre').value=ED.titre;$('#ed-texte').value=ED.phrases.map(p=>texte(p.mots)).join('\n')}
+const lienEx=()=>location.href.split('#')[0]+'#ex='+enc(ED);
 function edBilan(){
   const c=ED.phrases.map((p,i)=>controler(p,i+1)),er=c.flatMap(x=>x.er),al=c.flatMap(x=>x.al);
   if(!ED.phrases.length)er.push('écrivez au moins une phrase.');
   const l=a=>'<ul>'+a.map(x=>'<li>'+esc(x[0].toUpperCase()+x.slice(1))+'</li>').join('')+'</ul>';
   $('#ed-bilan').innerHTML=(er.length?'<div class="av ko"><strong>À compléter</strong>'+l(er)+'</div>':'')+(al.length?'<div class="av"><strong>À vérifier</strong> (l\'exercice reste utilisable)'+l(al)+'</div>':'')+(!er.length&&!al.length?'<div class="av ok">✓ Aucun problème détecté par les contrôles automatiques.</div>':'');
   const nr=ED.phrases.map((p,i)=>p.relu?0:i+1).filter(Boolean);
-  if(!er.length&&nr.length)$('#ed-bilan').innerHTML+='<div class="av"><strong>À relire avant de copier le lien :</strong> phrase'+(nr.length>1?'s ':' ')+nr.join(', ')+'.</div>';
+  if(!er.length&&nr.length)$('#ed-bilan').innerHTML+='<div class="av"><strong>À relire avant de copier le lien :</strong> phrase'+(nr.length>1?'s ':' ')+nr.join(', ')+'. <button id="ed-toutrelu">✓ J\'ai relu toutes les phrases</button></div>';
   else if(!er.length)$('#ed-bilan').innerHTML+='<div class="av ok">✓ Toutes les phrases sont relues : le lien peut être copié.</div>';
   ['#ed-test','#ed-dl'].forEach(s=>$(s).disabled=er.length>0);
-  $('#ed-lien').disabled=er.length>0||nr.length>0;
-  if($('#ed-lien').disabled){$('#ed-url').hidden=true;$('#ed-url').value=''}
+  $('#ed-lien').disabled=er.length>0;
+  const pret=!er.length&&!nr.length;$('#ed-url').hidden=!pret;$('#ed-url').value=pret?lienEx():'';
   ED.phrases.forEach((p,i)=>{const b=$('[data-relu="'+i+'"]');if(b){b.className=p.relu?'primaire':'';b.textContent=p.relu?'✓ Relu':'Marquer comme relu';b.disabled=controler(p,i+1).er.length>0}});
   edSauver();return!er.length;
 }
@@ -568,9 +575,20 @@ $('#ia-ajout').onclick=()=>remplirIA(true);
 $('#ia-ouvrir').onclick=()=>{$('#ia-ouvrir').href='https://claude.ai/new?q='+encodeURIComponent(demande())};
 $('#ia-copier').onclick=()=>copier(demande(),()=>edMsgIA('Demande copiée.'),()=>{$('#ia-rep').value=demande();$('#ia-rep').select();edMsgIA('Copie automatique impossible : copiez le texte ci-dessus, puis effacez-le.')});
 $('#ed-test').onclick=()=>{charger(propre(JSON.parse(JSON.stringify(emballer(ED)))));T=neuf();message=null;ecran(false)};
-$('#ed-lien').onclick=()=>{if(!edBilan()||ED.phrases.some(p=>!p.relu))return;const u=location.href.split('#')[0]+'#ex='+enc(ED);$('#ed-url').hidden=false;$('#ed-url').value=u;copier(u,()=>edMsg('Lien copié.'),()=>{$('#ed-url').select();edMsg('Copiez le lien ci-dessous.')})};
-$('#ed-dl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(emballer(ED))],{type:'application/json'}));a.download='accords_'+(norm(ED.titre).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'exercice')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
-$('#ed-ouvrir').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{ouvrirEd(propre(JSON.parse(await f.text())));edMsg('Exercice ouvert.')}catch(x){edMsg('Ce fichier n\'est pas un exercice sur les accords.')}};
+$('#ed-lien').onclick=()=>{if(!edBilan())return;if(ED.phrases.some(p=>!p.relu)){edMsg('Relisez d\'abord les phrases, puis touchez « J\'ai relu toutes les phrases » ci-dessus : le lien apparaîtra.');$('#ed-bilan').scrollIntoView({block:'center'});return}copier(lienEx(),()=>edMsg('Lien copié. Collez-le dans École Directe.'),()=>{$('#ed-url').select();edMsg('Copiez le lien ci-dessous.')})};
+$('#ed-bilan').addEventListener('click',e=>{if(e.target.id!=='ed-toutrelu')return;ED.phrases.forEach(p=>p.relu=true);edBilan();edMsg('Le lien est prêt, ci-dessous.')});
+/* Élève : ouvrir un fichier ou coller un lien */
+function importerEl(lire){
+  try{
+    const x=lire();if(!x.phrases.length||x.phrases.some((p,i)=>controler(p,i+1).er.length))throw 0;
+    history.replaceState(null,'',location.href.split('#')[0]+'#ex='+enc(x));
+    charger(x);ecran(false);$('#el-lien').value='';$('#el-msg').textContent='';$('#importer').open=false;
+  }catch(e){$('#el-msg').textContent='Cet exercice ne s\'ouvre pas. Vérifie le fichier ou le lien donné par ton professeur.'}
+}
+$('#el-fichier').onchange=async e=>{const f=e.target.files[0];if(!f)return;const t=await f.text().catch(()=>'');e.target.value='';importerEl(()=>lireFichier(t))};
+$('#el-lien-ok').onclick=()=>importerEl(()=>dec(/#ex=([A-Za-z0-9_-]+)/.exec($('#el-lien').value)[1]));
+$('#ed-dl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({type:'accords-gn',version:2,code:enc(ED)})],{type:'application/json'}));a.download='accords_'+(norm(ED.titre).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'exercice')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
+$('#ed-ouvrir').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{ouvrirEd(lireFichier(await f.text()));edMsg('Exercice ouvert.')}catch(x){edMsg('Ce fichier n\'est pas un exercice sur les accords.')}};
 $('#ed-neuf').onclick=()=>{if(confirm('Effacer l\'exercice en cours ?'))ouvrirEd({titre:'',phrases:[]})};
 $('#ed-ex').onclick=()=>{if(!ED.phrases.length||confirm('Remplacer l\'exercice en cours par l\'exemple ?'))ouvrirEd(exemple())};
 /* ========== Évaluer un travail (recalculé à partir des réponses) ========== */
@@ -789,6 +807,7 @@ function demarrer(){
   let x=exemple(),err=false;
   if(location.hash.startsWith('#ex=')){try{x=dec(location.hash.slice(4));if(x.phrases.some((p,i)=>controler(p,i+1).er.length))throw 0}catch(e){x=exemple();err=true}}
   charger(x);if(err)dire('Le lien de l\'exercice est incomplet : voici l\'exemple. Demande le lien à ton professeur.','ko');
+  $('#importer').open=err||!location.hash.startsWith('#ex=');
   ecran(false);
 }
 addEventListener('hashchange',demarrer);
