@@ -86,6 +86,13 @@ details.panel > summary { cursor: pointer; font-weight: 700; padding: 12px 0; }
 select { font: inherit; padding: 7px 10px; border-radius: 8px; border: 2px solid var(--line); background: var(--surface); color: var(--ink); }
 .link-row { display: flex; gap: 8px; width: 100%; flex-wrap: wrap; }
 .link-row input { flex: 1 1 260px; min-width: 0; font: inherit; font-size: .9rem; padding: 8px 10px; border-radius: 8px; border: 2px solid var(--line); background: var(--bg); color: var(--ink); }
+.cw-form { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; width: 100%; align-items: end; }
+.cw-form label { display: flex; flex-direction: column; gap: 4px; font-size: .9rem; color: var(--muted); }
+.cw-form input { font: inherit; padding: 7px 10px; border-radius: 8px; border: 2px solid var(--line); background: var(--surface); color: var(--ink); min-width: 0; }
+.cw-list { list-style: none; margin: 0; padding: 0; width: 100%; display: flex; flex-direction: column; gap: 6px; }
+.cw-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 6px 10px; border-radius: 8px; background: var(--bg); border-left: 4px solid var(--c); }
+.cw-list li .lnk { margin-left: auto; font: inherit; font-size: .9rem; color: var(--bad); background: none; border: 0; cursor: pointer; text-decoration: underline; }
+.ok-msg { color: var(--good); font-weight: 700; font-size: .9rem; margin: 0; }
 .note { font-size: .88rem; color: var(--muted); margin: 0; width: 100%; }
 .warn { color: var(--bad); font-weight: 700; font-size: .9rem; margin: 0; }
 
@@ -329,30 +336,61 @@ const WORDS = [
   ['res', 'rei', 'f', 'la chose', '5'], ['dies', 'diei', 'm', 'le jour', '5']
 ];
 const DEFAULT_MODELS = { '1': 'puella', '2us': 'dominus', '2er': 'puer', '2n': 'templum', '3p': 'civis', '3i': 'rex', '3n': 'corpus', '4': 'manus', '5': 'res' };
-const DEFAULT_CFG = { decls: ['1', '2us', '3p', '3i'], cases: ['nom', 'acc', 'gen'], nums: ['S', 'P'], models: { ...DEFAULT_MODELS }, level: '1', count: 10, eleve: false };
+const DEFAULT_CFG = { decls: ['1', '2us', '3p', '3i'], cases: ['nom', 'acc', 'gen'], nums: ['S', 'P'], models: { ...DEFAULT_MODELS }, level: '1', count: 10, eleve: false, custom: [], onlyMine: false };
+const MAX_CUSTOM = 40;
+// Mots ajoutés par l'enseignant : [nominatif, génitif, genre, sens, déclinaison], placés après la liste intégrée
+let CUSTOM = [];
+const ALL = () => WORDS.concat(CUSTOM);
+const isCustom = i => i >= WORDS.length;
 const LEVELS = [['1', 'Je clique la terminaison'], ['2', "J'écris la terminaison"], ['3', "J'écris le mot entier"]];
 const BMODES = [['word', 'Avec un mot'], ['end', 'Terminaisons seules']];
 const CLOSE_AFTER = 2000;
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&"<>]/g, c => ({ '&': '&amp;', '"': '&quot;', '<': '&lt;', '>': '&gt;' })[c]);
-const norm = s => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim()
+const norm = s => (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim()
   .replace(/^-/, '').replace(/j/g, 'i').replace(/v/g, 'u');
 const caseName = c => CASES.find(x => x[0] === c)[1];
 const numName = n => NUMS.find(x => x[0] === n)[1];
 
 function word(i) {
-  const [nom, gen, g, sens, d, syl] = WORDS[i];
+  const [nom, gen, g, sens, d, syl] = ALL()[i];
   const rad = gen.slice(0, gen.length - DECL[d].cut);
-  return { i, nom, gen, g, sens, d, syl, rad, genShort: DECL[d].gs || gen };
+  return { i, nom, gen, g, sens: esc(sens), d, syl, rad, genShort: DECL[d].gs || gen };
 }
-const findWord = nom => WORDS.findIndex(w => w[0] === nom);
+const findWord = nom => ALL().findIndex(w => w[0] === nom);
 const ending = (d, cell) => DECL[d].end[cell.slice(0, 3)][cell[3] === 'S' ? 0 : 1];
 const isGiven = (w, cell) => cell === 'nomS' || ending(w.d, cell) === null;
 function expected(w, cell) {
   const e = ending(w.d, cell);
   if (e === null) return [w.nom];
   return [w.rad + e, ...((DECL[w.d].alt || {})[cell] || []).map(a => w.rad + a)];
+}
+
+/* ---------- Contrôle d'un mot ajouté ---------- */
+const GEN_END = { '1': 'ae', '2us': 'i', '2er': 'i', '2n': 'i', '3p': 'is', '3i': 'is', '3n': 'is', '4': 'us', '5': 'ei' };
+// Compte approximatif des syllabes : une voyelle = une syllabe, sauf diphtongues ae, au, oe et le u de qu
+const syllables = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/qu/g, 'q').replace(/ae|au|oe/g, 'a').replace(/[^aeiouy]/g, '').length;
+function checkWord(nom, gen, g, d, others) {
+  if (!/^[a-z]+$/.test(norm(nom)) || !/^[a-z]+$/.test(norm(gen))) return 'Écris le nominatif et le génitif en lettres latines, sans espace.';
+  const ge = GEN_END[d];
+  if (!gen.endsWith(ge) || gen.length <= ge.length) return `À la ${DECL[d].name}, le génitif singulier se termine en -${ge}.`;
+  const rad = gen.slice(0, gen.length - ge.length);
+  const nomEnd = DECL[d].end.nom[0];
+  if (nomEnd !== null && nom !== rad + nomEnd) return `D'après le génitif ${gen}, le nominatif devrait être ${rad + nomEnd}.`;
+  if (d === '2er' && !/(er|ir)$/.test(nom)) return 'Les mots de la 2e en -er ont un nominatif en -er (ou -ir comme vir).';
+  if (!['m', 'f', 'n'].includes(g)) return 'Choisis un genre.';
+  if ((d === '2n' || d === '3n') && g !== 'n') return 'Cette déclinaison est celle des neutres : choisis le genre neutre.';
+  if (!['2n', '3n'].includes(d) && g === 'n') return d.startsWith('3') ? 'Pour un neutre de la 3e, choisis « 3e neutre ».' : d.startsWith('2') ? 'Pour un neutre de la 2e, choisis « 2e neutre ».' : 'Les neutres de cette déclinaison ne sont pas pris en charge.';
+  if ((others || ALL()).some(w => w[0] === nom)) return `Le mot ${nom} est déjà dans la liste.`;
+  return '';
+}
+function warnWord(nom, gen, d) {
+  if (d !== '3p' && d !== '3i') return '';
+  const a = syllables(nom), b = syllables(gen);
+  if (d === '3p' && a !== b) return `Attention : ${nom} / ${gen} n'ont pas le même nombre de syllabes. Le mot est bien ajouté avec un génitif pluriel en -ium (c'est juste pour urbs, mons, nox, gens…).`;
+  if (d === '3i' && a === b) return `Attention : ${nom} / ${gen} ont le même nombre de syllabes. Le mot est bien ajouté avec un génitif pluriel en -um (c'est juste pour pater, mater, frater, canis, iuvenis…).`;
+  return '';
 }
 
 let state;
@@ -380,7 +418,11 @@ function cleanCfg(c) {
   if (!out.decls.length) out.decls = [...DEFAULT_CFG.decls];
   if (!out.cases.length) out.cases = [...DEFAULT_CFG.cases];
   if (!out.nums.length) out.nums = [...DEFAULT_CFG.nums];
-  Object.keys(out.models).forEach(d => { const i = findWord(out.models[d]); if (i < 0 || WORDS[i][4] !== d) out.models[d] = DEFAULT_MODELS[d]; });
+  out.custom = (Array.isArray(out.custom) ? out.custom : []).filter(w => Array.isArray(w) && w.length >= 5 && DECL[w[4]]
+    && !checkWord(w[0], w[1], w[2], w[4], WORDS)).slice(0, MAX_CUSTOM).map(w => w.slice(0, 5).map(String));
+  CUSTOM = out.custom;
+  out.onlyMine = !!out.onlyMine;
+  Object.keys(out.models).forEach(d => { const i = findWord(out.models[d]); if (i < 0 || ALL()[i][4] !== d) out.models[d] = DEFAULT_MODELS[d]; });
   if (!LEVELS.some(l => l[0] === out.level)) out.level = '1';
   out.count = [5, 10, 15, 20].includes(+out.count) ? +out.count : 10;
   return out;
@@ -390,10 +432,12 @@ function readParams() {
   try { q = new URLSearchParams(location.search); } catch (e) { return null; }
   if (!q.has('d') && !q.has('c')) return null;
   const list = k => (q.get(k) || '').split(',').filter(Boolean);
+  let custom = [];
+  try { custom = JSON.parse(q.get('mots') || '[]'); } catch (e) {}
   const models = {};
   list('m').forEach(p => { const [d, n] = p.split(':'); if (d && n) models[d] = n; });
   return {
-    cfg: cleanCfg({ decls: list('d'), cases: list('c'), nums: list('n'), models, level: q.get('niv') || '1', count: q.get('nb') || 10, eleve: q.get('eleve') === '1' }),
+    cfg: cleanCfg({ decls: list('d'), cases: list('c'), nums: list('n'), models, level: q.get('niv') || '1', count: q.get('nb') || 10, eleve: q.get('eleve') === '1', custom, onlyMine: q.get('perso') === '1' }),
     view: q.get('vue') === 'exercice' ? 'game' : 'board'
   };
 }
@@ -409,6 +453,8 @@ function studentLink() {
   p.set('niv', c.level);
   p.set('nb', c.count);
   if (state.view === 'game') p.set('vue', 'exercice');
+  if (c.custom.length) p.set('mots', JSON.stringify(c.custom));
+  if (c.onlyMine) p.set('perso', '1');
   if (state.linkEleve) p.set('eleve', '1');
   return base + '?' + p.toString().replace(/%2C/g, ',').replace(/%3A/g, ':');
 }
@@ -438,7 +484,20 @@ function renderSettings() {
       ${NUMS.map(([k, n]) => chip('sn-' + k, n, c.nums.includes(k))).join('')}</div>
     <div class="row"><span class="row-label">Mot modèle du plateau</span>
       <div class="models-pick">${c.decls.map(d => `<label for="sm-${d}">${DECL[d].name}
-        <select id="sm-${d}" data-d="${d}">${WORDS.map((w, i) => w[4] === d ? `<option value="${w[0]}"${c.models[d] === w[0] ? ' selected' : ''}>${w[0]}, ${word(i).genShort}</option>` : '').join('')}</select></label>`).join('')}</div></div>
+        <select id="sm-${d}" data-d="${d}">${ALL().map((w, i) => w[4] === d ? `<option value="${esc(w[0])}"${c.models[d] === w[0] ? ' selected' : ''}>${esc(w[0])}, ${esc(word(i).genShort)}${isCustom(i) ? ' ★' : ''}</option>` : '').join('')}</select></label>`).join('')}</div></div>
+    <div class="row"><span class="row-label">Mes mots</span>
+      <form class="cw-form" id="cw-form" autocomplete="off">
+        <label for="cw-nom">Nominatif<input id="cw-nom" placeholder="urbs" autocapitalize="off" spellcheck="false"></label>
+        <label for="cw-gen">Génitif<input id="cw-gen" placeholder="urbis" autocapitalize="off" spellcheck="false"></label>
+        <label for="cw-g">Genre<select id="cw-g"><option value="">—</option><option value="m">masculin</option><option value="f">féminin</option><option value="n">neutre</option></select></label>
+        <label for="cw-sens">Sens<input id="cw-sens" placeholder="la ville"></label>
+        <label for="cw-d">Déclinaison<select id="cw-d">${Object.entries(DECL).map(([k, d]) => `<option value="${k}">${d.short}</option>`).join('')}</select></label>
+        <button type="submit" class="btn small" id="cw-add">Ajouter le mot</button>
+      </form>
+      <p id="cw-msg" class="note" aria-live="polite">${state.cwMsg || ''}</p>
+      ${c.custom.length ? `<ul class="cw-list">${c.custom.map((w, i) => `<li style="--c: var(${DECL[w[4]].c})"><b>${esc(w[0])}, ${esc(w[1])}</b> <i>${w[2]}.</i> ${esc(w[3])} <span class="note" style="width:auto">${DECL[w[4]].short}</span><button type="button" class="lnk" data-del="${i}">Retirer</button></li>`).join('')}</ul>` : '<p class="note">Aucun mot ajouté pour l’instant.</p>'}
+      <label class="note"><input type="checkbox" id="s-mine"${c.onlyMine ? ' checked' : ''}${c.custom.length ? '' : ' disabled'}> Exercice : seulement mes mots</label>
+      ${state.mineEmpty ? '<p class="warn">Aucun de tes mots ne correspond aux déclinaisons cochées : l’exercice utilise toute la liste.</p>' : ''}</div>
     <div class="row"><span class="row-label">Exercice : niveau</span>
       ${LEVELS.map(([k, l]) => chip('sl-' + k, `${k}. ${l}`, c.level === k)).join('')}</div>
     <div class="row"><span class="row-label">Exercice : mots par série</span>
@@ -455,6 +514,29 @@ function renderSettings() {
   s.querySelectorAll('select[data-d]').forEach(sel => sel.onchange = () => { c.models[sel.dataset.d] = sel.value; state.board.open = {}; apply(); });
   LEVELS.forEach(([k]) => $('#sl-' + k).onclick = () => { if (c.level === k) return; c.level = k; if (!state.done) startWord(); apply(); });
   $('#s-count').onchange = e => { c.count = +e.target.value; newSeries(); apply(); };
+  $('#s-mine').onchange = e => { c.onlyMine = e.target.checked; newSeries(); apply(); };
+  $('#cw-form').onsubmit = e => {
+    e.preventDefault();
+    const nom = $('#cw-nom').value.trim().toLowerCase(), gen = $('#cw-gen').value.trim().toLowerCase();
+    const g = $('#cw-g').value, sens = $('#cw-sens').value.trim(), d = $('#cw-d').value;
+    const msg = $('#cw-msg');
+    const err = c.custom.length >= MAX_CUSTOM ? `Tu peux ajouter ${MAX_CUSTOM} mots au maximum.` : checkWord(nom, gen, g, d);
+    if (err) { msg.className = 'warn'; msg.textContent = err; return; }
+    c.custom = [...c.custom, [nom, gen, g, sens || '—', d]];
+    CUSTOM = c.custom;
+    if (!c.decls.includes(d)) c.decls = Object.keys(DECL).filter(k => c.decls.includes(k) || k === d);
+    state.cwMsg = warnWord(nom, gen, d) || `${nom} est ajouté (${DECL[d].short}).`;
+    newSeries(); apply();
+    state.cwMsg = '';
+    $('#cw-nom').focus();
+  };
+  s.querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
+    c.custom = c.custom.filter((_, i) => i !== +b.dataset.del);
+    CUSTOM = c.custom;
+    state.cfg = cleanCfg(c);
+    state.board.open = {};
+    newSeries(); apply();
+  });
   $('#s-eleve').onchange = e => { state.linkEleve = e.target.checked; $('#s-link').value = studentLink(); };
   $('#s-copy').onclick = () => {
     const inp = $('#s-link'), btn = $('#s-copy');
@@ -534,7 +616,11 @@ function renderBoard() {
 
 /* ---------- Exercice ---------- */
 function newSeries() {
-  const pool = WORDS.map((_, i) => i).filter(i => cfg().decls.includes(WORDS[i][4]));
+  const all = ALL();
+  let pool = all.map((_, i) => i).filter(i => cfg().decls.includes(all[i][4]));
+  const mine = pool.filter(isCustom);
+  state.mineEmpty = cfg().onlyMine && !mine.length;
+  if (cfg().onlyMine && mine.length) pool = mine;
   state.series = shuffle(pool).slice(0, Math.min(cfg().count, pool.length));
   state.pos = 0; state.score = 0; state.max = 0; state.history = []; state.done = false;
   startWord();
@@ -605,6 +691,7 @@ function render() {
       const a = w.syl[0].split('·').length, b = w.syl[1].split('·').length;
       txt += ` ${w.syl[0]} (${a} syll.) / ${w.syl[1]} (${b} syll.) → ${a === b ? 'parisyllabique, génitif pluriel en <b>-ium</b>' : 'imparisyllabique, génitif pluriel en <b>-um</b>'}.`;
     }
+    else if (w.d === '3p' || w.d === '3i') txt += ` ${DECL[w.d].short} : génitif pluriel en <b>-${w.d === '3p' ? 'ium' : 'um'}</b>.`;
     if (w.d === '2n' || w.d === '3n') txt += ' Neutre : nominatif, vocatif et accusatif sont identiques ; au pluriel, ils se terminent en <b>-a</b>.';
     explain = `<div class="explain" style="--c: var(${d.c})"><p>${txt}</p></div>`;
   }
