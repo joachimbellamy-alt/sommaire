@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Puzzle de la 6e Bleue n°2</title>
+<style>
+  :root{
+    --bleu:#1d4ed8; --bleu-f:#0b1f4d; --ciel:#e0ecff; --or:#fbbf24;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{
+    font-family: "Avenir Next", "Segoe UI", system-ui, sans-serif;
+    background: radial-gradient(circle at 50% 0%, #1e3a8a, #0b1f4d 70%);
+    color:#fff; display:flex; flex-direction:column; align-items:center;
+    overflow:hidden;
+  }
+  header{
+    width:100%; display:flex; align-items:center; justify-content:space-between;
+    gap:16px; padding:14px 24px; flex-wrap:wrap;
+  }
+  h1{margin:0; font-size:clamp(20px,2.6vw,34px); letter-spacing:.5px}
+  h1 span{color:var(--or)}
+  .controls{display:flex; gap:14px; align-items:center; flex-wrap:wrap; font-size:15px}
+  .controls label{display:flex; align-items:center; gap:6px; cursor:pointer}
+  .controls input[type=range]{width:110px; accent-color:var(--or)}
+  button{
+    font:inherit; border:0; border-radius:999px; padding:8px 16px; cursor:pointer;
+    background:#fff; color:var(--bleu-f); font-weight:600;
+  }
+  button:hover{background:var(--or)}
+  #compteur{font-weight:700; color:var(--or)}
+  main{flex:1; width:100%; display:flex; align-items:center; justify-content:center; padding:0 16px 16px; min-height:0}
+  svg#puzzle{width:100%; height:100%; max-height:calc(100vh - 90px); display:block}
+  .piece{cursor:pointer; transition:opacity 1.2s ease, transform 1.2s ease; transform-box:fill-box; transform-origin:center}
+  .piece path{stroke:#0b1f4d; stroke-width:3; transition:filter .2s}
+  .piece:hover path{filter:brightness(1.18)}
+  .piece text{pointer-events:none; font-weight:800; fill:#fff; font-size:54px; text-anchor:middle; dominant-baseline:central; opacity:.9}
+  .piece.active path{filter:brightness(1.3) drop-shadow(0 0 12px #fbbf24)}
+  .piece.gone{opacity:0; transform:scale(.6) rotate(8deg); pointer-events:none}
+
+  /* Carte de révélation */
+  #carte{
+    position:fixed; inset:0; display:flex; align-items:center; justify-content:center;
+    background:rgba(5,15,40,.55); opacity:0; pointer-events:none; transition:opacity .6s ease;
+  }
+  #carte.visible{opacity:1; pointer-events:auto}
+  .carte-in{
+    width:min(860px,92vw); background:#fff; color:var(--bleu-f); border-radius:28px;
+    padding:44px 48px 30px; text-align:center; box-shadow:0 30px 80px rgba(0,0,0,.5);
+    transform:scale(.85) rotate(-2deg); transition:transform .6s cubic-bezier(.2,1.4,.4,1);
+    border:8px solid var(--c, var(--bleu));
+  }
+  #carte.visible .carte-in{transform:scale(1) rotate(0)}
+  .phrase{font-size:clamp(28px,4.2vw,52px); line-height:1.2; font-weight:700; margin:0 0 28px}
+  .phrase::before{content:"« "; color:var(--c)} .phrase::after{content:" »"; color:var(--c)}
+  .nom{font-size:clamp(26px,3.4vw,42px); font-weight:800; color:var(--c); min-height:1.3em}
+  .nom small{display:block; font-size:.5em; color:#64748b; font-weight:600; letter-spacing:2px}
+  .nom.cache{color:#94a3b8}
+  #devoiler{margin-top:6px; color:var(--c); font-size:22px; font-weight:700}
+  #decompte{font-size:1.4em}
+  .nom.apparait{animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
+  @keyframes pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+  .barre{height:10px; background:#e2e8f0; border-radius:99px; margin-top:28px; overflow:hidden}
+  .barre div{height:100%; width:100%; background:var(--c); transform-origin:left}
+  .aide{font-size:14px; color:#94a3b8; margin-top:10px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Le puzzle de la <span>6e Bleue</span> n°2</h1>
+  <div class="controls">
+    <span>Pièces restantes : <span id="compteur"></span></span>
+    <label>Nom visible pendant <input id="duree" type="range" min="3" max="20" value="6"> <b id="dureeVal">6 s</b></label>
+    <button id="hasard">Pièce au hasard</button>
+    <button id="reset">Recommencer</button>
+  </div>
+</header>
+<main><svg id="puzzle" xmlns="http://www.w3.org/2000/svg"></svg></main>
+
+<div id="carte">
+  <div class="carte-in">
+    <p class="phrase" id="phrase"></p>
+    <div class="nom" id="nom"></div>
+    <div id="devoiler">Qui est-ce ? Le nom apparaît dans <b id="decompte">10</b> s</div>
+    <div class="barre"><div id="barre"></div></div>
+    <div class="aide">Une fois le nom affiché, cliquer sur la carte pour la fermer tout de suite</div>
+  </div>
+</div>
+
+<script>
+// ===== Données de la classe (issues du fichier Excel) =====
+const ELEVES = [
+  ["Jérémie","","Je suis né à Villeneuve-Saint-Georges"],
+  ["Mathilde","","J'ai une grande sœur en troisième et un petit frère qui a cinq minutes de moins que moi"],
+  ["Lisa","","J'ai comme amies Coralie, Naëlys, Aëlys, Loïse et Aria"],
+  ["Albane","","Je fais de la danse et j'adore nager"],
+  ["Naëlys","","Je suis timide et sensible"],
+  ["Aëlys","","Je suis née prématurée"],
+  ["Loïse","","J'ai une petite sœur qui s'appelle Jeanne et un petit frère qui s'appelle Côme"],
+  ["Coralie","","Je suis un peu fofolle"],
+  ["Alexandre","","J'adore le sport et je dessine beaucoup"],
+  ["Manatea","","J'aime jouer au foot, à Fortnite et à Rocket League"],
+  ["Elsa","","J'aime la région des Landes et faire des bougies en cire d'abeille"],
+  ["Tangui","","Je suis un fan des dragons et du jeu Monster Hunter"],
+  ["Louis","","J'aime la Star Academy, mais aussi chanter"],
+  ["Nolhan","","Mon animal préféré est le panda roux"],
+  ["Thélio","","J'adore les chats et le vélo"],
+  ["Hugo","","J'aime la technologie et construire des choses"],
+  ["Aria","","Je n'aime pas la vue du sang car je ne me sens pas bien"],
+  ["Simon","","Je joue à des jeux vidéo, j'adore tout ce qui est mécanique"],
+  ["Eve","","Je fais de la voile"],
+  ["Paul","","Je n'ai pas de chance, sauf aux jeux vidéo"],
+  ["Noelyne","","J'ai un grand jardin et j'adore voyager"],
+  ["Liham","","J'aime bien dormir, jouer avec ma sœur et faire du vélo"],
+];
+
+// ===== Géométrie du puzzle : 22 pièces (6 + 6 + 6 + 4 centrées) =====
+const COLS = 6, ROWS = 4, S = 160, M = 50;
+const existe = (r,c) => r>=0 && r<ROWS && c>=0 && c<COLS && !(r===ROWS-1 && (c===0 || c===COLS-1));
+const W = COLS*S, H = ROWS*S;
+const COULEURS = ["#2563eb","#0ea5e9","#7c3aed","#db2777","#ea580c","#16a34a","#0891b2","#4f46e5","#c026d3","#d97706","#059669","#dc2626"];
+const svg = document.getElementById("puzzle");
+svg.setAttribute("viewBox", `${-M} ${-M} ${W+2*M} ${H+2*M}`);
+const NS = "http://www.w3.org/2000/svg";
+
+function melange(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+const signe = () => Math.random()<.5?1:-1;
+
+// Bord avec tenon : s = +1 bosse vers l'extérieur, -1 vers l'intérieur, 0 droit
+function bord(x0,y0,x1,y1,s){
+  if(!s) return ` L ${x1} ${y1}`;
+  const dx=x1-x0, dy=y1-y0, L=Math.hypot(dx,dy), nx=dy/L, ny=-dx/L;
+  const P=(t,u)=>`${x0+t*dx+u*s*L*nx} ${y0+t*dy+u*s*L*ny}`;
+  return ` L ${P(.35,0)} C ${P(.42,0)} ${P(.28,.24)} ${P(.5,.24)} C ${P(.72,.24)} ${P(.58,0)} ${P(.65,0)} L ${x1} ${y1}`;
+}
+
+function fond(){
+  const g = document.createElementNS(NS,"g");
+  g.innerHTML = `
+    <defs>
+      <linearGradient id="gf" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#dbeafe"/><stop offset="1" stop-color="#93c5fd"/>
+      </linearGradient>
+    </defs>
+    <rect x="0" y="0" width="${W}" height="${H}" rx="18" fill="url(#gf)"/>
+    ${Array.from({length:40},()=>`<text x="${Math.random()*W}" y="${Math.random()*H}" font-size="${14+Math.random()*26}" fill="#fff" opacity=".7" text-anchor="middle">★</text>`).join("")}
+    <text x="${W/2}" y="${H/2-50}" text-anchor="middle" font-size="150" font-weight="900" fill="#1d4ed8">6e Bleue</text>
+    <text x="${W/2}" y="${H/2+50}" text-anchor="middle" font-size="46" font-weight="700" fill="#0b1f4d">22 élèves, 22 personnalités</text>
+    <text x="${W/2}" y="${H/2+105}" text-anchor="middle" font-size="34" font-weight="600" fill="#1e40af">Une super année 2026 – 2027 !</text>`;
+  svg.appendChild(g);
+}
+
+let pieces = [], restantes = 0, enCours = null;
+
+function construire(){
+  svg.innerHTML = ""; fond();
+  // un tenon seulement entre deux pièces qui existent
+  const hBord = Array.from({length:ROWS+1},(_,r)=>Array.from({length:COLS},(_,c)=> (existe(r-1,c)&&existe(r,c))?signe():0));
+  const vBord = Array.from({length:ROWS},(_,r)=>Array.from({length:COLS+1},(_,c)=> (existe(r,c-1)&&existe(r,c))?signe():0));
+  const contenus = melange(ELEVES);
+  const couleurs = melange(COULEURS.concat(COULEURS));
+  pieces = [];
+  let n = 0;
+  for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++){
+    if(!existe(r,c)) continue;
+    const x=c*S, y=r*S;
+    let d = `M ${x} ${y}`;
+    d += bord(x,y,x+S,y,-hBord[r][c]);
+    d += bord(x+S,y,x+S,y+S,vBord[r][c+1]);
+    d += bord(x+S,y+S,x,y+S,hBord[r+1][c]);
+    d += bord(x,y+S,x,y,-vBord[r][c]);
+    d += " Z";
+    const g = document.createElementNS(NS,"g");
+    g.setAttribute("class","piece");
+    const coul = couleurs[n];
+    g.innerHTML = `<path d="${d}" fill="${coul}"/><text x="${x+S/2}" y="${y+S/2}">${n+1}</text>`;
+    const p = {g, couleur:coul, data:contenus[n], num:n+1};
+    g.addEventListener("click",()=>reveler(p));
+    svg.appendChild(g);
+    pieces.push(p); n++;
+  }
+  restantes = pieces.length; majCompteur();
+}
+
+// ===== Révélation =====
+const carte = document.getElementById("carte"), phrase = document.getElementById("phrase"),
+      nom = document.getElementById("nom"), devoiler = document.getElementById("devoiler"),
+      barre = document.getElementById("barre"), dureeIn = document.getElementById("duree"),
+      decompte = document.getElementById("decompte");
+const DELAI_NOM = 10; // secondes avant l'apparition du nom
+let minuteur = null, tic = null, nomVisible = false;
+
+function afficherNom(p){
+  const [prenom, famille] = p.data;
+  nom.classList.remove("cache"); nom.classList.add("apparait");
+  nom.innerHTML = famille ? `${prenom}<small>${famille}</small>` : prenom;
+  devoiler.style.display = "none"; nomVisible = true;
+  demarrerMinuteur(+dureeIn.value, effacer);
+}
+
+function reveler(p){
+  if(enCours || p.g.classList.contains("gone")) return;
+  enCours = p;
+  p.g.classList.add("active");
+  carte.querySelector(".carte-in").style.setProperty("--c", p.couleur);
+  phrase.textContent = p.data[2];
+  nomVisible = false;
+  nom.classList.remove("apparait"); nom.classList.add("cache"); nom.textContent = "???";
+  devoiler.style.display = "";
+  let reste = DELAI_NOM; decompte.textContent = reste;
+  clearInterval(tic);
+  tic = setInterval(()=>{ reste--; decompte.textContent = Math.max(reste,0); if(reste<=0) clearInterval(tic); },1000);
+  carte.classList.add("visible");
+  demarrerMinuteur(DELAI_NOM, ()=>afficherNom(p));
+}
+
+function demarrerMinuteur(sec, ensuite){
+  clearTimeout(minuteur);
+  barre.style.transition = "none"; barre.style.transform = "scaleX(1)";
+  void barre.offsetWidth;
+  barre.style.transition = `transform ${sec}s linear`; barre.style.transform = "scaleX(0)";
+  minuteur = setTimeout(ensuite, sec*1000);
+}
+
+function effacer(){
+  if(!enCours || !nomVisible) return;
+  clearTimeout(minuteur); clearInterval(tic); nomVisible = false;
+  const p = enCours;
+  carte.classList.remove("visible");
+  p.g.classList.remove("active"); p.g.classList.add("gone");
+  restantes--; majCompteur();
+  setTimeout(()=>{ enCours = null; if(restantes===0) final(); }, 600);
+}
+carte.addEventListener("click", effacer);
+
+function majCompteur(){ document.getElementById("compteur").textContent = restantes; }
+
+function final(){
+  phrase.textContent = "Le puzzle est complet : voici la 6e Bleue !";
+  nom.classList.remove("cache"); nom.innerHTML = "Bravo à tous 🎉"; devoiler.style.display="none";
+  carte.querySelector(".carte-in").style.setProperty("--c", "#fbbf24"); nomVisible = false;
+  barre.style.transition="none"; barre.style.transform="scaleX(0)";
+  carte.classList.add("visible");
+}
+
+document.getElementById("hasard").addEventListener("click", ()=>{
+  const dispo = pieces.filter(p=>!p.g.classList.contains("gone"));
+  if(dispo.length && !enCours) reveler(dispo[Math.floor(Math.random()*dispo.length)]);
+});
+document.getElementById("reset").addEventListener("click", ()=>{ clearTimeout(minuteur); clearInterval(tic); nomVisible=false; enCours=null; carte.classList.remove("visible"); construire(); });
+dureeIn.addEventListener("input", ()=> document.getElementById("dureeVal").textContent = dureeIn.value+" s");
+document.addEventListener("keydown", e=>{
+  if(e.code==="Space"){ e.preventDefault(); if(enCours) effacer(); else document.getElementById("hasard").click(); }
+  if(e.key==="Escape") effacer();
+});
+
+construire();
+</script>
+</body>
+</html>
