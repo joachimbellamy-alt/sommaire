@@ -254,6 +254,10 @@ table.liste tr.clic:hover{background:#f3f7ff}
 .nb-commentaire p{margin:3px 0}
 .nb-commentaire:empty::before{content:"Écrivez ici votre commentaire…"; color:#888}
 .nb-titre{font-size:18px; margin:0 0 10px}
+.nb-desc{margin:0 0 3px; font-style:italic}
+.nb-bilan{list-style:none; padding-left:0 !important; margin:0}
+.nb-bilan li{margin:1px 0}
+.nb-raison{font-weight:700}
 .nb-recap{width:100%; border-collapse:collapse; font-size:12.5px}
 .nb-recap th, .nb-recap td{border:1px solid #000; padding:4px 6px; text-align:left}
 
@@ -1281,17 +1285,64 @@ function copieHTML(w){
 }
 /* ---------- Niveau de maîtrise, conseils, impression noir et blanc par classe ---------- */
 const NIVEAUX = [
-  {min:90, nom:'Très bonne maîtrise'},
-  {min:75, nom:'Maîtrise satisfaisante'},
-  {min:60, nom:'Maîtrise fragile'},
-  {min:0,  nom:'Maîtrise insuffisante'}
+  {min:90, nom:'Très bonne maîtrise', desc:'Je reconnais presque tous les mots variables (au moins 9 sur 10), dans toutes les classes, même dans les cas difficiles, et je ne range aucun mot invariable.'},
+  {min:75, nom:'Maîtrise satisfaisante', desc:'Je reconnais la plupart des mots variables (au moins 3 sur 4), dans presque toutes les classes. Il me reste quelques erreurs.'},
+  {min:60, nom:'Maîtrise fragile', desc:'Je reconnais une partie des mots variables (au moins 6 sur 10), mais certaines classes ou certains cas me posent encore problème.'},
+  {min:0,  nom:'Maîtrise insuffisante', desc:'Je reconnais moins de 6 mots variables sur 10 : je dois revoir comment on reconnaît chaque classe.'}
 ];
-// Taux = (mots variables bien rangés − mots invariables rangés à tort) / nombre de mots variables
-function maitrise(res){
+const NOMS_CLASSES = {det:'déterminant', nom:'nom', adj:'adjectif', pro:'pronom', verbe:'verbe'};
+const CAS_DIFFICILES = {pro:'le, la, les pronoms', adjAvant:'adjectif placé avant le nom', verbe2:'verbe en deux mots (a dévoré)'};
+// Niveau = le plus haut dont l'élève remplit TOUTES les conditions (calculées sur sa copie).
+// Taux = (mots variables bien rangés − mots invariables rangés à tort) / nombre de mots variables.
+function maitrise(w){
+  if (w._maitrise) return w._maitrise;
+  const res = w.res, c = w.corpus;
   const fautesInv = res.erreurs.filter(e => !e.attendu).length;
   const points = Math.max(0, res.bons - fautesInv);
   const taux = res.total ? Math.round(points / res.total * 100) : 0;
-  return {taux, points, fautesInv, niveau:NIVEAUX.find(n => taux >= n.min)};
+  const parClasse = {}, diff = {pro:{n:0, ok:0}, adjAvant:{n:0, ok:0}, verbe2:{n:0, ok:0}};
+  c.phrases.forEach((ph, s) => {
+    const idx = ph.tokens.map((t, i) => i).filter(i => estMot(ph.tokens[i]));
+    idx.forEach((i, k) => {
+      const cl = ph.classes[i]; if (!cl) return;
+      const g = (cl === 'nc' || cl === 'np') ? 'nom' : cl;
+      const ok = res.etat['s' + s + 't' + i] === 'ok';
+      const pc = parClasse[g] = parClasse[g] || {n:0, ok:0}; pc.n++; if (ok) pc.ok++;
+      const suiv = k + 1 < idx.length ? ph.classes[idx[k + 1]] : null, prec = k > 0 ? ph.classes[idx[k - 1]] : null;
+      const mot = ph.tokens[i].toLowerCase().replace('’', "'");
+      if (cl === 'pro' && ['le', 'la', 'les', "l'"].includes(mot)) { diff.pro.n++; if (ok) diff.pro.ok++; }
+      if (cl === 'adj' && (suiv === 'nc' || suiv === 'np')) { diff.adjAvant.n++; if (ok) diff.adjAvant.ok++; }
+      if (cl === 'verbe' && (suiv === 'verbe' || prec === 'verbe')) { diff.verbe2.n++; if (ok) diff.verbe2.ok++; }
+    });
+  });
+  // une classe ne compte que si l'exercice en contient au moins 3 mots
+  const classes = Object.keys(NOMS_CLASSES).filter(g => parClasse[g] && parClasse[g].n >= 3)
+    .map(g => ({nom:NOMS_CLASSES[g], n:parClasse[g].n, ok:parClasse[g].ok, reconnue:parClasse[g].ok / parClasse[g].n >= 0.75}));
+  const manquees = classes.filter(x => !x.reconnue).map(x => x.nom);
+  const dn = diff.pro.n + diff.adjAvant.n + diff.verbe2.n, dok = diff.pro.ok + diff.adjAvant.ok + diff.verbe2.ok;
+  const diffReussi = dn === 0 || dok / dn >= 0.75;
+  const conditions = [
+    [taux >= 90 ? '' : 'moins de 9 mots sur 10 reconnus', manquees.length ? 'classe non reconnue : ' + manquees.join(', ') : '',
+     diffReussi ? '' : 'cas difficiles pas encore réussis', fautesInv ? 'mot invariable rangé dans le tableau' : ''],
+    [taux >= 75 ? '' : 'moins de 3 mots sur 4 reconnus', manquees.length > 1 ? 'plusieurs classes non reconnues : ' + manquees.join(', ') : '',
+     fautesInv > 1 ? 'plusieurs mots invariables rangés dans le tableau' : ''],
+    [taux >= 60 ? '' : 'moins de 6 mots sur 10 reconnus'],
+    []
+  ];
+  const i = conditions.findIndex(cs => cs.every(x => !x));
+  const base = NIVEAUX.findIndex(n => taux >= n.min);
+  const raisons = [...new Set(conditions.slice(base, i).flat().filter(Boolean))];
+  return w._maitrise = {taux, points, fautesInv, niveau:NIVEAUX[i], abaisse:i > base, raisons, classes, diff};
+}
+function bilanNB(w){
+  const m = maitrise(w), r = w.res, coche = b => b ? '✓' : '✗';
+  let h = '<h3>Mon niveau : ' + m.niveau.nom + '</h3><p class="nb-desc">' + m.niveau.desc + '</p><ul class="nb-bilan">';
+  h += '<li>• ' + r.bons + ' mots variables reconnus sur ' + r.total + ' (taux ' + m.taux + ' %)</li>';
+  if (m.classes.length) h += '<li>Classes : ' + m.classes.map(x => coche(x.reconnue) + ' ' + x.nom + ' (' + x.ok + '/' + x.n + ')').join(' · ') + '</li>';
+  Object.keys(CAS_DIFFICILES).forEach(k => { const d = m.diff[k]; if (d.n) h += '<li>' + coche(d.ok / d.n >= 0.75) + ' ' + CAS_DIFFICILES[k] + ' : ' + d.ok + ' sur ' + d.n + '</li>'; });
+  h += '<li>' + (m.fautesInv ? '✗ ' + m.fautesInv + ' mot' + (m.fautesInv > 1 ? 's' : '') + ' invariable' + (m.fautesInv > 1 ? 's' : '') + ' rangé' + (m.fautesInv > 1 ? 's' : '') + ' dans le tableau' : '✓ aucun mot invariable rangé') + '</li>';
+  if (m.abaisse) h += '<li class="nb-raison">Niveau abaissé : ' + m.raisons.join(' ; ') + '.</li>';
+  return h + '</ul>';
 }
 const CONSEILS = {
   detPro:{titre:'Déterminant ou pronom (le, la, les)', txt:'Regarde le mot qui suit. Devant un <b>nom</b>, c\'est un <b>déterminant</b> : je peux le remplacer par <b>un, une, des</b>. Devant un <b>verbe</b>, c\'est un <b>pronom</b> : il remplace un groupe nominal.'},
@@ -1328,13 +1379,13 @@ function cleCommentaire(w){ return [w.eleve.classe, w.eleve.nom, w.eleve.prenom,
 const CLE_COMM = CLE_HISTO.split(':')[0] + ':commentaires';
 function commentaires(){ const c = store.get(CLE_COMM); return c && typeof c === 'object' ? c : {}; }
 function commentaireDefaut(w){
-  if (maitrise(w.res).taux >= 75) return '';
+  if (maitrise(w).niveau.min >= 75) return '';
   const cs = conseilsPour(w.res);
   return cs.length ? cs.map(c => '<p><b>' + c.titre + '</b>' + (c.nb ? ' (' + c.nb + (c.titre === 'Mots oubliés' ? ' mot' : ' erreur') + (c.nb > 1 ? 's' : '') + ')' : '') + ' : ' + c.txt + '</p>').join('')
     : '<p>Relis la fiche « Les classes grammaticales variables » et refais l\'exercice.</p>';
 }
 function copieNB(w){
-  const r = w.res, e = w.eleve, m = maitrise(r);
+  const r = w.res, e = w.eleve, m = maitrise(w);
   const ignores = new Set(w.placements.filter(p => p.zone === 'ign').map(p => p.ref));
   const texte = w.corpus.phrases.map((ph, s) => {
     let h = '<p><span class="nb-num">' + (s + 1) + '.</span> ';
@@ -1354,11 +1405,12 @@ function copieNB(w){
     '<header class="nb-tete"><div><strong class="nb-nom">' + esc((e.prenom || '') + ' ' + (e.nom || '').toUpperCase()) + '</strong> · ' + esc(e.classe || '') +
       '<br>' + esc(w.corpus.titre) + ' · rendu le ' + dateFr(w.date) + '</div>' +
       '<div class="nb-niveaux">' + NIVEAUX.map(n => '<span class="nb-niv' + (n === m.niveau ? ' choisi' : '') + '">' + (n === m.niveau ? '☒' : '☐') + ' ' + n.nom + '</span>').join('') + '</div>' +
-      '<div class="nb-score">' + m.taux + ' %<small>' + r.bons + ' / ' + r.total + ' bien rangés' + (m.fautesInv ? ' · ' + m.fautesInv + ' invariable(s) rangé(s)' : '') + '</small></div></header>' +
+      '<div class="nb-score">' + r.bons + ' / ' + r.total + '<small>mots reconnus · taux ' + m.taux + ' %</small></div></header>' +
     '<div class="nb-colonnes"><div>' +
       '<h3>Le texte corrigé</h3><p class="nb-legende">✓ bien rangé · ✗ mal rangé · ○ oublié · barré : ignoré · D, NC, NP, Adj, Pro, V : classe attendue</p><div class="nb-texte">' + texte + '</div>' +
-      '<p class="nb-seuils">Maîtrise : très bonne ≥ 90 % · satisfaisante 75 à 89 % · fragile 60 à 74 % · insuffisante &lt; 60 %</p>' +
+      '<p class="nb-seuils">Le taux retire 1 point par mot invariable rangé dans le tableau. Une classe compte si l\'exercice en contient au moins 3 mots.</p>' +
     '</div><div>' +
+      bilanNB(w) +
       '<h3>Erreurs (' + r.erreurs.length + ')</h3>' +
       li(r.erreurs.map(x => '<li>« ' + esc(x.mot) + ' » ' + (x.zone === 'ign' ? 'ignoré' : 'rangé en ' + nomZone(x.zone)) + ' → ' + (x.attendu ? nomZone(x.attendu) : 'mot invariable') + '</li>')) +
       '<h3>Mots oubliés (' + r.oublis.length + ')</h3>' + li(r.oublis.map(x => '<li>« ' + esc(x.mot) + ' » (' + nomZone(x.attendu) + ')</li>')) +
@@ -1368,9 +1420,9 @@ function copieNB(w){
 function recapNB(liste, classe){
   return '<div class="nb-page"><div class="nb-contenu"><h2 class="nb-titre">Classe ' + esc(classe) + ' · ' + esc(liste[0] ? liste[0].corpus.titre : '') + '</h2>' +
     '<table class="nb-recap"><thead><tr><th>Élève</th><th>Taux</th><th>Niveau de maîtrise</th><th>Erreurs</th><th>Oubliés</th></tr></thead><tbody>' +
-    liste.map(w => { const m = maitrise(w.res); return '<tr><td>' + esc((w.eleve.nom || '').toUpperCase() + ' ' + (w.eleve.prenom || '')) + '</td><td>' + m.taux + ' %</td><td>' + m.niveau.nom + '</td><td>' + w.res.erreurs.length + '</td><td>' + w.res.oublis.length + '</td></tr>'; }).join('') +
+    liste.map(w => { const m = maitrise(w); return '<tr><td>' + esc((w.eleve.nom || '').toUpperCase() + ' ' + (w.eleve.prenom || '')) + '</td><td>' + m.taux + ' %</td><td>' + m.niveau.nom + (m.abaisse ? ' (abaissé)' : '') + '</td><td>' + w.res.erreurs.length + '</td><td>' + w.res.oublis.length + '</td></tr>'; }).join('') +
     '</tbody></table>' +
-    '<p class="nb-seuils">' + NIVEAUX.map(n => n.nom + ' : ' + liste.filter(w => maitrise(w.res).niveau === n).length).join(' · ') + '</p></div></div>';
+    '<p class="nb-seuils">' + NIVEAUX.map(n => n.nom + ' : ' + liste.filter(w => maitrise(w).niveau === n).length).join(' · ') + '</p></div></div>';
 }
 // Chaque page doit tenir sur une feuille A4 paysage : on réduit le contenu s'il déborde
 function ajusterPagesNB(racine){
@@ -1425,7 +1477,7 @@ function renderCopies(){
   $('#corr-classe').innerHTML = (classes.length > 1 ? '<option value="">Toutes les classes</option>' : '') + classes.map(c => '<option' + (c === choix ? ' selected' : '') + '>' + esc(c) + '</option>').join('');
   $('#corr-liste').innerHTML = COPIES.length ? '<table class="liste"><thead><tr><th>Classe</th><th>Nom</th><th>Prénom</th><th>Exercice</th><th>Score</th><th>Erreurs</th><th>Oubliés</th><th>Invariables ignorés</th><th>Niveau</th></tr></thead><tbody>' +
     COPIES.map((w, i) => '<tr class="clic" data-i="' + i + '"' + (i === copieOuverte ? ' style="background:#eef4ff"' : '') + '><td>' + esc(w.eleve.classe || '') + '</td><td>' + esc(w.eleve.nom || '') + '</td><td>' + esc(w.eleve.prenom || '') + '</td><td>' + esc(w.corpus.titre) +
-      '</td><td><strong>' + w.res.bons + ' / ' + w.res.total + '</strong></td><td>' + w.res.erreurs.length + '</td><td>' + w.res.oublis.length + '</td><td>' + w.res.ignOk + ' / ' + w.res.invTotal + '</td><td>' + maitrise(w.res).taux + ' % · ' + maitrise(w.res).niveau.nom + '</td></tr>').join('') +
+      '</td><td><strong>' + w.res.bons + ' / ' + w.res.total + '</strong></td><td>' + w.res.erreurs.length + '</td><td>' + w.res.oublis.length + '</td><td>' + w.res.ignOk + ' / ' + w.res.invTotal + '</td><td>' + maitrise(w).taux + ' % · ' + maitrise(w).niveau.nom + '</td></tr>').join('') +
     '</tbody></table>' : '';
   const w = COPIES[copieOuverte];
   $('#corr-detail').innerHTML = w ? '<div class="actions" style="margin-top:16px"><button class="primaire" id="corr-pdf">🖨 Exporter cette copie en PDF</button></div>' + copieHTML(w) : '';
