@@ -1326,7 +1326,7 @@ function maitrise(w){
     [taux >= 90 ? '' : 'moins de 9 mots sur 10 reconnus', manquees.length ? 'classe non reconnue : ' + manquees.join(', ') : '',
      diffReussi ? '' : 'cas difficiles pas encore réussis', fautesInv ? 'mot invariable rangé dans le tableau' : ''],
     [taux >= 75 ? '' : 'moins de 3 mots sur 4 reconnus', manquees.length > 1 ? 'plusieurs classes non reconnues : ' + manquees.join(', ') : '',
-     fautesInv > 1 ? 'plusieurs mots invariables rangés dans le tableau' : ''],
+     fautesInv > 3 ? 'plus de 3 mots invariables rangés dans le tableau' : ''],
     [taux >= 60 ? '' : 'moins de 6 mots sur 10 reconnus'],
     []
   ];
