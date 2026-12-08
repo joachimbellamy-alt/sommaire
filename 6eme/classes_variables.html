@@ -42,6 +42,8 @@ textarea{resize:vertical}
 .exercice-pret .lien{font-size:14px; padding:0}
 .exercice-charge{background:#eef4ff; border:1.5px solid #bcd2f5; border-radius:10px; padding:10px 14px}
 .badge-eval{display:inline-block; font-size:14px; font-weight:700; background:#fff1d6; color:#9a4b00; border:1.5px solid #d97706; border-radius:8px; padding:1px 8px; vertical-align:middle}
+.corr-nb{display:inline-flex; gap:8px; align-items:center; flex-wrap:wrap}
+.corr-nb select{font:inherit; padding:8px 10px; border-radius:10px; border:1.5px solid #888}
 .reprise{margin-top:16px; padding-top:12px; border-top:1px solid #eee}
 .histo-titre{margin:14px 0 4px; font-size:18px}
 .histo{list-style:none; padding:0; margin:6px 0}
@@ -215,6 +217,36 @@ table.liste tr.clic:hover{background:#f3f7ff}
   .texte-prof{font-size:14px; line-height:2}
   .crayon,.retirer{display:none}
 }
+
+/* Impression noir et blanc des copies */
+@media print{
+  body.impression-nb #zone-impression *{-webkit-print-color-adjust:economy; print-color-adjust:economy}
+}
+.nb-copie{font-family:Arial, Helvetica, sans-serif; color:#000; background:#fff; font-size:12.5px; line-height:1.4; page-break-after:always; break-after:page; padding:0}
+.nb-copie h3{font-size:13.5px; margin:10px 0 4px; border-bottom:1.5px solid #000; padding-bottom:2px}
+.nb-tete{display:flex; justify-content:space-between; align-items:flex-start; gap:12px; border:2px solid #000; padding:8px 10px}
+.nb-nom{font-size:17px}
+.nb-score{font-size:24px; font-weight:700; text-align:right; white-space:nowrap}
+.nb-score small{display:block; font-size:11px; font-weight:400}
+.nb-cases{display:flex; flex-wrap:wrap; gap:6px 18px; font-size:13.5px}
+.nb-niv.choisi{font-weight:800; text-decoration:underline}
+.nb-seuils{font-size:10.5px; margin:3px 0 0}
+.nb-legende{font-size:10.5px; margin:0 0 3px}
+.nb-texte{border:1px solid #000; padding:4px 8px; line-height:2.15}
+.nb-texte p{margin:0}
+.nb-num{font-weight:700}
+.nb-mot sub{font-size:9px; font-weight:700; margin-left:1px}
+.nb-err{text-decoration:underline; text-decoration-thickness:2px; font-weight:700}
+.nb-oubli{text-decoration:underline dotted; text-decoration-thickness:2px}
+.nb-ign{text-decoration:line-through}
+.nb-deux{display:grid; grid-template-columns:1fr 1fr; gap:14px}
+.nb-deux ul{margin:0; padding-left:18px}
+.nb-rien{margin:0}
+.nb-conseils{border:2px solid #000; padding:4px 10px 8px; margin-top:10px}
+.nb-conseil{margin:6px 0; padding-left:8px; border-left:3px solid #000}
+.nb-titre{font-size:18px; margin:0 0 10px}
+.nb-recap{width:100%; border-collapse:collapse; font-size:12.5px}
+.nb-recap th, .nb-recap td{border:1px solid #000; padding:4px 6px; text-align:left}
 </style>
 </head>
 <body>
@@ -339,6 +371,8 @@ table.liste tr.clic:hover{background:#f3f7ff}
           <input type="file" id="corr-fichiers" class="fichier-cache" multiple>
         </label>
         <button id="corr-tout" class="secondaire" hidden>🖨 Exporter toutes les copies en PDF</button>
+        <span id="corr-nb" class="corr-nb" hidden><select id="corr-classe" aria-label="Classe à imprimer"></select>
+          <button id="corr-imprimer-nb" class="primaire">🖨 Copies de la classe (noir et blanc)</button></span>
         <button id="corr-vider" class="secondaire" hidden>Vider la liste</button>
       </div>
       <p id="corr-msg" class="aide">Les fichiers rendus par les élèves s'appellent « travail_classe_nom_prénom.pdf ». Ouvrez-les ici pour obtenir la correction automatique.</p>
@@ -1234,12 +1268,112 @@ function copieHTML(w){
       '<div><h3>Mots écrits par l\'élève (à vérifier)</h3>' + li(r.libres.map(x => '<li>« ' + esc(x.texte) + ' » en ' + nomZone(x.zone) + '</li>')) + '</div>' +
     '</div></article>';
 }
+/* ---------- Niveau de maîtrise, conseils, impression noir et blanc par classe ---------- */
+const NIVEAUX = [
+  {min:90, nom:'Très bonne maîtrise'},
+  {min:75, nom:'Maîtrise satisfaisante'},
+  {min:60, nom:'Maîtrise fragile'},
+  {min:0,  nom:'Maîtrise insuffisante'}
+];
+// Taux = (mots variables bien rangés − mots invariables rangés à tort) / nombre de mots variables
+function maitrise(res){
+  const fautesInv = res.erreurs.filter(e => !e.attendu).length;
+  const points = Math.max(0, res.bons - fautesInv);
+  const taux = res.total ? Math.round(points / res.total * 100) : 0;
+  return {taux, points, fautesInv, niveau:NIVEAUX.find(n => taux >= n.min)};
+}
+const CONSEILS = {
+  detPro:{titre:'Déterminant ou pronom (le, la, les)', txt:'Regarde le mot qui suit. Devant un <b>nom</b>, c\'est un <b>déterminant</b> : je peux le remplacer par <b>un, une, des</b>. Devant un <b>verbe</b>, c\'est un <b>pronom</b> : il remplace un groupe nominal.'},
+  nomAdj:{titre:'Nom ou adjectif', txt:'Test : si je peux mettre <b>le</b> ou <b>un</b> devant le mot, c\'est un <b>nom</b>. Si je peux le remplacer par un autre adjectif (<b>cruel, courageux</b>) et qu\'il dit <b>comment est</b> le nom, c\'est un <b>adjectif</b>.'},
+  commPropre:{titre:'Nom commun ou nom propre', txt:'Le <b>nom propre</b> commence par une <b>majuscule</b> et désigne une personne ou un lieu précis. Je peux le remplacer par un autre nom propre.'},
+  verbe:{titre:'Repérer le verbe', txt:'Test : je change le <b>temps</b> de la phrase (hier, demain). Le mot qui change, c\'est le <b>verbe</b>. Je peux aussi le remplacer par un autre verbe.'},
+  pronom:{titre:'Repérer le pronom', txt:'Le <b>pronom</b> remplace tout un groupe nominal. Apprends les pronoms sujets (je, tu, il, elle, on, nous, vous, ils, elles) et compléments (me, te, se, le, la, les, lui, leur, en, y).'},
+  det:{titre:'Repérer le déterminant', txt:'Le <b>déterminant</b> se place devant le nom. Test : je le remplace par <b>un, une</b> ou <b>des</b>.'},
+  invariable:{titre:'Mots invariables', txt:'Avant de ranger un mot, je le mets au pluriel ou au féminin : s\'il <b>ne change jamais</b> (à, de, et, très, enfin…), il est invariable et je l\'<b>ignore</b>.'},
+  oublis:{titre:'Mots oubliés', txt:'Relis le texte mot par mot, en t\'arrêtant sur chacun : pose-toi la question « Ce mot change-t-il de forme ? ». Tous les mots variables doivent être rangés.'}
+};
+function conseilsPour(res){
+  const n = {};
+  const plus = (k, q) => { n[k] = (n[k] || 0) + (q || 1); };
+  res.erreurs.forEach(e => {
+    const z = e.zone, a = e.attendu;
+    if (!a) plus('invariable');
+    else if ((a === 'pro' && z === 'det') || (a === 'det' && z === 'pro')) plus('detPro');
+    else if ((a === 'adj' && (z === 'nc' || z === 'np')) || ((a === 'nc' || a === 'np') && z === 'adj')) plus('nomAdj');
+    else if ((a === 'nc' && z === 'np') || (a === 'np' && z === 'nc')) plus('commPropre');
+    else if (a === 'verbe') plus('verbe');
+    else if (a === 'pro') plus('pronom');
+    else if (a === 'det') plus('det');
+    else if (z === 'verbe') plus('verbe');
+    else if (z === 'pro') plus('pronom');
+    else if (z === 'det') plus('det');
+    else plus('nomAdj');
+  });
+  if (res.oublis.length) plus('oublis', res.oublis.length);
+  res.oublis.forEach(o => { if (o.attendu === 'verbe') plus('verbe', 0.5); if (o.attendu === 'pro') plus('pronom', 0.5); });
+  return Object.entries(n).sort((x, y) => y[1] - x[1]).slice(0, 4).map(([k, q]) => ({...CONSEILS[k], nb:Math.round(q)}));
+}
+function copieNB(w){
+  const r = w.res, e = w.eleve, m = maitrise(r);
+  const fragile = m.taux < 75;
+  const ignores = new Set(w.placements.filter(p => p.zone === 'ign').map(p => p.ref));
+  const texte = w.corpus.phrases.map((ph, s) => {
+    let h = '<p><span class="nb-num">' + (s + 1) + '.</span> ';
+    ph.tokens.forEach((t, i) => {
+      h += espace(i ? ph.tokens[i - 1] : null, t);
+      if (!estMot(t)) { h += esc(t); return; }
+      const ref = 's' + s + 't' + i, et = r.etat[ref], c = ph.classes[i];
+      const marque = et === 'ok' ? '✓' : et === 'err' ? '✗' : et === 'oubli' ? '○' : '';
+      h += '<span class="nb-mot nb-' + (et || 'rien') + (ignores.has(ref) ? ' nb-ign' : '') + '">' + esc(affiche(t)) +
+        (c || marque ? '<sub>' + (c ? CLASSES[c].abr : '') + (marque ? ' ' + marque : '') + '</sub>' : '') + '</span>';
+    });
+    return h + '</p>';
+  }).join('');
+  const li = a => a.length ? '<ul>' + a.join('') + '</ul>' : '<p class="nb-rien">Aucune.</p>';
+  return '<article class="nb-copie">' +
+    '<header class="nb-tete"><div><strong class="nb-nom">' + esc((e.prenom || '') + ' ' + (e.nom || '').toUpperCase()) + '</strong> · ' + esc(e.classe || '') +
+      '<br>' + esc(w.corpus.titre) + ' · rendu le ' + dateFr(w.date) + '</div>' +
+      '<div class="nb-score">' + m.taux + ' %<small>' + r.bons + ' / ' + r.total + ' bien rangés' + (m.fautesInv ? ' · ' + m.fautesInv + ' invariable(s) rangé(s)' : '') + '</small></div></header>' +
+    '<section class="nb-niveaux"><h3>Niveau de maîtrise : les classes grammaticales variables</h3><div class="nb-cases">' +
+      NIVEAUX.map(n => '<span class="nb-niv' + (n === m.niveau ? ' choisi' : '') + '">' + (n === m.niveau ? '☒' : '☐') + ' ' + n.nom + '</span>').join('') + '</div>' +
+      '<p class="nb-seuils">Très bonne ≥ 90 % · satisfaisante 75 à 89 % · fragile 60 à 74 % · insuffisante &lt; 60 %</p></section>' +
+    '<section><h3>Le texte corrigé</h3><p class="nb-legende">✓ bien rangé · ✗ mal rangé · ○ oublié · mot barré : ignoré par l\'élève · D, NC, NP, Adj, Pro, V : classe attendue</p><div class="nb-texte">' + texte + '</div></section>' +
+    '<section class="nb-deux"><div><h3>Erreurs (' + r.erreurs.length + ')</h3>' +
+      li(r.erreurs.map(x => '<li>« ' + esc(x.mot) + ' » ' + (x.zone === 'ign' ? 'ignoré' : 'rangé en ' + nomZone(x.zone)) + ' → ' + (x.attendu ? nomZone(x.attendu) : 'mot invariable') + '</li>')) + '</div>' +
+      '<div><h3>Mots oubliés (' + r.oublis.length + ')</h3>' + li(r.oublis.map(x => '<li>« ' + esc(x.mot) + ' » (' + nomZone(x.attendu) + ')</li>')) + '</div></section>' +
+    (fragile ? '<section class="nb-conseils"><h3>💡 Mes conseils pour progresser</h3>' +
+      (conseilsPour(r).map(c => '<div class="nb-conseil"><strong>' + c.titre + '</strong>' + (c.nb ? ' <small>(' + c.nb + ' erreur' + (c.nb > 1 ? 's' : '') + ')</small>' : '') + '<br>' + c.txt + '</div>').join('') ||
+       '<div class="nb-conseil">Relis la fiche « Les classes grammaticales variables » et refais l\'exercice.</div>') + '</section>' : '') +
+    '</article>';
+}
+function recapNB(liste, classe){
+  return '<article class="nb-copie"><h2 class="nb-titre">Classe ' + esc(classe) + ' · ' + esc(liste[0] ? liste[0].corpus.titre : '') + '</h2>' +
+    '<table class="nb-recap"><thead><tr><th>Élève</th><th>Taux</th><th>Niveau de maîtrise</th><th>Erreurs</th><th>Oubliés</th></tr></thead><tbody>' +
+    liste.map(w => { const m = maitrise(w.res); return '<tr><td>' + esc((w.eleve.nom || '').toUpperCase() + ' ' + (w.eleve.prenom || '')) + '</td><td>' + m.taux + ' %</td><td>' + m.niveau.nom + '</td><td>' + w.res.erreurs.length + '</td><td>' + w.res.oublis.length + '</td></tr>'; }).join('') +
+    '</tbody></table>' +
+    '<p class="nb-seuils">' + NIVEAUX.map(n => n.nom + ' : ' + liste.filter(w => maitrise(w.res).niveau === n).length).join(' · ') + '</p></article>';
+}
+function imprimerClasseNB(){
+  const classe = $('#corr-classe').value;
+  const liste = COPIES.filter(w => !classe || (w.eleve.classe || '') === classe);
+  if (!liste.length) return;
+  const groupes = {};
+  liste.forEach(w => { (groupes[w.eleve.classe || '?'] = groupes[w.eleve.classe || '?'] || []).push(w); });
+  const html = Object.keys(groupes).sort((a, b) => a.localeCompare(b, 'fr')).map(c => recapNB(groupes[c], c) + groupes[c].map(copieNB).join('')).join('');
+  document.body.classList.add('impression-nb');
+  imprimer(html, 'copies_' + slug(classe || 'toutes-les-classes'));
+}
+window.addEventListener('afterprint', () => document.body.classList.remove('impression-nb'));
+
 function renderCopies(){
   COPIES.sort((a, b) => (a.eleve.classe || '').localeCompare(b.eleve.classe || '', 'fr') || (a.eleve.nom || '').localeCompare(b.eleve.nom || '', 'fr') || (a.eleve.prenom || '').localeCompare(b.eleve.prenom || '', 'fr'));
-  $('#corr-tout').hidden = $('#corr-vider').hidden = !COPIES.length;
-  $('#corr-liste').innerHTML = COPIES.length ? '<table class="liste"><thead><tr><th>Classe</th><th>Nom</th><th>Prénom</th><th>Exercice</th><th>Score</th><th>Erreurs</th><th>Oubliés</th><th>Invariables ignorés</th></tr></thead><tbody>' +
+  $('#corr-tout').hidden = $('#corr-vider').hidden = $('#corr-nb').hidden = !COPIES.length;
+  const classes = [...new Set(COPIES.map(w => w.eleve.classe || ''))].sort((a, b) => a.localeCompare(b, 'fr'));
+  const choix = $('#corr-classe').value;
+  $('#corr-classe').innerHTML = (classes.length > 1 ? '<option value="">Toutes les classes</option>' : '') + classes.map(c => '<option' + (c === choix ? ' selected' : '') + '>' + esc(c) + '</option>').join('');
+  $('#corr-liste').innerHTML = COPIES.length ? '<table class="liste"><thead><tr><th>Classe</th><th>Nom</th><th>Prénom</th><th>Exercice</th><th>Score</th><th>Erreurs</th><th>Oubliés</th><th>Invariables ignorés</th><th>Niveau</th></tr></thead><tbody>' +
     COPIES.map((w, i) => '<tr class="clic" data-i="' + i + '"' + (i === copieOuverte ? ' style="background:#eef4ff"' : '') + '><td>' + esc(w.eleve.classe || '') + '</td><td>' + esc(w.eleve.nom || '') + '</td><td>' + esc(w.eleve.prenom || '') + '</td><td>' + esc(w.corpus.titre) +
-      '</td><td><strong>' + w.res.bons + ' / ' + w.res.total + '</strong></td><td>' + w.res.erreurs.length + '</td><td>' + w.res.oublis.length + '</td><td>' + w.res.ignOk + ' / ' + w.res.invTotal + '</td></tr>').join('') +
+      '</td><td><strong>' + w.res.bons + ' / ' + w.res.total + '</strong></td><td>' + w.res.erreurs.length + '</td><td>' + w.res.oublis.length + '</td><td>' + w.res.ignOk + ' / ' + w.res.invTotal + '</td><td>' + maitrise(w.res).taux + ' % · ' + maitrise(w.res).niveau.nom + '</td></tr>').join('') +
     '</tbody></table>' : '';
   const w = COPIES[copieOuverte];
   $('#corr-detail').innerHTML = w ? '<div class="actions" style="margin-top:16px"><button class="primaire" id="corr-pdf">🖨 Exporter cette copie en PDF</button></div>' + copieHTML(w) : '';
@@ -1282,6 +1416,8 @@ window.addEventListener('afterprint', () => {
   document.body.classList.remove('impression');
   $('#zone-impression').innerHTML = ''; document.title = titreAvant;
 });
+
+$('#corr-imprimer-nb').onclick = imprimerClasseNB;
 
 /* ---------- Navigation ---------- */
 const EMPREINTE_CODE = 'aoir7l';
