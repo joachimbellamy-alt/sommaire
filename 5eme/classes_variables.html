@@ -1289,8 +1289,8 @@ function copieHTML(w){
 }
 /* ---------- Niveau de maîtrise, conseils, impression noir et blanc par classe ---------- */
 const NIVEAUX = [
-  {min:90, nom:'Très bonne maîtrise', desc:'Je reconnais presque tous les mots variables (au moins 9 sur 10), dans toutes les classes, même dans les cas difficiles, et je ne range aucun mot invariable.'},
-  {min:75, nom:'Maîtrise satisfaisante', desc:'Je reconnais la plupart des mots variables (au moins 3 sur 4), dans presque toutes les classes. Il me reste quelques erreurs.'},
+  {min:90, nom:'Très bonne maîtrise', desc:'Je reconnais presque tous les mots variables (au moins 9 sur 10), dans toutes les classes, y compris au moins la moitié des cas difficiles, et je range au plus un mot invariable.'},
+  {min:75, nom:'Maîtrise satisfaisante', desc:'Je reconnais la plupart des mots variables (au moins 3 sur 4), dans la plupart des classes. Il me reste quelques erreurs.'},
   {min:60, nom:'Maîtrise fragile', desc:'Je reconnais une partie des mots variables (au moins 6 sur 10), mais certaines classes ou certains cas me posent encore problème.'},
   {min:0,  nom:'Maîtrise insuffisante', desc:'Je reconnais moins de 6 mots variables sur 10 : je dois revoir comment on reconnaît chaque classe.'}
 ];
@@ -1321,14 +1321,14 @@ function maitrise(w){
   });
   // une classe ne compte que si l'exercice en contient au moins 3 mots
   const classes = Object.keys(NOMS_CLASSES).filter(g => parClasse[g] && parClasse[g].n >= 3)
-    .map(g => ({nom:NOMS_CLASSES[g], n:parClasse[g].n, ok:parClasse[g].ok, reconnue:parClasse[g].ok / parClasse[g].n >= 0.75}));
+    .map(g => ({nom:NOMS_CLASSES[g], n:parClasse[g].n, ok:parClasse[g].ok, reconnue:parClasse[g].ok / parClasse[g].n >= 2 / 3 - 1e-9}));
   const manquees = classes.filter(x => !x.reconnue).map(x => x.nom);
   const dn = diff.pro.n + diff.adjAvant.n + diff.verbe2.n, dok = diff.pro.ok + diff.adjAvant.ok + diff.verbe2.ok;
-  const diffReussi = dn === 0 || dok / dn >= 0.75;
+  const diffReussi = dn === 0 || dok / dn >= 0.5;
   const conditions = [
     [taux >= 90 ? '' : 'moins de 9 mots sur 10 reconnus', manquees.length ? 'classe non reconnue : ' + manquees.join(', ') : '',
-     diffReussi ? '' : 'cas difficiles pas encore réussis', fautesInv ? 'mot invariable rangé dans le tableau' : ''],
-    [taux >= 75 ? '' : 'moins de 3 mots sur 4 reconnus', manquees.length > 1 ? 'plusieurs classes non reconnues : ' + manquees.join(', ') : '',
+     diffReussi ? '' : 'moins de la moitié des cas difficiles réussis', fautesInv > 1 ? 'plus d\'un mot invariable rangé dans le tableau' : ''],
+    [taux >= 75 ? '' : 'moins de 3 mots sur 4 reconnus', manquees.length > 2 ? 'plus de 2 classes non reconnues : ' + manquees.join(', ') : '',
      fautesInv > 3 ? 'plus de 3 mots invariables rangés dans le tableau' : ''],
     [taux >= 60 ? '' : 'moins de 6 mots sur 10 reconnus'],
     []
@@ -1343,7 +1343,7 @@ function bilanNB(w){
   let h = '<h3>Mon niveau : ' + m.niveau.nom + '</h3><p class="nb-desc">' + m.niveau.desc + '</p><ul class="nb-bilan">';
   h += '<li>• ' + r.bons + ' mots variables reconnus sur ' + r.total + ' (taux ' + m.taux + ' %)</li>';
   if (m.classes.length) h += '<li>Classes : ' + m.classes.map(x => coche(x.reconnue) + ' ' + x.nom + ' (' + x.ok + '/' + x.n + ')').join(' · ') + '</li>';
-  Object.keys(CAS_DIFFICILES).forEach(k => { const d = m.diff[k]; if (d.n) h += '<li>' + coche(d.ok / d.n >= 0.75) + ' ' + CAS_DIFFICILES[k] + ' : ' + d.ok + ' sur ' + d.n + '</li>'; });
+  Object.keys(CAS_DIFFICILES).forEach(k => { const d = m.diff[k]; if (d.n) h += '<li>' + coche(d.ok / d.n >= 0.5) + ' ' + CAS_DIFFICILES[k] + ' : ' + d.ok + ' sur ' + d.n + '</li>'; });
   h += '<li>' + (m.fautesInv ? '✗ ' + m.fautesInv + ' mot' + (m.fautesInv > 1 ? 's' : '') + ' invariable' + (m.fautesInv > 1 ? 's' : '') + ' rangé' + (m.fautesInv > 1 ? 's' : '') + ' dans le tableau' : '✓ aucun mot invariable rangé') + '</li>';
   if (m.abaisse) h += '<li class="nb-raison">Niveau abaissé : ' + m.raisons.join(' ; ') + '.</li>';
   return h + '</ul>';
@@ -1412,7 +1412,7 @@ function copieNB(w){
       '<div class="nb-score">' + r.bons + ' / ' + r.total + '<small>mots reconnus · taux ' + m.taux + ' %</small></div></header>' +
     '<div class="nb-colonnes"><div>' +
       '<h3>Le texte corrigé</h3><p class="nb-legende">✓ bien rangé · ✗ mal rangé · ○ oublié · barré : ignoré · D, NC, NP, Adj, Pro, V : classe attendue</p><div class="nb-texte">' + texte + '</div>' +
-      '<p class="nb-seuils">Le taux retire 1 point par mot invariable rangé dans le tableau. Une classe compte si l\'exercice en contient au moins 3 mots.</p>' +
+      '<p class="nb-seuils">Le taux retire 1 point par mot invariable rangé dans le tableau. Une classe compte si l\'exercice en contient au moins 3 mots ; elle est reconnue dès 2 mots sur 3.</p>' +
       '<div class="nb-listes"><div>' +
       '<h3>Erreurs (' + r.erreurs.length + ')</h3>' +
       li(r.erreurs.map(x => '<li>« ' + esc(x.mot) + ' » ' + (x.zone === 'ign' ? 'ignoré' : 'rangé en ' + nomZone(x.zone)) + ' → ' + (x.attendu ? nomZone(x.attendu) : 'mot invariable') + '</li>')) +
