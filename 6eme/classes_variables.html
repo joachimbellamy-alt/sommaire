@@ -41,6 +41,7 @@ textarea{resize:vertical}
 .exercice-pret ol{margin:4px 0 6px; padding-left:22px; font-size:17px; line-height:1.6}
 .exercice-pret .lien{font-size:14px; padding:0}
 .exercice-charge{background:#eef4ff; border:1.5px solid #bcd2f5; border-radius:10px; padding:10px 14px}
+.badge-eval{display:inline-block; font-size:14px; font-weight:700; background:#fff1d6; color:#9a4b00; border:1.5px solid #d97706; border-radius:8px; padding:1px 8px; vertical-align:middle}
 .reprise{margin-top:16px; padding-top:12px; border-top:1px solid #eee}
 .histo-titre{margin:14px 0 4px; font-size:18px}
 .histo{list-style:none; padding:0; margin:6px 0}
@@ -92,8 +93,8 @@ button.petit{padding:6px 10px; font-size:14px}
 .zone.survol{box-shadow:inset 0 0 0 4px var(--bleu) !important}
 .crayon{flex:none; width:calc(var(--taille,18px) * 1.5); height:calc(var(--taille,18px) * 1.5); border-radius:50%; border:1px solid #555; background:#fff; font-size:calc(var(--taille,18px) * .8); line-height:1; padding:0; opacity:.8}
 .etiq{display:none}
-.avec-etiq .zone{padding-top:30px}
-.avec-etiq .etiq{display:block; position:absolute; top:6px; left:10px; font-size:12px; font-weight:700; background:rgba(255,255,255,.9); border-radius:6px; padding:1px 7px}
+.avec-etiq .zone{padding-top:36px}
+.avec-etiq .etiq{display:block; position:absolute; top:6px; left:10px; font-size:16px; font-weight:700; background:rgba(255,255,255,.9); border-radius:6px; padding:1px 7px}
 
 .chip{display:inline-flex; align-items:center; background:#fff; border:1.5px solid #333; border-radius:7px; padding:calc(var(--taille,18px) * .2) calc(var(--taille,18px) * .45); font-size:var(--taille,18px); white-space:nowrap; max-width:100%; height:fit-content; touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; cursor:grab}
 .chip.libre{border-style:dashed; font-style:italic}
@@ -279,6 +280,7 @@ table.liste tr.clic:hover{background:#f3f7ff}
       <div class="form">
         <label>Titre de l'exercice <input type="text" id="ed-titre" placeholder="Ex. : Ulysse et le Cyclope — sinon un titre daté est créé"></label>
         <label class="case"><input type="checkbox" id="ed-correction" checked>&nbsp;Les élèves peuvent vérifier leurs réponses (bouton « Vérifier »)</label>
+        <label class="case"><input type="checkbox" id="ed-evaluation">&nbsp;<strong>Mode évaluation</strong> : le nom des classes apparaît dans les cases du tableau</label>
         <label>Phrases (une par ligne)
           <textarea id="ed-texte" rows="5" placeholder="Le cyclope affreux dévore les marins."></textarea>
         </label>
@@ -344,7 +346,7 @@ table.liste tr.clic:hover{background:#f3f7ff}
       <div id="corr-detail"></div>
     </div>
   </section>
-  <p class="version">Version du 27 novembre 2026</p>
+  <p class="version">Version du 8 décembre 2026</p>
 </main>
 
 <div id="modale" class="modale" hidden>
@@ -422,7 +424,7 @@ const pluriel = (n, s, p) => n + ' ' + (n > 1 ? (p || s + 's') : s);
 /* ---------- Format des fichiers ---------- */
 function versFichier(c){
   return {
-    type:'corpus-classes-variables', version:1, titre:c.titre, correction:!!c.correction,
+    type:'corpus-classes-variables', version:1, titre:c.titre, correction:!!c.correction, evaluation:!!c.evaluation,
     phrases:c.phrases.map(p => ({texte:p.texte, tokens:p.tokens})),
     cle: b64e(JSON.stringify(c.phrases.map(p => p.classes))).split('').reverse().join('')
   };
@@ -434,6 +436,7 @@ function depuisFichier(f, brut){
   return {
     titre: String(f.titre || 'Exercice'),
     correction: !!f.correction,
+    evaluation: !!f.evaluation,
     phrases: f.phrases.map((p, i) => {
       if (!brut && RE_PHRASE_CODEE.test(String(p.texte || ''))) {
         const reparee = lireReponseIA(String(p.texte));
@@ -583,7 +586,7 @@ function chargerCorpus(c, source){
 function renderAccueil(){
   const box = $('#accueil-corpus');
   box.innerHTML = S.corpus
-    ? '<div class="exercice-pret"><p class="pret-titre">✅ Ton exercice est prêt : <strong>' + esc(S.corpus.titre) + '</strong></p>' +
+    ? '<div class="exercice-pret"><p class="pret-titre">✅ Ton exercice est prêt : <strong>' + esc(S.corpus.titre) + '</strong>' + (S.corpus.evaluation ? ' <span class="badge-eval">📝 Évaluation</span>' : '') + '</p>' +
       '<p class="pret-source">' + pluriel(S.corpus.phrases.length, 'phrase') + ' · commence par « ' +
         esc(S.corpus.phrases.length ? (t => t.length > 60 ? t.slice(0, 60) + '…' : t)(affiche(S.corpus.phrases[0].texte)) : '') + ' »' +
         (S.source ? '<br>Ouvert depuis : ' + esc(S.source) : '') + '</p>' +
@@ -686,7 +689,7 @@ function texteEleveHTML(){
 
 function renderEleve(){
   const c = S.corpus;
-  $('#titre-corpus').textContent = c.titre;
+  $('#titre-corpus').innerHTML = esc(c.titre) + (c.evaluation ? ' <span class="badge-eval">📝 Évaluation</span>' : '');
   $('#eleve-nom').textContent = S.eleve.prenom + ' ' + S.eleve.nom + ' — ' + S.eleve.classe;
   $('#btn-verifier').hidden = !c.correction;
   const scroll = $('#texte').scrollTop;
@@ -694,7 +697,7 @@ function renderEleve(){
   $('#texte').scrollTop = scroll;
   const res = S.montrer ? evaluer(c, S.placements) : null;
   $('#tableau-eleve').innerHTML = tableauHTML(S.placements, {
-    corpus:c, interactif:true, etat:res ? res.etat : null,
+    corpus:c, interactif:true, etat:res ? res.etat : null, etiquettes:!!c.evaluation,
     selId:S.sel && S.sel.kind === 'chip' ? S.sel.id : null, attente:!!S.sel
   });
   ajusterZones($('#tableau-eleve'));
@@ -862,7 +865,7 @@ function feuilleHTML(){
     '<div class="feuille-tete"><div><strong>' + esc(e.prenom + ' ' + e.nom.toUpperCase()) + '</strong> · ' + esc(e.classe) + ' · ' + esc(new Date().toLocaleDateString('fr-FR')) + '</div>' +
     (montrer ? '<div class="feuille-score"><span class="leg-ok">✓ bien rangé</span><span class="leg-err">✗ erreur</span><strong>' + res.bons + ' / ' + res.total + '</strong></div>' : '') + '</div>' +
     '<div class="feuille-texte">' + texte + '</div>' +
-    tableauHTML(S.placements.filter(p => p.zone !== 'ign'), {corpus:S.corpus, etat:montrer ? res.etat : null});
+    tableauHTML(S.placements.filter(p => p.zone !== 'ign'), {corpus:S.corpus, etat:montrer ? res.etat : null, etiquettes:!!S.corpus.evaluation});
 }
 async function genererPDF(){
   await bibliothequesPDF();
@@ -961,11 +964,12 @@ function exemple(){
 }
 
 /* ---------- Enseignant : création ---------- */
-let ED = {titre:'', correction:true, phrases:[]}, pinceau = 'det';
+let ED = {titre:'', correction:true, evaluation:false, phrases:[]}, pinceau = 'det';
 
 function edDepuisChamps(){
   ED.titre = $('#ed-titre').value.trim();
   ED.correction = $('#ed-correction').checked;
+  ED.evaluation = $('#ed-evaluation').checked;
   const lignes = $('#ed-texte').value.split(/\n+/).map(s => s.trim()).filter(Boolean);
   const anciennes = new Map(ED.phrases.map(p => [p.texte, p]));
   let converti = false;
@@ -980,7 +984,7 @@ function edDepuisChamps(){
   if (converti) $('#ed-texte').value = ED.phrases.map(p => p.texte).join('\n');
 }
 function edVersChamps(){
-  $('#ed-titre').value = ED.titre; $('#ed-correction').checked = ED.correction;
+  $('#ed-titre').value = ED.titre; $('#ed-correction').checked = ED.correction; $('#ed-evaluation').checked = !!ED.evaluation;
   $('#ed-texte').value = ED.phrases.map(p => p.texte).join('\n');
 }
 function edSauver(){ store.set('cgv6:brouillon', versFichier(ED)); }
@@ -1010,6 +1014,7 @@ let minuteur = null;
 $('#ed-texte').addEventListener('input', () => { clearTimeout(minuteur); minuteur = setTimeout(() => { edDepuisChamps(); edRender(); edSauver(); }, 350); });
 $('#ed-titre').addEventListener('input', () => { ED.titre = $('#ed-titre').value.trim(); edSauver(); });
 $('#ed-correction').addEventListener('change', () => { ED.correction = $('#ed-correction').checked; edSauver(); });
+$('#ed-evaluation').addEventListener('change', () => { ED.evaluation = $('#ed-evaluation').checked; edSauver(); });
 $('#ed-palette').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; pinceau = b.dataset.p; edRender(); });
 $('#ed-mots').addEventListener('click', e => {
   const b = e.target.closest('.ed-tok'); if (!b) return;
@@ -1066,7 +1071,7 @@ $('#ed-ouvrir').addEventListener('change', async e => {
 });
 $('#ed-nouveau').onclick = () => {
   if (ED.phrases.length && !confirm('Effacer l\'exercice en cours de création ?')) return;
-  ED = {titre:'', correction:true, phrases:[]}; edVersChamps(); edRender(); edSauver();
+  ED = {titre:'', correction:true, evaluation:false, phrases:[]}; edVersChamps(); edRender(); edSauver();
   $('#ed-msg').textContent = ''; $('#ed-lien-texte').hidden = true;
 };
 
@@ -1155,7 +1160,7 @@ function noterCree(){
 function renderCrees(){
   const c = crees(), box = $('#ed-crees');
   box.innerHTML = c.length ? '<h3 class="histo-titre">📚 Mes exercices créés (sur cet appareil)</h3><ul class="histo">' +
-    c.map((x, i) => '<li><div><strong>' + esc(x.titre) + '</strong><br><span class="histo-info">' + dateHeure(x.date) + ' · ' + pluriel(x.n, 'phrase') + '</span></div>' +
+    c.map((x, i) => '<li><div><strong>' + esc(x.titre) + '</strong><br><span class="histo-info">' + dateHeure(x.date) + ' · ' + pluriel(x.n, 'phrase') + (x.corpus && x.corpus.evaluation ? ' · 📝 évaluation' : '') + '</span></div>' +
       '<span class="histo-boutons"><button class="secondaire petit" data-cree="modifier" data-i="' + i + '">✏️ Modifier</button>' +
       '<button class="secondaire petit" data-cree="lien" data-i="' + i + '">🔗 Lien</button>' +
       '<button class="secondaire petit" data-cree="fichier" data-i="' + i + '">💾 Fichier</button>' +
