@@ -382,8 +382,11 @@ table.liste tr.clic:hover{background:#f3f7ff}
 
     <div id="onglet-corriger" class="panneau" hidden>
       <div class="actions">
-        <label class="bouton primaire">📂 Ouvrir des travaux d'élèves (plusieurs à la fois possible)
+        <label class="bouton primaire">📂 Ouvrir des travaux d'élèves (PDF ou .zip d'École Directe)
           <input type="file" id="corr-fichiers" class="fichier-cache" multiple>
+        </label>
+        <label class="bouton secondaire">📁 Ouvrir un dossier
+          <input type="file" id="corr-dossier" class="fichier-cache" webkitdirectory multiple>
         </label>
         <button id="corr-tout" class="secondaire" hidden>🖨 Exporter toutes les copies en PDF</button>
         <span id="corr-nb" class="corr-nb" hidden><select id="corr-classe" aria-label="Classe à imprimer"></select>
@@ -1422,7 +1425,7 @@ function copieNB(w){
     '</div></div></div></div>';
 }
 function recapNB(liste, classe){
-  return '<div class="nb-page"><div class="nb-contenu"><h2 class="nb-titre">Classe ' + esc(classe) + ' · ' + esc(liste[0] ? liste[0].corpus.titre : '') + '</h2>' +
+  return '<div class="nb-page"><div class="nb-contenu"><h2 class="nb-titre">Classe ' + esc(classe) + '</h2>' +
     '<table class="nb-recap"><thead><tr><th>Élève</th><th>Taux</th><th>Niveau de maîtrise</th><th>Erreurs</th><th>Oubliés</th></tr></thead><tbody>' +
     liste.map(w => { const m = maitrise(w); return '<tr><td>' + esc((w.eleve.nom || '').toUpperCase() + ' ' + (w.eleve.prenom || '')) + '</td><td>' + m.taux + ' %</td><td>' + m.niveau.nom + (m.abaisse ? ' (abaissé)' : '') + '</td><td>' + w.res.erreurs.length + '</td><td>' + w.res.oublis.length + '</td></tr>'; }).join('') +
     '</tbody></table>' +
@@ -1441,10 +1444,12 @@ function ajusterPagesNB(racine){
 }
 function preparerClasseNB(){
   const classe = $('#corr-classe').value;
-  const liste = COPIES.filter(w => !classe || (w.eleve.classe || '') === classe);
+  const liste = COPIES.filter(w => !classe || (w.eleve.classe || '') + ' · ' + w.corpus.titre === classe);
   if (!liste.length) return;
   const groupes = {};
-  liste.forEach(w => { (groupes[w.eleve.classe || '?'] = groupes[w.eleve.classe || '?'] || []).push(w); });
+  const dernieres = {};
+  liste.forEach(w => { const k = [w.eleve.classe, w.corpus.titre, (w.eleve.nom || '').toUpperCase(), (w.eleve.prenom || '').toLowerCase()].join('|'); if (!dernieres[k] || dernieres[k].date < w.date) dernieres[k] = w; });
+  Object.values(dernieres).sort((x, y) => (x.eleve.nom || '').localeCompare(y.eleve.nom || '', 'fr')).forEach(w => { const g = (w.eleve.classe || '?') + ' · ' + w.corpus.titre; (groupes[g] = groupes[g] || []).push(w); });
   const pages = Object.keys(groupes).sort((a, b) => a.localeCompare(b, 'fr')).map(c => recapNB(groupes[c], c) + groupes[c].map(copieNB).join('')).join('');
   const box = $('#nb-apercu');
   box.innerHTML = '<div class="nb-barre"><strong>Aperçu des copies · ' + esc(classe || 'toutes les classes') + '</strong>' +
@@ -1478,9 +1483,9 @@ window.addEventListener('afterprint', () => { document.body.classList.remove('im
 function renderCopies(){
   COPIES.sort((a, b) => (a.eleve.classe || '').localeCompare(b.eleve.classe || '', 'fr') || (a.eleve.nom || '').localeCompare(b.eleve.nom || '', 'fr') || (a.eleve.prenom || '').localeCompare(b.eleve.prenom || '', 'fr'));
   $('#corr-tout').hidden = $('#corr-vider').hidden = $('#corr-nb').hidden = !COPIES.length;
-  const classes = [...new Set(COPIES.map(w => w.eleve.classe || ''))].sort((a, b) => a.localeCompare(b, 'fr'));
+  const classes = [...new Set(COPIES.map(w => (w.eleve.classe || '') + ' · ' + w.corpus.titre))].sort((a, b) => a.localeCompare(b, 'fr'));
   const choix = $('#corr-classe').value;
-  $('#corr-classe').innerHTML = (classes.length > 1 ? '<option value="">Toutes les classes</option>' : '') + classes.map(c => '<option' + (c === choix ? ' selected' : '') + '>' + esc(c) + '</option>').join('');
+  $('#corr-classe').innerHTML = (classes.length > 1 ? '<option value="">Toutes les classes et tous les exercices</option>' : '') + classes.map(c => '<option' + (c === choix ? ' selected' : '') + '>' + esc(c) + '</option>').join('');
   $('#corr-liste').innerHTML = COPIES.length ? '<table class="liste"><thead><tr><th>Classe</th><th>Nom</th><th>Prénom</th><th>Exercice</th><th>Score</th><th>Erreurs</th><th>Oubliés</th><th>Invariables ignorés</th><th>Niveau</th></tr></thead><tbody>' +
     COPIES.map((w, i) => '<tr class="clic" data-i="' + i + '"' + (i === copieOuverte ? ' style="background:#eef4ff"' : '') + '><td>' + esc(w.eleve.classe || '') + '</td><td>' + esc(w.eleve.nom || '') + '</td><td>' + esc(w.eleve.prenom || '') + '</td><td>' + esc(w.corpus.titre) +
       '</td><td><strong>' + w.res.bons + ' / ' + w.res.total + '</strong></td><td>' + w.res.erreurs.length + '</td><td>' + w.res.oublis.length + '</td><td>' + w.res.ignOk + ' / ' + w.res.invTotal + '</td><td>' + maitrise(w).taux + ' % · ' + maitrise(w).niveau.nom + '</td></tr>').join('') +
@@ -1495,23 +1500,49 @@ $('#corr-liste').addEventListener('click', e => {
   copieOuverte = +tr.dataset.i; renderCopies();
   $('#corr-detail').scrollIntoView({behavior:'smooth'});
 });
-$('#corr-fichiers').addEventListener('change', async e => {
-  const fichiers = [...e.target.files];
-  $('#corr-msg').textContent = '📂 Lecture de ' + fichiers.length + ' fichier(s)…';
-  let ok = 0; const ko = [];
+// Ouverture des copies : fichiers isolés, fichier .zip d'École Directe, ou dossier entier (un sous-dossier par élève)
+async function chargerJSZip(){ if (!window.JSZip) await chargerScript('lib/jszip.min.js'); }
+const classeDepuisNom = n => { const m = /^([0-9][^_\/ -]*)/.exec(n || ''); return m ? m[1].replace(/^(\d)([A-Za-z])$/, '$1e $2') : ''; };
+async function developper(fichiers){
+  const sortie = [];
   for (const f of fichiers) {
+    if (/\.zip$/i.test(f.name)) {
+      await chargerJSZip();
+      const z = await JSZip.loadAsync(f), classe = classeDepuisNom(f.name);
+      for (const ent of Object.values(z.files)) {
+        if (ent.dir || !/\.(pdf|json)$/i.test(ent.name) || /(^|\/)__MACOSX\//.test(ent.name)) continue;
+        const b = await ent.async('blob');
+        sortie.push({file:new File([b], ent.name.split('/').pop()), classe});
+      }
+    } else if (/\.(pdf|json)$/i.test(f.name) || !/\./.test(f.name)) {
+      const chemin = f.webkitRelativePath || '';
+      sortie.push({file:f, classe:chemin ? classeDepuisNom(chemin.split('/')[0]) : ''});
+    }
+  }
+  return sortie;
+}
+async function ouvrirCopies(fichiersBruts, champ){
+  $('#corr-msg').textContent = '📂 Lecture…';
+  let ok = 0; const ko = [];
+  let fichiers = [];
+  try { fichiers = await developper(fichiersBruts); }
+  catch(err) { $('#corr-msg').textContent = '⚠ Le fichier .zip n\'a pas pu être lu (' + (err && err.message || 'erreur') + ').'; if (champ) champ.value = ''; return; }
+  for (const {file, classe} of fichiers) {
     try {
-      const w = lireTravail(await lireJSON(f));
+      const w = lireTravail(await lireJSON(file));
+      if (classe) w.eleve.classeEcrite = w.eleve.classe, w.eleve.classe = classe;
       const i = COPIES.findIndex(x => x.date === w.date && x.eleve.nom === w.eleve.nom && x.eleve.prenom === w.eleve.prenom);
       if (i >= 0) COPIES[i] = w; else COPIES.push(w);
       ok++;
-    } catch(err) { ko.push(f.name); }
+    } catch(err) { ko.push(file.name); }
   }
-  e.target.value = '';
+  if (champ) champ.value = '';
   copieOuverte = COPIES.length === 1 ? 0 : -1;
   $('#corr-msg').textContent = pluriel(ok, 'copie ouverte', 'copies ouvertes') + '.' + (ko.length ? ' ⚠ Fichiers ignorés (ce ne sont pas des travaux d\'élèves) : ' + ko.join(', ') : '') + (COPIES.length > 1 ? ' Touchez une ligne pour voir la copie corrigée.' : '');
   renderCopies();
-});
+}
+$('#corr-dossier').addEventListener('change', e => ouvrirCopies([...e.target.files], e.target));
+$('#corr-fichiers').addEventListener('change', e => ouvrirCopies([...e.target.files], e.target));
 $('#corr-tout').onclick = () => imprimer(COPIES.map(copieHTML).join(''), 'corrections_' + slug(COPIES[0] ? COPIES[0].corpus.titre : 'exercice'));
 $('#corr-vider').onclick = () => { COPIES = []; copieOuverte = -1; renderCopies(); $('#corr-msg').textContent = ''; };
 
