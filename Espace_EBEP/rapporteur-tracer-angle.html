@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tracer un angle au rapporteur</title>
+<meta name="claude:search" content="Animation pas à pas qui montre comment tracer un angle avec un rapporteur total (circulaire, 360°). On pose le sommet du rapporteur sur le sommet, son bon départ sur la demi-droite donnée, on compte à partir du 0 jusqu’à la mesure, on marque un point puis on trace à la règle. Mode Regarder et mode Manipuler où l’élève fait chaque geste lui-même ; angle au choix et angle codé à la fin.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1522);--ink:light-dark(#18213a,#e8ecf6);--soft:light-dark(#5a6480,#a9b3cc);--green:light-dark(#0e9447,#3ad07a);--gband:light-dark(#0b7a3b,#0d3a24);--blue:light-dark(#2456d3,#86a9ff);--prot:light-dark(rgba(70,140,255,.13),rgba(120,170,255,.15));--pl:light-dark(#3a5aa0,#a8bde9);--red:light-dark(#c62f2f,#ff7b7b);--card:light-dark(#f2f5fb,#182037)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Andika,"Comic Sans MS",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--gband);color:#fff;padding:22px 16px}
+header div,main{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.05;margin:0 0 6px}
+header p{margin:0;font-size:19px}
+main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px;padding:20px 16px 40px;align-items:start}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+svg{width:100%;height:auto;display:block}
+.stage{background:var(--card);border-radius:18px;padding:8px}
+ol{margin:0 0 16px;padding-left:1.4em}
+li{padding:8px 10px;border-radius:10px;color:var(--soft);margin-bottom:4px}
+li.on{background:var(--card);color:var(--ink);font-weight:700;outline:3px solid var(--green)}
+li.done{color:var(--ink)}
+#msg{font-size:19px;min-height:3.2em;margin:0 0 14px}
+#msg b{color:var(--green)}
+#piege{color:var(--red);margin:0 0 14px;min-height:1.5em}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+button{font:inherit;font-size:17px;min-height:44px;padding:8px 16px;border-radius:12px;border:2px solid var(--pl);background:var(--bg);color:var(--ink);cursor:pointer}
+button.main{background:var(--green);border-color:var(--green);color:#fff;font-weight:700}
+button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.tk{stroke:var(--pl);stroke-width:1.2}
+.body{fill:var(--prot);stroke:var(--pl);stroke-width:2}
+.lab{font:700 14px Andika,sans-serif;fill:var(--pl);text-anchor:middle;dominant-baseline:central}
+.lab.ch{fill:var(--green);font-size:14px}
+.halo{fill:none;stroke:var(--green);stroke-width:4}
+.halo2{fill:var(--bg);stroke:var(--green);stroke-width:2}
+.txt{font:700 20px Andika,sans-serif;paint-order:stroke;stroke:var(--card);stroke-width:6px;stroke-linejoin:round}
+.small{font-size:15px;color:var(--soft)}
+.hat{position:relative;display:inline-block;padding-top:.2em;font-weight:700}
+.hat::before{content:"";position:absolute;left:12%;right:12%;top:0;height:.32em;background:currentColor;clip-path:polygon(0 100%,50% 0,100% 100%,90% 100%,50% 28%,10% 100%)}
+#nom{font-size:22px;margin:0 0 12px}
+#piege.ok{color:var(--green);font-weight:700}
+input{font:inherit;font-size:18px;min-height:44px;padding:6px 10px;border-radius:12px;border:2px solid var(--pl);background:var(--bg);color:var(--ink)}
+.faire #sv{touch-action:none}
+#pr{cursor:grab;touch-action:none}
+.drag #pr{cursor:grabbing}
+#res,#cnt,#cote,#cotet,#arc,#dot,#mark{pointer-events:none}
+.zh{fill:transparent;stroke:none;cursor:pointer}
+.s3 .zh{stroke:var(--red);stroke-width:2.5;stroke-dasharray:5 4}
+.hit{stroke:transparent;stroke-width:30;pointer-events:none;cursor:pointer}
+.s0 .hit{pointer-events:stroke}
+.pg{fill:transparent;stroke:var(--ink);stroke-opacity:.4;stroke-width:2;stroke-dasharray:4 4;cursor:move;touch-action:none}
+#hand{fill:var(--blue);cursor:grab;display:none}
+.s2 #hand{display:block}
+</style>
+</head>
+<body>
+<header><div>
+<h1>Tracer un angle : le bon départ</h1>
+<p>Sommet sur sommet, bon départ sur bon départ, je compte à partir du 0.</p>
+</div></header>
+<main>
+<div class="stage"><svg id="sv" viewBox="0 0 600 600" role="img" aria-label="Animation : tracer un angle avec un rapporteur"></svg></div>
+<section>
+<div class="row">
+<button id="mv" aria-pressed="true">Regarder</button>
+<button id="mf" aria-pressed="false">Manipuler</button>
+</div>
+<p id="nom"></p>
+<ol id="steps"></ol>
+<p id="msg"></p>
+<p id="piege"></p>
+<div class="row" id="voir">
+<button id="play" class="main">▶ Lecture</button>
+<button id="prev">◀ Étape</button>
+<button id="next">Étape ▶</button>
+</div>
+<div class="row" id="tourne" hidden>
+<button id="rl" aria-label="Tourner vers la gauche">↺ Tourner</button>
+<button id="rr" aria-label="Tourner vers la droite">Tourner ↻</button>
+</div>
+<div class="row" id="retire" hidden>
+<button id="out" class="main">Enlever le rapporteur</button>
+</div>
+<div class="row">
+<button id="dr" aria-pressed="true">Bon départ à droite</button>
+<button id="ga" aria-pressed="false">Bon départ à gauche</button>
+</div>
+<div class="row">
+<button id="nv">Nouvel angle</button>
+</div>
+<form class="row" id="choix">
+<label for="ang" style="align-self:center">Angle à tracer :</label>
+<input id="ang" type="number" inputmode="numeric" min="1" max="359" step="1" style="width:5.5em" aria-describedby="angaide">
+<span style="align-self:center">°</span>
+<button>Choisir cet angle</button>
+<span id="angaide" class="small" style="align-self:center;width:100%">Un nombre entier de 1 à 359.</span>
+</form>
+<div class="row">
+<button id="re">Recommencer</button>
+</div>
+<p class="small">Pour tourner le bon départ, fais glisser le point au bout de la demi-droite (cercle en pointillés).</p>
+<p class="small">Flèches du clavier : étape précédente ou suivante. Espace : lecture.</p>
+</section>
+</main>
+<script>
+{
+const R=230,L=285,RC=R+12,O={x:300,y:300},AW={x:300,y:930},rad=d=>d*Math.PI/180;
+const pt=(deg,r)=>[O.x+r*Math.cos(rad(deg)),O.y-r*Math.sin(rad(deg))];
+const $=id=>document.getElementById(id);
+const sv=$('sv');
+const STEPS=['Je repère le sommet et le bon départ.','Je pose le sommet du rapporteur sur le sommet.','Je tourne : le bon départ du rapporteur se pose sur la demi-droite du bon départ.','Je trouve le 0 qui est sur le bon départ.','Je compte à partir de ce 0 jusqu\'à la mesure et je marque un point.','J\'enlève le rapporteur.','Avec la règle, je trace la demi-droite qui passe par le point.','Je code l\'angle et je vérifie.'];
+const LAST=STEPS.length-1;
+const NOMS=['ABC','RST','EFG','MNP','IJK','UVW','DEF','KLM','XYZ'];let nm='ABC';
+const hat=()=>`<span class="hat">${nm}</span>`,dA=()=>`[${nm[1]}${nm[0]})`,dC=()=>`[${nm[1]}${nm[2]})`;
+function newName(){let n;do{n=NOMS[Math.floor(Math.random()*NOMS.length)]}while(n===nm);nm=n}
+let a=50,side='droite',t=-8,step=0,playing=false,raf=0,timer=0,mode='voir',drag=null;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let S;
+const sg=()=>side==='droite'?1:-1;
+const d0=()=>side==='droite'?t:180+t;
+const d1=()=>d0()+sg()*a;
+function target(k){const on=k>=1&&k<5;return{px:k>=5?AW.x:on?O.x:170,py:k>=5?AW.y:on?O.y:190,rot:k>=2?t:28,hl:k>=3?1:0,sw:k>=4?a:0,rg:k===6?1:0,ln:k>=6?1:0,res:k>=7?1:0}}
+
+function prot(){
+  let h=`<circle class="body" r="${R}"/><circle class="body" style="fill:none" r="95"/><line class="tk" x1="0" y1="${-R}" x2="0" y2="${R}"/>`;
+  for(let d=0;d<360;d++){const n=d%10?d%5?7:12:20,c=Math.cos(rad(d)),s=-Math.sin(rad(d));h+=`<line class="tk" x1="${R*c}" y1="${R*s}" x2="${(R-n)*c}" y2="${(R-n)*s}"/>`}
+  const ch=side==='droite'?'gi':'go';
+  ['go','gi'].forEach(g=>{
+    h+=`<g id="${g}">`;
+    for(let d=0;d<360;d+=10){const r=g==='go'?R-32:R-56,v=g==='go'?(540-d)%360:d,x=r*Math.cos(rad(d)),y=-r*Math.sin(rad(d));h+=`<text class="lab${g===ch?' ch':''}" x="${x}" y="${y}" transform="rotate(${90-d} ${x} ${y})" ${g===ch?'':'style="font-size:12px"'}>${v}</text>`}
+    h+='</g>';
+  });
+  const phi=side==='droite'?0:180,rr=side==='droite'?R-56:R-32,sx=sg();
+  h+=`<circle id="halo" class="halo" r="17" cx="${rr*Math.cos(rad(phi))}" cy="0"/>`;
+  h+=`<line class="tk" x1="${-R}" y1="0" x2="${R}" y2="0" style="stroke-width:2"/><path d="M-9 0H9M0 -9V9" stroke="var(--red)" stroke-width="3"/>`;
+  h+=`<line x1="${sx*12}" y1="0" x2="${sx*(R-78)}" y2="0" stroke="var(--green)" stroke-width="6" stroke-linecap="round"/>`;
+  h+=`<text class="txt" x="${sx*96}" y="22" fill="var(--green)" text-anchor="middle" dominant-baseline="central">bon départ</text>`;
+  h+=`<text class="txt" x="0" y="30" fill="var(--red)" text-anchor="middle" dominant-baseline="central">sommet</text>`;
+  h+=`<circle class="zh" data-z="gi" cx="${R-56}" cy="0" r="19"/><circle class="zh" data-z="go" cx="${-(R-32)}" cy="0" r="19"/>`;
+  h+=`<g id="hand"><circle cx="0" cy="${-R-14}" r="16"/><path d="M-7 ${-R-14}a7 7 0 1 1 7 7" fill="none" stroke="#fff" stroke-width="2.5"/></g>`;
+  return h;
+}
+const lab=(x,y,txt)=>`<text class="txt" x="${x}" y="${y}" fill="var(--ink)" font-size="24" text-anchor="middle" dominant-baseline="central">${txt}</text>`;
+const cross=(x,y)=>`<path d="M${x-6} ${y-6}l12 12M${x+6} ${y-6}l-12 12" stroke="var(--ink)" stroke-width="2.5"/>`;
+
+function build(){
+  sv.innerHTML=`
+  <line id="la" x1="${O.x}" y1="${O.y}" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/>
+  <line id="lc" x1="${O.x}" y1="${O.y}" x2="${O.x}" y2="${O.y}" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/>
+  <line id="tmp" x1="${O.x}" y1="${O.y}" x2="${O.x}" y2="${O.y}" stroke="var(--ink)" stroke-width="3" stroke-dasharray="7 5" stroke-linecap="round"/>
+  <g id="lettres"></g>
+  <g id="ptc"></g>
+  <g id="pr">${prot()}</g>
+  <g id="regle"></g>
+  <path id="arc" fill="none" stroke="var(--green)" stroke-width="7" stroke-linecap="round" opacity=".75"/>
+  <circle id="dot" r="8" fill="var(--green)"/>
+  <g id="cnt"><circle r="22" class="halo2"/><text id="cntt" class="txt" style="stroke:none" fill="var(--green)" text-anchor="middle" dominant-baseline="central"></text></g>
+  <path id="cote" fill="none" stroke="var(--ink)" stroke-width="2.5"/>
+  <text id="cotet" class="txt" fill="var(--ink)" text-anchor="middle" dominant-baseline="central"></text>
+  <circle cx="${O.x}" cy="${O.y}" r="6" fill="var(--ink)"/>
+  <g id="res"><rect x="${side==='droite'?18:452}" y="18" width="130" height="62" rx="14" fill="var(--green)"/><text id="restxt" x="${side==='droite'?83:517}" y="50" fill="#fff" font-size="34" font-weight="700" text-anchor="middle" dominant-baseline="central"></text></g>
+  <line id="hitg" class="hit" x1="${O.x}" y1="${O.y}"/>
+  <g id="hdl"></g>`;
+  updFig();
+}
+function updFig(){
+  const q=$,[gx,gy]=pt(d0(),L);
+  for(const id of ['la','hitg']){q(id).setAttribute('x2',gx);q(id).setAttribute('y2',gy)}
+  const [ax,ay]=pt(d0(),L-4),u=rad(d0()-sg()*90),ub=rad(d0()+sg()*a/2+180);
+  q('lettres').innerHTML=cross(ax,ay)+lab(ax+24*Math.cos(u),ay-24*Math.sin(u),nm[0])+lab(O.x+26*Math.cos(ub),O.y-26*Math.sin(ub),nm[1]);
+  const [cx,cy]=pt(d1(),RC),uc=rad(d1()+sg()*90),lx=cx+22*Math.cos(uc),ly=cy-22*Math.sin(uc);
+  q('ptc').innerHTML=cross(cx,cy)+lab(lx,ly,nm[2]);
+  q('hdl').innerHTML=`<circle class="pg" data-h="A" cx="${ax}" cy="${ay}" r="20"/>`;
+  let tk='';for(let x=0;x<=320;x+=10)tk+=`<line x1="${x}" x2="${x}" y1="${sg()>0?0:0}" y2="${(x%50?8:14)*-sg()}" stroke="#7a5b00" stroke-width="1.2"/>`;
+  q('regle').innerHTML=`<g transform="translate(${O.x} ${O.y}) rotate(${-d1()})"><rect x="-30" y="${sg()>0?-46:0}" width="360" height="46" rx="5" fill="rgba(255,210,70,.5)" stroke="#a07800" stroke-width="1.5"/>${tk}</g>`;
+  q('restxt').textContent=a+'°';
+}
+
+function arc(r,from,to){const[x1,y1]=pt(from,r),[x2,y2]=pt(to,r);return `M${x1} ${y1}A${r} ${r} 0 ${Math.abs(to-from)>180?1:0} ${to>from?0:1} ${x2} ${y2}`}
+const other=()=>(540-a)%360;
+function nature(){return a<90?'Il est plus petit qu\'un angle droit (aigu) : moins de 90°.':a===90?'C\'est un angle droit.':a<180?'Il est plus grand qu\'un angle droit (obtus) : plus de 90°.':a===180?'C\'est un angle plat.':'Il est plus grand qu\'un angle plat (rentrant) : plus de 180°.'}
+
+function draw(){
+  const q=$;
+  q('pr').setAttribute('transform',`translate(${S.px} ${S.py}) rotate(${-S.rot})`);
+  const ch=side==='droite'?'gi':'go',ot=side==='droite'?'go':'gi';
+  q(ot).style.opacity=1-.78*S.hl;q('halo').style.opacity=S.hl;
+  const cur=d0()+sg()*S.sw,on=S.sw>.3&&step===4;
+  q('arc').setAttribute('d',on?arc(R-44,d0(),cur):'');
+  const[dx,dy]=pt(cur,R-44),[cx,cy]=pt(cur,R+30);
+  q('dot').setAttribute('cx',dx);q('dot').setAttribute('cy',dy);q('dot').style.opacity=step===4&&S.hl>.9?1:0;
+  q('cnt').setAttribute('transform',`translate(${cx} ${cy})`);q('cnt').style.opacity=on?1:0;
+  q('cntt').textContent=Math.round(S.sw);
+  q('ptc').style.opacity=step>=5||(mode==='voir'&&step===4&&S.sw>=a-.5)?1:0;
+  const[ex,ey]=pt(d1(),L);q('lc').setAttribute('x2',O.x+S.ln*(ex-O.x));q('lc').setAttribute('y2',O.y+S.ln*(ey-O.y));
+  q('regle').style.opacity=S.rg;
+  const rc=a<30?70:a<60?50:40,[tx,ty]=pt(d0()+sg()*a/2,rc+(a<30?40:30));
+  q('cote').setAttribute('d',S.res>.5?arc(rc,d0(),d1()):'');
+  q('cotet').setAttribute('x',tx);q('cotet').setAttribute('y',ty);q('cotet').textContent=S.res>.5?a+'°':'';
+  q('res').style.opacity=S.res;
+}
+
+function texts(){
+  $('steps').innerHTML=STEPS.map((s,i)=>`<li class="${i===step?'on':i<step?'done':''}">${s}</li>`).join('');
+  const sc=side==='droite'?'intérieure':'extérieure',B=nm[1],C=nm[2];
+  const m=[
+    `On veut tracer l'angle ${hat()} de <b>${a}°</b>. Le sommet est <b>${B}</b>, le bon départ est <b>${dA()}</b>.`,
+    `Le <b>sommet</b> du rapporteur (la croix rouge) va <b>exactement</b> sur le point <b>${B}</b>.`,
+    `Je fais tourner le rapporteur : son <b>bon départ</b> se pose sur <b>${dA()}</b>.`,
+    `Sur le bon départ, le 0 est sur la graduation <b>${sc}</b>. Je compte <b>seulement</b> sur celle-là (en vert).`,
+    `Je compte 0, 10, 20… jusqu'à <b>${a}</b>, et je marque le point <b>${C}</b> au bord du rapporteur.`,
+    `J'enlève le rapporteur. Le point <b>${C}</b> reste sur la feuille.`,
+    `Avec la règle, je trace la demi-droite <b>${dC()}</b> : elle part de <b>${B}</b> et passe par <b>${C}</b>.`,
+    `L'angle ${hat()} mesure <b>${a}°</b>. Je le code avec un arc. ${nature()}`
+  ];
+  const mf=[
+    `Le bon départ est <b>${dA()}</b>. Clique dessus.`,
+    `Attrape le rapporteur et pose son <b>sommet</b> (la croix rouge) sur le point <b>${B}</b>.`,
+    `Tourne le rapporteur (attrape-le, ou utilise les boutons) : son <b>bon départ</b> doit se poser sur <b>${dA()}</b>.`,
+    'Clique sur le <b>0</b> qui est sur le bon départ.',
+    `Fais glisser le point vert à partir du 0 jusqu'à <b>${a}</b>, puis lâche : le point <b>${C}</b> sera marqué.`,
+    'Enlève le rapporteur : fais-le glisser loin, ou clique sur « Enlever le rapporteur ».',
+    `Trace la demi-droite <b>${dC()}</b> : pars du point <b>${B}</b> et fais glisser au-delà du point <b>${C}</b>.`,
+    `Tu as tracé l'angle ${hat()} de <b>${a}°</b>. ${nature()}`
+  ];
+  const faire=mode==='faire';
+  $('nom').innerHTML=`Angle à tracer : ${hat()} = ${a}°`;
+  $('msg').innerHTML=(faire?mf:m)[step];
+  if(!faire)fb(step===4?(a<180?`Piège : si on compte sur l'autre graduation, on trace un angle de ${180-a}°.`:'Piège : ne compte pas sur l\'autre graduation.'):'');
+  document.body.className=faire?`faire s${step}`:'';
+  $('voir').hidden=faire;$('tourne').hidden=!(faire&&step===2);$('retire').hidden=!(faire&&step===5);
+  $('mv').setAttribute('aria-pressed',!faire);$('mf').setAttribute('aria-pressed',faire);
+  $('dr').setAttribute('aria-pressed',side==='droite');$('ga').setAttribute('aria-pressed',side==='gauche');
+  $('play').textContent=playing?'⏸ Pause':'▶ Lecture';
+}
+
+function go(k,anim=true){
+  step=Math.max(0,Math.min(LAST,k));texts();
+  cancelAnimationFrame(raf);
+  const from={...S},to=target(step),dur=reduce||!anim?0:(step===4?2600:step===6?2200:1300),t0=performance.now();
+  const tick=now=>{
+    const p=dur?Math.min(1,(now-t0)/dur):1,e=step===4?p:p<.5?2*p*p:1-(-2*p+2)**2/2;
+    for(const k in to){const f=k==='ln'?Math.max(0,(p-.45)/.55):e;S[k]=from[k]+(to[k]-from[k])*f}
+    draw();
+    if(p<1)raf=requestAnimationFrame(tick);
+    else if(playing){if(step<LAST)timer=setTimeout(()=>go(step+1),900);else{playing=false;texts()}}
+  };
+  raf=requestAnimationFrame(tick);
+}
+
+function reset(){playing=false;clearTimeout(timer);cancelAnimationFrame(raf);drag=null;step=0;S=target(0);build();draw();fb('');texts()}
+
+/* Mode manipuler */
+const fbEl=$('piege');
+function fb(s,ok){fbEl.textContent=s;fbEl.className=ok?'ok':''}
+function nextF(msg){step++;texts();draw();fb(msg||'',true)}
+const P=e=>{const p=sv.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(sv.getScreenCTM().inverse())};
+const ang=(p,cx,cy)=>Math.atan2(-(p.y-cy),p.x-cx)*180/Math.PI;
+const norm=d=>((d%360)+540)%360-180;
+function checkRot(){
+  const d=norm(S.rot-t);
+  if(Math.abs(d)<8){S.rot=t;draw();nextF(`Bien ! Le bon départ du rapporteur est sur ${dA()}.`);return}
+  fb(Math.abs(d)>170?'Le trait est aligné, mais le 0 est de l\'autre côté : fais un demi-tour.':`Continue de tourner : le bon départ du rapporteur doit se poser sur ${dA()}.`);
+}
+function enleve(){S.px=AW.x;S.py=AW.y;draw();nextF(`Le rapporteur est enlevé. Le point ${nm[2]} est resté sur la feuille.`)}
+function setTmp(x,y){$('tmp').setAttribute('x2',x);$('tmp').setAttribute('y2',y)}
+function moveCnt(p){
+  let sw=Math.round(((sg()*(ang(p,O.x,O.y)-d0()))%360+360)%360);
+  if(sw>a+(360-a)/2)sw=0;if(Math.abs(sw-a)<=2)sw=a;
+  S.sw=sw;draw();
+}
+sv.addEventListener('pointerdown',e=>{
+  const tg=e.target,onPr=!!tg.closest('#pr');
+  if(tg.dataset.h){
+    playing=false;clearTimeout(timer);cancelAnimationFrame(raf);
+    drag={k:'ang'};step=0;S=target(0);texts();draw();fb('');
+    try{sv.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault();document.body.classList.add('drag');return;
+  }
+  if(mode!=='faire'){if(!onPr)return;mode='faire';reset();step=1;texts();fb('Mode Manipuler : déplace le rapporteur.',true)}
+  else if(step===0&&onPr){step=1;texts();fb('')}
+  const p=P(e);
+  if(step===0){
+    if(tg.id==='hitg')nextF(`Oui, ${dA()} est le bon départ : c'est là qu'on posera le 0.`);
+    else fb(`Clique sur la demi-droite ${dA()}.`);
+    return;
+  }
+  if(step===1&&onPr)drag={k:'mv',dx:p.x-S.px,dy:p.y-S.py};
+  else if(step===2&&onPr)drag={k:'rot',a0:ang(p,S.px,S.py)-S.rot};
+  else if(step===3&&tg.dataset.z){
+    if(tg.dataset.z===(side==='droite'?'gi':'go')){S.hl=1;draw();nextF('Bravo ! On compte seulement sur la graduation verte, celle qui part de ce 0.')}
+    else fb(`Ce 0 n'est pas sur le bon départ. Regarde bien ${dA()}.`);
+    return;
+  }
+  else if(step===4){drag={k:'cnt'};moveCnt(p)}
+  else if(step===5&&onPr)drag={k:'out',dx:p.x-S.px,dy:p.y-S.py};
+  else if(step===6){
+    if(Math.hypot(p.x-O.x,p.y-O.y)<45){drag={k:'tr'};setTmp(p.x,p.y)}
+    else fb(`Commence ton trait sur le point ${nm[1]}.`);
+  }
+  if(drag){try{sv.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault();document.body.classList.add('drag')}
+});
+sv.addEventListener('pointermove',e=>{
+  if(!drag)return;const p=P(e);
+  if(drag.k==='ang'){t=Math.round(side==='droite'?ang(p,O.x,O.y):ang(p,O.x,O.y)-180);updFig();draw();return}
+  if(drag.k==='mv'||drag.k==='out'){S.px=p.x-drag.dx;S.py=p.y-drag.dy;if(drag.k==='mv'&&Math.hypot(S.px-O.x,S.py-O.y)<35){S.px=O.x;S.py=O.y}}
+  else if(drag.k==='rot')S.rot=ang(p,S.px,S.py)-drag.a0;
+  else if(drag.k==='cnt')moveCnt(p);
+  else if(drag.k==='tr')setTmp(p.x,p.y);
+  draw();
+});
+const up=e=>{
+  if(!drag)return;const k=drag.k;drag=null;document.body.classList.remove('drag');
+  if(k==='ang'){reset();return}
+  if(k==='mv'){
+    if(Math.hypot(S.px-O.x,S.py-O.y)<35){S.px=O.x;S.py=O.y;draw();nextF('Bien ! Sommet sur sommet.')}
+    else fb(`Pas encore : le sommet du rapporteur doit être exactement sur le point ${nm[1]}.`);
+  }else if(k==='rot')checkRot();
+  else if(k==='cnt'){
+    if(S.sw===a)nextF(`Le point ${nm[2]} est marqué à ${a}° sur la graduation verte.`);
+    else fb(`Tu es sur ${Math.round(S.sw)}. Il faut aller jusqu'à ${a}.`);
+  }else if(k==='out'){
+    if(Math.hypot(S.px-O.x,S.py-O.y)>150)enleve();
+    else fb('Fais-le glisser plus loin pour l\'enlever.');
+  }else if(k==='tr'){
+    const p=P(e),len=Math.hypot(p.x-O.x,p.y-O.y),d=Math.abs(norm(ang(p,O.x,O.y)-d1()));
+    setTmp(O.x,O.y);
+    if(d<4&&len>RC-8){S.ln=1;S.res=1;draw();nextF(`Bravo ! Ton trait passe bien par le point ${nm[2]}.`)}
+    else fb(d>=4?`Ton trait ne passe pas par le point ${nm[2]}. Recommence à partir de ${nm[1]}.`:`Va plus loin : ton trait doit dépasser le point ${nm[2]}.`);
+  }
+};
+sv.addEventListener('pointerup',up);sv.addEventListener('pointercancel',up);
+$('rl').onclick=()=>{S.rot+=5;draw();checkRot()};
+$('rr').onclick=()=>{S.rot-=5;draw();checkRot()};
+$('out').onclick=enleve;
+$('choix').onsubmit=e=>{
+  e.preventDefault();const n=Math.round(+$('ang').value);
+  if(!(n>=1&&n<=359)){$('angaide').textContent='Écris un nombre entier entre 1 et 359.';return}
+  $('angaide').textContent='Un nombre entier de 1 à 359.';a=n;newName();reset();
+};
+$('mv').onclick=()=>{mode='voir';reset()};
+$('mf').onclick=()=>{mode='faire';reset()};
+$('play').onclick=()=>{clearTimeout(timer);if(playing){playing=false;texts();return}playing=true;if(step>=LAST){reset();playing=true}go(step+1)};
+$('next').onclick=()=>{playing=false;clearTimeout(timer);go(step+1)};
+$('prev').onclick=()=>{playing=false;clearTimeout(timer);go(step-1,false)};
+$('dr').onclick=()=>{side='droite';reset()};
+$('ga').onclick=()=>{side='gauche';reset()};
+$('re').onclick=reset;
+$('nv').onclick=()=>{let n;do{n=5*(4+Math.floor(Math.random()*28))}while(n===a||n===90);a=n;$('ang').value=a;t=Math.floor(Math.random()*21)-10;side=Math.random()<.5?'droite':'gauche';newName();reset()};
+document.addEventListener('keydown',e=>{if(mode==='faire'||e.target.tagName==='INPUT'||(e.target.tagName==='BUTTON'&&e.key===' '))return;if(e.key==='ArrowRight')$('next').click();else if(e.key==='ArrowLeft')$('prev').click();else if(e.key===' '){e.preventDefault();$('play').click()}});
+$('ang').value=a;
+reset();
+}
+</script>
+</body>
+</html>
