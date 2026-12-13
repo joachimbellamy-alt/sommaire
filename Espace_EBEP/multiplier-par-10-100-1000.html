@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multiplier par 10, 100, 1 000</title>
+<style>
+  :root{
+    --int:#2563eb; --int-bg:#dbeafe;
+    --dec:#ea580c; --dec-bg:#ffedd5;
+    --add:#16a34a; --add-bg:#dcfce7;
+    --comma:#dc2626; --ink:#1e293b; --muted:#64748b;
+    --cell:72px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Verdana, Arial, sans-serif;color:var(--ink);background:#f8fafc;line-height:1.4}
+  main{max-width:980px;margin:0 auto;padding:20px}
+  h1{font-size:1.7rem;margin:.2em 0 .6em;text-align:center}
+  .card{background:#fff;border-radius:16px;box-shadow:0 2px 10px rgba(0,0,0,.07);padding:18px 20px;margin-bottom:16px}
+  .controls{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:center}
+  label{font-weight:bold}
+  input[type=text]{font-size:1.6rem;width:170px;padding:6px 10px;border:3px solid #cbd5e1;border-radius:10px;text-align:center;font-family:inherit}
+  input[type=text]:focus{outline:none;border-color:var(--int)}
+  button{font-family:inherit;font-size:1.15rem;padding:10px 16px;border-radius:10px;border:none;cursor:pointer;background:#e2e8f0;color:var(--ink);font-weight:bold}
+  button:hover{filter:brightness(.95)}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  .mult{background:var(--comma);color:#fff;font-size:1.4rem;min-width:110px}
+  .row2{margin-top:12px;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center}
+  .err{color:var(--comma);text-align:center;min-height:1.3em;margin-top:6px}
+
+  /* Opération */
+  .operation{text-align:center;font-size:2.2rem;font-weight:bold;min-height:1.6em;letter-spacing:.03em}
+  .operation .z{display:inline-block;transition:all .3s;border-radius:6px;padding:0 2px}
+  .operation .z.on{background:var(--comma);color:#fff;transform:scale(1.2)}
+  .operation .res{color:var(--add)}
+
+  /* Bande de chiffres */
+  .stage{overflow-x:auto;padding:10px 0 4px}
+  .strip{position:relative;height:190px;margin:0 auto;}
+  .cell{position:absolute;top:70px;width:var(--cell);height:80px;display:flex;justify-content:center;transition:left .5s, opacity .5s}
+  .digit{width:60px;height:80px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:2.8rem;font-weight:bold;border:3px solid transparent;transition:background .4s,color .4s,border-color .4s, transform .4s}
+  .digit.int{background:var(--int-bg);color:var(--int);border-color:var(--int)}
+  .digit.dec{background:var(--dec-bg);color:var(--dec);border-color:var(--dec)}
+  .digit.added{border-style:dashed;border-color:var(--add);box-shadow:0 0 0 4px var(--add-bg)}
+  .cell.pop .digit{animation:pop .5s}
+  .cell.fade{opacity:0}
+  .cell.struck .digit{position:relative;background:#f1f5f9!important;color:#94a3b8!important;border-color:#94a3b8!important;box-shadow:none!important}
+  .cell.struck .digit::after,.comma.struck span::after{content:"";position:absolute;left:-8px;right:-8px;top:50%;height:6px;margin-top:-3px;border-radius:3px;background:var(--comma);transform:rotate(-40deg) scaleX(0);animation:strike .5s forwards}
+  .comma.struck span{position:relative;opacity:.5}
+  .comma.struck span::after{left:-14px;right:-14px;top:30%}
+  @keyframes strike{to{transform:rotate(-40deg) scaleX(1)}}
+  @keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.2)}100%{transform:scale(1)}}
+
+  .comma{position:absolute;top:118px;width:30px;margin-left:-15px;text-align:center;font-size:4rem;font-weight:bold;color:var(--comma);line-height:1;transition:left .8s ease-in-out;z-index:3;pointer-events:none}
+  .comma span{display:inline-block}
+  .comma.jump span{animation:hop .8s ease-in-out}
+  .comma.hidden{opacity:.3}
+  .comma .tag{position:absolute;top:58px;left:50%;transform:translateX(-50%);font-size:.8rem;white-space:nowrap;color:var(--muted);font-weight:normal}
+  @keyframes hop{0%{transform:translateY(0)}50%{transform:translateY(-95px) scale(1.25)}100%{transform:translateY(0)}}
+
+  .arc{position:absolute;top:20px;height:46px;border:4px dashed var(--comma);border-bottom:none;border-radius:50% 50% 0 0 / 100% 100% 0 0;animation:appear .4s}
+  .arc b{position:absolute;top:-30px;left:50%;transform:translateX(-50%);background:var(--comma);color:#fff;border-radius:50%;width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-size:1rem}
+  @keyframes appear{from{opacity:0}to{opacity:1}}
+
+  .msg{text-align:center;font-size:1.3rem;min-height:2.6em;padding:6px 10px;border-radius:10px;background:#f1f5f9;display:flex;align-items:center;justify-content:center}
+  .legend{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;font-size:.95rem;margin-top:10px}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .sw{width:20px;height:20px;border-radius:5px;border:3px solid}
+
+  /* Tableau de numération */
+  table{border-collapse:collapse;margin:0 auto;font-size:1.3rem}
+  th,td{border:2px solid #94a3b8;text-align:center;min-width:52px;padding:4px 6px}
+  th{font-size:.75rem;background:#f1f5f9}
+  th.cls{font-size:.85rem}
+  td.rowlab{font-size:.9rem;text-align:left;font-weight:bold;background:#f8fafc;min-width:110px}
+  td.u{border-right:5px solid var(--comma)}
+  td.ip{color:var(--int);font-weight:bold}
+  td.dp{color:var(--dec);font-weight:bold}
+  td.ad{color:var(--add);font-weight:bold}
+
+  .rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+  .rule{border-left:6px solid var(--comma);background:#fef2f2;padding:10px 14px;border-radius:8px}
+  .rule h3{margin:0 0 4px;font-size:1.1rem}
+  .rule p{margin:0}
+
+  div.player{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;margin-bottom:10px}
+  div.player label{font-weight:normal}
+  button.player{font-size:1rem;padding:8px 14px;background:#eef2ff;color:#3730a3}
+  #next.ready{background:#4f46e5;color:#fff;animation:blink 1.2s ease-in-out infinite}
+  #pause.on{background:#fde68a;color:#92400e}
+  @keyframes blink{50%{box-shadow:0 0 0 6px rgba(79,70,229,.25)}}
+  .modes{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+  .modes label{font-weight:normal;background:#f1f5f9;border:3px solid #e2e8f0;border-radius:999px;padding:6px 14px;cursor:pointer}
+  .modes label:has(input:checked){border-color:var(--int);background:var(--int-bg);font-weight:bold}
+  .modes input{margin-right:4px}
+  .manip{display:none;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:12px}
+  .manip.show{display:flex}
+  .manip button{font-size:1.3rem}
+  .zero{background:var(--add-bg);color:var(--add);border:3px dashed var(--add)!important}
+  .comma.drag{pointer-events:auto;cursor:grab;touch-action:none;transition:left .15s}
+  .comma.drag::before{content:"";position:absolute;left:-18px;right:-18px;top:-20px;bottom:-10px}
+  .comma.drag span{animation:wiggle 1.4s ease-in-out infinite}
+  .comma.drag.grabbing{cursor:grabbing}
+  .comma.drag.grabbing span{animation:none;transform:scale(1.3)}
+  @keyframes wiggle{0%,100%{transform:translateX(0)}50%{transform:translateX(6px)}}
+  .cell.removable{cursor:pointer}
+  .live{text-align:center;font-size:1.3rem;color:var(--muted);min-height:1.5em}
+  .live b{color:var(--ink);font-size:1.6rem}
+  .train{display:none;justify-content:center;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px;font-size:1.2rem}
+  .train.show{display:flex}
+  .verdict{font-size:1.4rem;font-weight:bold;text-align:center;min-height:1.5em;margin-top:8px}
+  .ok{color:var(--add)} .ko{color:var(--comma)}
+  details summary{cursor:pointer;font-weight:bold;font-size:1.1rem}
+</style>
+</head>
+<body>
+<main>
+  <h1>✖️ Multiplier par 10, 100, 1 000 : la virgule se déplace !</h1>
+
+  <section class="card">
+    <div class="controls">
+      <label for="num">Mon nombre :</label>
+      <input type="text" id="num" value="3,45" inputmode="decimal" autocomplete="off">
+      <button class="mult" data-n="1">× 10</button>
+      <button class="mult" data-n="2">× 100</button>
+      <button class="mult" data-n="3">× 1 000</button>
+    </div>
+    <div class="row2">
+      <button id="rndInt">🎲 Nombre entier</button>
+      <button id="rndDec">🎲 Nombre à virgule</button>
+      <button id="replay" disabled>🔁 Rejouer</button>
+    </div>
+    <div class="modes" role="radiogroup" aria-label="Mode">
+      <label><input type="radio" name="mode" value="manip" checked> ✋ Je manipule la virgule</label>
+      <label><input type="radio" name="mode" value="watch"> 👀 Je regarde l'animation</label>
+      <label><input type="radio" name="mode" value="guess"> ✏️ J'écris la réponse d'abord</label>
+    </div>
+    <div class="err" id="err"></div>
+  </section>
+
+  <section class="card">
+    <div class="operation" id="operation">&nbsp;</div>
+    <div class="stage"><div class="strip" id="strip"></div></div>
+    <div class="live" id="live"></div>
+    <div class="player" id="player">
+      <button class="player" id="pause">⏸ Pause</button>
+      <button class="player" id="next" disabled>⏭ Étape suivante</button>
+      <label><input type="checkbox" id="stepMode"> Pas à pas (j'avance moi-même)</label>
+    </div>
+    <div class="msg" id="msg">✋ Choisis × 10, × 100 ou × 1 000, puis déplace toi-même la virgule.</div>
+    <div class="manip" id="manip">
+      <button id="left" title="Virgule vers la gauche">⬅️</button>
+      <button id="right" title="Virgule vers la droite">➡️</button>
+      <button id="addZero" class="zero">+ Ajouter un 0</button>
+      <button id="delZero">− Enlever un 0</button>
+      <button id="reset">↺ Recommencer</button>
+      <button id="validate" class="mult" style="min-width:auto">Vérifier ✔</button>
+    </div>
+    <div class="train" id="train">
+      <label for="answer">Ta réponse :</label>
+      <input type="text" id="answer" inputmode="decimal" autocomplete="off">
+      <button id="check" class="mult" style="min-width:auto">Vérifier ✔</button>
+    </div>
+    <div class="verdict" id="verdict"></div>
+    <div class="legend">
+      <span><i class="sw" style="background:var(--int-bg);border-color:var(--int)"></i> partie entière</span>
+      <span><i class="sw" style="background:var(--dec-bg);border-color:var(--dec)"></i> partie décimale</span>
+      <span><i class="sw" style="background:var(--add-bg);border-color:var(--add);border-style:dashed"></i> zéro ajouté</span>
+      <span><b style="color:var(--comma);font-size:1.4rem">,</b> la virgule</span>
+    </div>
+  </section>
+
+  <section class="card">
+    <details open>
+      <summary>📊 Dans le tableau de numération</summary>
+      <div class="stage" style="margin-top:10px">
+        <table id="table"></table>
+      </div>
+      <p style="text-align:center;color:var(--muted);margin:.6em 0 0">Chaque chiffre devient <b>10 fois</b>, <b>100 fois</b> ou <b>1 000 fois</b> plus grand : il glisse de 1, 2 ou 3 colonnes vers la gauche.</p>
+    </details>
+  </section>
+
+  <section class="card">
+    <div class="rules">
+      <div class="rule"><h3>× 10</h3><p>10 a <b>1 zéro</b> → la virgule saute de <b>1 rang</b> vers la droite.</p></div>
+      <div class="rule"><h3>× 100</h3><p>100 a <b>2 zéros</b> → la virgule saute de <b>2 rangs</b> vers la droite.</p></div>
+      <div class="rule"><h3>× 1 000</h3><p>1 000 a <b>3 zéros</b> → la virgule saute de <b>3 rangs</b> vers la droite.</p></div>
+      <div class="rule" style="border-color:var(--add);background:#f0fdf4"><h3>Il manque des chiffres ?</h3><p>On ajoute des <b>zéros</b> pour que la virgule puisse sauter.</p></div>
+      <div class="rule" style="border-color:var(--int);background:#eff6ff"><h3>Un nombre entier ?</h3><p>La virgule est <b>cachée</b> après le chiffre des unités : 45 = 45,0</p></div>
+    </div>
+  </section>
+</main>
+
+<script>
+const CELL = 72, PAD = 24;
+const $ = id => document.getElementById(id);
+const strip = $('strip'), msgEl = $('msg'), opEl = $('operation');
+let busy = false, last = null, pendingN = 0;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const POW = ['10', '100', '1 000'];
+
+/* --- pause / pas à pas --- */
+let paused = false, nextResolve = null;
+const stepMode = () => $('stepMode').checked;
+function waitNext(){
+  $('next').disabled = false; $('next').classList.add('ready');
+  return new Promise(r => nextResolve = r).then(() => {
+    nextResolve = null;
+    $('next').disabled = true; $('next').classList.remove('ready');
+  });
+}
+// attente « de lecture » entre deux étapes : pause possible, ou clic en mode pas à pas
+async function step(ms){
+  if(stepMode() || paused) return waitNext();
+  const end = Date.now() + ms;
+  while(Date.now() < end){
+    await sleep(50);
+    if(paused || stepMode()) return waitNext();
+  }
+}
+$('next').addEventListener('click', () => nextResolve && nextResolve());
+// barre d'espace = étape suivante
+document.addEventListener('keydown', e => {
+  if(e.key === ' ' && nextResolve && e.target.tagName !== 'INPUT'){ e.preventDefault(); nextResolve(); }
+});
+$('pause').addEventListener('click', () => {
+  paused = !paused;
+  $('pause').textContent = paused ? '▶ Reprendre' : '⏸ Pause';
+  $('pause').classList.toggle('on', paused);
+  if(!paused && !stepMode() && nextResolve) nextResolve();
+});
+$('stepMode').addEventListener('change', () => {
+  if(!stepMode() && !paused && nextResolve) nextResolve();
+});
+
+/* --- nombres --- */
+function parse(str){
+  str = str.trim().replace(/\s/g,'').replace('.', ',');
+  if(!/^\d+(,\d+)?$/.test(str)) return null;
+  let [i, d = ''] = str.split(',');
+  i = i.replace(/^0+(?=\d)/, '');
+  d = d.replace(/0+$/, '');
+  return {digits:(i+d).split('').map(Number), comma:i.length, added:new Set()};
+}
+function groupInt(s){ return s.replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
+function fmt(s){
+  let i = s.digits.slice(0, s.comma).join('').replace(/^0+(?=\d)/, '') || '0';
+  let d = s.digits.slice(s.comma).join('').replace(/0+$/, '');
+  return groupInt(i) + (d ? ',' + d : '');
+}
+function clone(s){ return {digits:[...s.digits], comma:s.comma, added:new Set(s.added)}; }
+
+/* --- dessin de la bande --- */
+let state, commaEl;
+function draw(newIdx = -1){
+  strip.innerHTML = '';
+  strip.style.width = (PAD*2 + Math.max(state.digits.length + 1, 6) * CELL) + 'px';
+  state.digits.forEach((d, i) => {
+    const c = document.createElement('div');
+    c.className = 'cell' + (i === newIdx ? ' pop' : '');
+    c.style.left = (PAD + i*CELL) + 'px';
+    c.innerHTML = `<div class="digit"></div>`;
+    c.firstChild.textContent = d;
+    strip.appendChild(c);
+  });
+  commaEl = document.createElement('div');
+  commaEl.className = 'comma';
+  commaEl.innerHTML = '<span>,</span><div class="tag"></div>';
+  strip.appendChild(commaEl);
+  placeComma(false);
+  colour();
+}
+function colour(){
+  [...strip.querySelectorAll('.cell')].forEach((c, i) => {
+    const d = c.firstChild;
+    d.classList.toggle('int', i < state.comma);
+    d.classList.toggle('dec', i >= state.comma);
+    d.classList.toggle('added', state.added.has(i));
+  });
+  const hidden = state.comma >= state.digits.length;
+  commaEl.classList.toggle('hidden', hidden);
+  commaEl.querySelector('.tag').textContent = hidden ? 'virgule cachée' : '';
+}
+function placeComma(anim){
+  commaEl.style.transition = anim ? '' : 'none';
+  commaEl.style.left = (PAD + state.comma*CELL) + 'px';
+  if(!anim){ commaEl.offsetWidth; commaEl.style.transition = ''; }
+}
+function addArc(from, k){
+  const a = document.createElement('div');
+  a.className = 'arc';
+  a.style.left = (PAD + from*CELL + 6) + 'px';
+  a.style.width = (CELL - 12) + 'px';
+  a.innerHTML = `<b>${k}</b>`;
+  strip.appendChild(a);
+}
+function say(html){ msgEl.innerHTML = `<span>${html}</span>`; }
+
+/* --- opération affichée --- */
+function showOp(startTxt, n, result){
+  const zeros = POW[n-1].split('').map(ch => ch === '0' ? `<span class="z">0</span>` : ch).join('');
+  opEl.innerHTML = `${startTxt} × ${zeros} = <span class="res">${result ?? '?'}</span>`;
+}
+function lightZero(k){ const z = opEl.querySelectorAll('.z'); if(z[k]) z[k].classList.add('on'); }
+
+/* --- tableau de numération --- */
+const COLS = [
+  {p:6, l:'u'}, {p:5, l:'c'}, {p:4, l:'d'}, {p:3, l:'u'}, {p:2, l:'c'}, {p:1, l:'d'}, {p:0, l:'u'},
+  {p:-1, l:'dixièmes'}, {p:-2, l:'centièmes'}, {p:-3, l:'millièmes'}
+];
+function placeMap(s){
+  const m = {};
+  // on enlève les zéros inutiles pour le tableau
+  let first = 0; while(first < s.comma - 1 && s.digits[first] === 0) first++;
+  let lastI = s.digits.length - 1; while(lastI >= s.comma && s.digits[lastI] === 0) lastI--;
+  for(let i = first; i <= lastI; i++) m[s.comma - 1 - i] = {d:s.digits[i], add:s.added.has(i)};
+  return m;
+}
+function drawTable(start, result){
+  let h = `<tr><th rowspan="2"></th><th class="cls">Millions</th><th class="cls" colspan="3">Classe des mille</th><th class="cls" colspan="3">Classe des unités</th><th class="cls" colspan="3">Partie décimale</th></tr><tr>`;
+  COLS.forEach(c => h += `<th>${c.l}</th>`);
+  h += '</tr>';
+  const row = (lab, s) => {
+    const m = s ? placeMap(s) : {};
+    let r = `<tr><td class="rowlab">${lab}</td>`;
+    COLS.forEach(c => {
+      const v = m[c.p];
+      let cls = c.p === 0 ? 'u ' : '';
+      if(v) cls += v.add ? 'ad' : (c.p >= 0 ? 'ip' : 'dp');
+      r += `<td class="${cls}">${v ? v.d : ''}</td>`;
+    });
+    return r + '</tr>';
+  };
+  h += row('Départ', start) + row('Résultat', result);
+  $('table').innerHTML = h;
+}
+
+/* --- animation principale --- */
+async function run(start, n){
+  busy = true; setButtons();
+  $('verdict').textContent = '';
+  state = clone(start);
+  const startTxt = fmt(start);
+  showOp(startTxt, n);
+  drawTable(start, null);
+  draw();
+  const isInt = start.comma >= start.digits.length;
+  say(isInt
+    ? `${startTxt} est un nombre entier : sa virgule est <b>cachée</b> après le chiffre des unités.`
+    : `Repère bien la <b style="color:var(--comma)">virgule</b> de ${startTxt}.`);
+  await step(1800);
+  say(`× ${POW[n-1]} : il y a <b>${n} zéro${n>1?'s':''}</b>, donc la virgule va sauter de <b>${n} rang${n>1?'s':''}</b> vers la droite.`);
+  await step(1900);
+
+  for(let k = 0; k < n; k++){
+    if(state.comma + 1 > state.digits.length){
+      state.digits.push(0);
+      state.added.add(state.digits.length - 1);
+      const keep = [...strip.querySelectorAll('.arc')].map(a => a.outerHTML).join('');
+      draw(state.digits.length - 1);
+      strip.insertAdjacentHTML('beforeend', keep);
+      say(`Il n'y a plus de chiffre derrière la virgule : on <b style="color:var(--add)">ajoute un 0</b>.`);
+      await step(1500);
+    }
+    lightZero(k);
+    const from = state.comma;
+    state.comma++;
+    addArc(from, k+1);
+    commaEl.classList.remove('jump'); commaEl.offsetWidth; commaEl.classList.add('jump');
+    placeComma(true);
+    say(`Saut n° <b>${k+1}</b> 🦘`);
+    await sleep(550);
+    colour();
+    await step(900);
+  }
+
+  await tidy();
+
+  const res = fmt(state);
+  showOp(startTxt, n, res);
+  opEl.querySelectorAll('.z').forEach(z => z.classList.add('on'));
+  colour();
+  const hidden = state.comma >= state.digits.length;
+  say(`<b>${startTxt} × ${POW[n-1]} = ${res}</b>` + (hidden ? `&nbsp;— la virgule est maintenant cachée : c'est un nombre entier.` : ''));
+  drawTable(start, state);
+  last = {start, n};
+  busy = false; setButtons();
+  return res;
+}
+
+/* enlève les zéros inutiles, avec animation */
+async function tidy(){
+  // zéros inutiles devant
+  // Les zéros inutiles restent visibles mais sont barrés (l'état n'est pas modifié :
+  // fmt() et le tableau de numération les ignorent déjà).
+  const cells = strip.querySelectorAll('.cell');
+  for(let i = 0; i < state.comma - 1 && state.digits[i] === 0; i++){
+    say(`Ce <b>0</b> devant le nombre ne sert à rien : on le <b style="color:var(--comma)">barre</b>.`);
+    cells[i].classList.add('struck');
+    await step(1400);
+  }
+  // zéros inutiles à la fin de la partie décimale
+  let j = state.digits.length - 1;
+  for(; j >= state.comma && state.digits[j] === 0; j--){
+    say(`Ce <b>0</b> à la fin de la partie décimale ne sert à rien : on le <b style="color:var(--comma)">barre</b>.`);
+    cells[j].classList.add('struck');
+    await step(1400);
+  }
+  // plus aucun chiffre utile après la virgule : elle ne sert plus à rien
+  if(state.digits.length > state.comma && j < state.comma){
+    say(`Il ne reste rien d'utile après la virgule : on la <b style="color:var(--comma)">barre</b> aussi. C'est un nombre entier.`);
+    commaEl.classList.add('struck');
+    await step(1600);
+  }
+}
+
+/* ================= MODE MANIPULATION ================= */
+let manip = null; // {start, n, orig}
+function mode(){ return document.querySelector('input[name=mode]:checked').value; }
+
+function startManip(s, n){
+  manip = {start:s, n, orig:s.comma};
+  state = clone(s);
+  $('verdict').textContent = '';
+  showOp(fmt(s), n);
+  drawTable(s, null);
+  $('manip').classList.add('show');
+  redrawManip();
+  const isInt = s.comma >= s.digits.length;
+  say(`${isInt ? 'La virgule est cachée après les unités. ' : ''}✋ <b>Attrape la virgule rouge</b> et fais-la glisser (ou utilise ⬅️ ➡️). Combien de sauts pour × ${POW[n-1]} ?`);
+}
+function redrawManip(newIdx = -1){
+  draw(newIdx);
+  commaEl.classList.add('drag');
+  commaEl.setAttribute('aria-label', 'virgule à déplacer');
+  // les zéros ajoutés en fin de bande peuvent être retirés par un clic
+  const cells = strip.querySelectorAll('.cell');
+  if(state.digits.length && state.added.has(state.digits.length-1)) cells[state.digits.length-1].classList.add('removable');
+  updateManip();
+}
+function updateManip(){
+  strip.querySelectorAll('.arc').forEach(a => a.remove());
+  $('verdict').textContent = '';
+  const jumps = state.comma - manip.orig;
+  for(let k = 0; k < jumps; k++) addArc(manip.orig + k, k+1);
+  const z = opEl.querySelectorAll('.z');
+  z.forEach((e, i) => e.classList.toggle('on', i < jumps));
+  colour();
+  $('live').innerHTML = `Sauts : <b>${Math.max(jumps,0)}</b> &nbsp;·&nbsp; Le nombre est maintenant : <b>${fmt(state)}</b>`;
+  $('delZero').disabled = !canRemoveZero();
+}
+function canRemoveZero(){
+  const L = state.digits.length;
+  return L > 0 && state.added.has(L-1) && state.comma <= L - 1;
+}
+function moveComma(to){
+  if(!manip || busy) return;
+  const max = state.digits.length;
+  if(to > max){
+    say(`Il n'y a plus de chiffre après le ${state.digits[max-1]} ! Clique sur <b style="color:var(--add)">+ Ajouter un 0</b>.`);
+    pulse($('addZero'));
+    to = max;
+  } else if(to < manip.orig){
+    say(`Pour <b>multiplier</b>, la virgule va vers la <b>droite</b> ➡️.`);
+    to = manip.orig;
+  }
+  if(to !== state.comma){
+    state.comma = to;
+    placeComma(true);
+    updateManip();
+  }
+}
+function pulse(el){ el.animate([{transform:'scale(1)'},{transform:'scale(1.2)'},{transform:'scale(1)'}], {duration:500, iterations:2}); }
+
+function addZero(){
+  if(!manip || busy) return;
+  if(state.digits.length >= 10){ say('Ça fait beaucoup de zéros ! As-tu compté les sauts ?'); return; }
+  state.digits.push(0);
+  state.added.add(state.digits.length-1);
+  redrawManip(state.digits.length-1);
+  say(`Un <b style="color:var(--add)">0</b> a été ajouté. Tu peux continuer à faire glisser la virgule.`);
+}
+function removeZero(){
+  if(!manip || busy || !canRemoveZero()) return;
+  state.added.delete(state.digits.length-1);
+  state.digits.pop();
+  redrawManip();
+}
+
+/* glisser-déposer de la virgule (souris et tactile) */
+let dragging = false;
+strip.addEventListener('pointerdown', e => {
+  if(!manip || busy) return;
+  const cell = e.target.closest('.cell.removable');
+  if(cell){ removeZero(); return; }
+  if(!e.target.closest('.comma')) return;
+  dragging = true;
+  commaEl.classList.add('grabbing');
+  strip.setPointerCapture(e.pointerId);
+  e.preventDefault();
+});
+strip.addEventListener('pointermove', e => {
+  if(!dragging) return;
+  const x = e.clientX - strip.getBoundingClientRect().left;
+  moveComma(Math.round((x - PAD) / CELL));
+});
+const endDrag = () => { if(dragging){ dragging = false; commaEl && commaEl.classList.remove('grabbing'); } };
+strip.addEventListener('pointerup', endDrag);
+strip.addEventListener('pointercancel', endDrag);
+
+$('left').addEventListener('click', () => moveComma(state.comma - 1));
+$('right').addEventListener('click', () => moveComma(state.comma + 1));
+$('addZero').addEventListener('click', addZero);
+$('delZero').addEventListener('click', removeZero);
+$('reset').addEventListener('click', () => { if(manip && !busy) startManip(manip.start, manip.n); });
+document.addEventListener('keydown', e => {
+  if(!manip || busy || e.target.tagName === 'INPUT') return;
+  if(e.key === 'ArrowRight'){ moveComma(state.comma + 1); e.preventDefault(); }
+  if(e.key === 'ArrowLeft'){ moveComma(state.comma - 1); e.preventDefault(); }
+  if(e.key === '0'){ addZero(); }
+});
+
+$('validate').addEventListener('click', async () => {
+  if(!manip || busy) return;
+  const {start, n, orig} = manip;
+  const jumps = state.comma - orig;
+  const v = $('verdict');
+  if(jumps !== n){
+    v.innerHTML = `<span class="ko">❌ La virgule a sauté de ${jumps} rang${jumps>1?'s':''}. Pour × ${POW[n-1]}, compte les zéros de ${POW[n-1]} !</span>`;
+    return;
+  }
+  busy = true; setButtons();
+  commaEl.classList.remove('drag');
+  const uselessAdded = [...state.added].filter(i => i >= state.comma).length;
+  await tidy();
+  if(uselessAdded) say(`Tu as ajouté des zéros en trop : ils ne servent à rien, ils sont <b style="color:var(--comma)">barrés</b>.`);
+  const res = fmt(state);
+  showOp(fmt(start), n, res);
+  opEl.querySelectorAll('.z').forEach(z => z.classList.add('on'));
+  strip.querySelectorAll('.arc').forEach(a => a.remove());
+  for(let k = 0; k < n; k++) addArc(state.comma - n + k, k+1);
+  $('live').innerHTML = '';
+  drawTable(start, state);
+  v.innerHTML = `<span class="ok">✅ Bravo ! ${fmt(start)} × ${POW[n-1]} = ${res}</span>`;
+  if(!uselessAdded) say(`La virgule a bien sauté de <b>${n} rang${n>1?'s':''}</b> vers la droite.`);
+  last = {start, n};
+  manip = null;
+  $('manip').classList.remove('show');
+  busy = false; setButtons();
+});
+
+function setButtons(){
+  document.querySelectorAll('button:not(.player)').forEach(b => b.disabled = busy);
+  $('replay').disabled = busy || !last;
+}
+
+function readStart(){
+  const s = parse($('num').value);
+  const e = $('err');
+  if(!s){ e.textContent = 'Écris un nombre, par exemple 45 ou 3,7'; return null; }
+  const intLen = s.comma, decLen = s.digits.length - s.comma;
+  if(intLen > 4 || decLen > 3){ e.textContent = 'Choisis un nombre plus petit : 4 chiffres maximum avant la virgule, 3 après.'; return null; }
+  e.textContent = '';
+  return s;
+}
+
+document.querySelectorAll('.mult[data-n]').forEach(b => b.addEventListener('click', () => {
+  if(busy) return;
+  const s = readStart(); if(!s) return;
+  const n = +b.dataset.n;
+  $('manip').classList.remove('show'); manip = null; $('live').innerHTML = '';
+  if(mode() === 'manip'){
+    $('train').classList.remove('show');
+    startManip(s, n);
+  } else if(mode() === 'guess'){
+    pendingN = n;
+    state = clone(s); draw();
+    showOp(fmt(s), n);
+    drawTable(s, null);
+    say(`Combien fait ${fmt(s)} × ${POW[n-1]} ? Écris ta réponse puis clique sur <b>Vérifier</b>.`);
+    $('verdict').textContent = '';
+    $('train').classList.add('show');
+    $('answer').value = ''; $('answer').focus();
+  } else {
+    $('train').classList.remove('show');
+    run(s, n);
+  }
+}));
+
+$('check').addEventListener('click', async () => {
+  if(busy || !pendingN) return;
+  const s = readStart(); if(!s) return;
+  const ans = parse($('answer').value);
+  if(!ans){ $('verdict').innerHTML = '<span class="ko">Écris un nombre.</span>'; return; }
+  $('train').classList.remove('show');
+  const n = pendingN; pendingN = 0;
+  const res = await run(s, n);
+  const good = fmt(ans) === res;
+  $('verdict').innerHTML = good
+    ? `<span class="ok">✅ Bravo ! Tu avais trouvé ${fmt(ans)}.</span>`
+    : `<span class="ko">❌ Tu avais écrit ${fmt(ans)}. Regarde bien les sauts de la virgule !</span>`;
+});
+$('answer').addEventListener('keydown', e => { if(e.key === 'Enter') $('check').click(); });
+
+$('replay').addEventListener('click', () => { if(last && !busy){ $('train').classList.remove('show'); $('manip').classList.remove('show'); manip = null; $('live').innerHTML = ''; run(last.start, last.n); } });
+document.querySelectorAll('input[name=mode]').forEach(r => r.addEventListener('change', () => {
+  if(busy) return;
+  manip = null; pendingN = 0;
+  $('manip').classList.remove('show'); $('train').classList.remove('show');
+  $('live').innerHTML = ''; $('verdict').textContent = '';
+  state = parse($('num').value) || parse('3,45'); draw();
+  say({manip:'✋ Choisis × 10, × 100 ou × 1 000, puis déplace toi-même la virgule.',
+       watch:'👀 Choisis × 10, × 100 ou × 1 000 et regarde la virgule sauter.',
+       guess:'✏️ Choisis × 10, × 100 ou × 1 000, écris ta réponse, puis vérifie avec l\'animation.'}[mode()]);
+}));
+
+function rnd(a, b){ return a + Math.floor(Math.random()*(b-a+1)); }
+$('rndInt').addEventListener('click', () => {
+  const pick = [rnd(1,9), rnd(10,99), rnd(100,999)][rnd(0,2)];
+  $('num').value = String(pick);
+});
+$('rndDec').addEventListener('click', () => {
+  const dec = rnd(1,3);
+  let d = String(rnd(1, 10**dec - 1)).padStart(dec, '0').replace(/0+$/, '');
+  if(!d) d = '5';
+  $('num').value = rnd(0, 99) + ',' + d;
+});
+
+/* état initial */
+state = parse('3,45'); draw(); drawTable(state, null);
+</script>
+</body>
+</html>
