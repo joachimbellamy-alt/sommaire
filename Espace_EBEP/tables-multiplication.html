@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tables de multiplication</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 20px;
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: #f4f6fb; color: #222;
+  }
+  h1 { text-align: center; margin: 0 0 10px; }
+  .barre {
+    display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;
+    margin-bottom: 20px;
+  }
+  button {
+    font-size: 1rem; padding: 10px 16px; border: none; border-radius: 10px;
+    cursor: pointer; background: #3b5bdb; color: #fff; font-weight: 600;
+  }
+  button:hover { filter: brightness(1.1); }
+  button.secondaire { background: #868e96; }
+  .choix { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-bottom: 20px; }
+  .choix button { background: #fff; color: #3b5bdb; border: 2px solid #3b5bdb; min-width: 46px; }
+  .choix button.actif { background: #3b5bdb; color: #fff; }
+  .grille {
+    display: grid; gap: 18px;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  }
+  .table {
+    background: #fff; border-radius: 14px; padding: 14px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.08);
+    border-top: 8px solid var(--c);
+  }
+  .table.cachee { display: none; }
+  .table h2 {
+    margin: 0 0 8px; font-size: 1.4rem; color: var(--c);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .table h2 button { font-size: .8rem; padding: 6px 10px; background: var(--c); }
+  .ligne {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 1.35rem; padding: 4px 6px; border-radius: 8px;
+  }
+  .ligne:nth-child(odd) { background: #f8f9fa; }
+  .res {
+    min-width: 60px; text-align: center; font-weight: 700;
+    border-radius: 8px; padding: 2px 8px; cursor: pointer; user-select: none;
+    background: #e7f5ff; color: #1c7ed6; transition: background .2s;
+  }
+  .res.masque { background: #ced4da; color: transparent; }
+  .res.masque::after { content: "?"; color: #495057; position: absolute; }
+  .res { position: relative; }
+  .res.masque::after { left: 50%; transform: translateX(-50%); }
+  .aide { text-align: center; color: #555; margin-bottom: 16px; }
+  a.retour { font-size: .9rem; color: #868e96; text-decoration: none; }
+  a.retour:hover { text-decoration: underline; }
+  .onglets {
+    display: flex; justify-content: center; gap: 6px; margin-bottom: 16px;
+    border-bottom: 3px solid #3b5bdb;
+  }
+  .onglet {
+    background: #dbe4ff; color: #3b5bdb; border-radius: 12px 12px 0 0;
+    font-size: 1.15rem; padding: 10px 24px;
+  }
+  .onglet.actif { background: #3b5bdb; color: #fff; }
+  .quiz {
+    max-width: 520px; margin: 0 auto 24px; background: #fff; border-radius: 14px;
+    padding: 16px 20px; box-shadow: 0 2px 8px rgba(0,0,0,.08); text-align: center;
+    border-top: 8px solid #3b5bdb;
+  }
+  .quiz h2 { margin: 0 0 4px; color: #3b5bdb; }
+  .q-tables { margin: 0 0 10px; color: #666; font-size: .95rem; }
+  .q-chrono {
+    display: inline-block; font-size: 1.5rem; font-weight: 700; font-variant-numeric: tabular-nums;
+    background: #fff4e6; color: #e8590c; border-radius: 10px; padding: 4px 14px; margin-bottom: 12px;
+  }
+  .q-chrono.pause { background: #f1f3f5; color: #868e96; }
+  .q-ligne { display: flex; gap: 10px; justify-content: center; align-items: center; flex-wrap: wrap; }
+  .q-question { font-size: 2rem; font-weight: 700; }
+  #q-reponse {
+    width: 100px; font-size: 1.8rem; text-align: center; padding: 4px;
+    border: 2px solid #adb5bd; border-radius: 10px;
+  }
+  #q-message { min-height: 1.6em; font-size: 1.3rem; font-weight: 700; margin: 10px 0; }
+  #q-message.bon { color: #2f9e44; }
+  #q-message.faux { color: #e03131; }
+  .q-bas { display: flex; gap: 10px; justify-content: center; align-items: center; flex-wrap: wrap; }
+  #q-score { font-weight: 700; font-size: 1.1rem; margin-right: 8px; }
+  @media print {
+    .barre, .choix, .aide, .onglets, a.retour, #panneau-quiz, .table h2 button { display: none; }
+    body { background: #fff; }
+  }
+</style>
+</head>
+<body>
+
+<a class="retour" href="index.html">← Espace EBEP</a>
+<h1>Tables de multiplication</h1>
+<nav class="onglets" role="tablist">
+  <button role="tab" id="onglet-tables" class="onglet actif" aria-selected="true" onclick="ouvrirOnglet('tables')">📋 Tables</button>
+  <button role="tab" id="onglet-quiz" class="onglet" aria-selected="false" onclick="ouvrirOnglet('quiz')">🎯 Quiz</button>
+</nav>
+
+<p class="aide">Choisis une ou plusieurs tables (reclique pour enlever une table).</p>
+<div class="choix" id="choix"></div>
+
+<div id="panneau-tables" class="panneau">
+<p class="aide">Clique sur un résultat pour le cacher ou l'afficher.</p>
+<div class="barre">
+  <button onclick="toutes(true)">Tout masquer</button>
+  <button onclick="toutes(false)">Tout afficher</button>
+  <button class="secondaire" onclick="hasard()">Masquer au hasard</button>
+</div>
+<div class="grille" id="grille"></div>
+</div>
+
+<div id="panneau-quiz" class="panneau" hidden>
+<section class="quiz">
+  <h2>🎯 Quiz</h2>
+  <p id="q-tables" class="q-tables"></p>
+  <div id="q-chrono" class="q-chrono">⏱ 0:00</div>
+  <div class="q-ligne">
+    <span id="q-question" class="q-question"></span>
+    <input id="q-reponse" type="number" inputmode="numeric" autocomplete="off" aria-label="Ta réponse">
+    <button onclick="verifier()">Valider</button>
+  </div>
+  <p id="q-message"></p>
+  <div class="q-bas">
+    <span id="q-score">Score : 0 / 0</span>
+    <button class="secondaire" onclick="nouvelleQuestion()">Passer</button>
+    <button class="secondaire" onclick="remiseAZero()">Recommencer</button>
+  </div>
+</section>
+</div>
+
+<script>
+  const couleurs = ["#e03131","#f76707","#f59f00","#2f9e44","#0ca678","#1098ad","#1c7ed6","#4263eb","#7048e8","#ae3ec9"];
+  const grille = document.getElementById("grille");
+  const choix = document.getElementById("choix");
+
+  // Bouton "Toutes" + un bouton par table
+  const btnToutes = document.createElement("button");
+  btnToutes.textContent = "Toutes";
+  btnToutes.className = "actif";
+  btnToutes.onclick = () => afficherTable(null);
+  choix.appendChild(btnToutes);
+
+  for (let t = 2; t <= 9; t++) {
+    const b = document.createElement("button");
+    b.textContent = t;
+    b.dataset.table = t;
+    b.onclick = () => afficherTable(t);
+    choix.appendChild(b);
+
+    const carte = document.createElement("div");
+    carte.className = "table";
+    carte.dataset.table = t;
+    carte.style.setProperty("--c", couleurs[t - 1]);
+    carte.innerHTML = `<h2>Table de ${t} <button>Masquer</button></h2>`;
+    const btn = carte.querySelector("h2 button");
+    btn.onclick = () => {
+      const masquer = btn.textContent === "Masquer";
+      carte.querySelectorAll(".res").forEach(r => r.classList.toggle("masque", masquer));
+      btn.textContent = masquer ? "Afficher" : "Masquer";
+    };
+
+    for (let i = 1; i <= 10; i++) {
+      const l = document.createElement("div");
+      l.className = "ligne";
+      l.innerHTML = `<span>${t} × ${i} =</span><span class="res">${t * i}</span>`;
+      l.querySelector(".res").onclick = e => e.target.classList.toggle("masque");
+      carte.appendChild(l);
+    }
+    grille.appendChild(carte);
+  }
+
+  // Tables sélectionnées (vide = toutes affichées)
+  const selection = new Set();
+
+  function afficherTable(n) {
+    if (n === null) selection.clear();
+    else if (selection.has(n)) selection.delete(n);
+    else selection.add(n);
+
+    const toutes = selection.size === 0;
+    document.querySelectorAll(".table").forEach(c =>
+      c.classList.toggle("cachee", !toutes && !selection.has(+c.dataset.table)));
+    choix.querySelectorAll("button").forEach(b =>
+      b.classList.toggle("actif", b.dataset.table ? selection.has(+b.dataset.table) : toutes));
+    nouvelleQuestion(); // le quiz suit les tables choisies
+  }
+
+  function majBoutons() {
+    document.querySelectorAll(".table").forEach(c => {
+      const tout = [...c.querySelectorAll(".res")].every(r => r.classList.contains("masque"));
+      c.querySelector("h2 button").textContent = tout ? "Afficher" : "Masquer";
+    });
+  }
+
+  function toutes(masquer) {
+    document.querySelectorAll(".res").forEach(r => r.classList.toggle("masque", masquer));
+    majBoutons();
+  }
+
+  function hasard() {
+    document.querySelectorAll(".res").forEach(r => r.classList.toggle("masque", Math.random() < 0.5));
+    majBoutons();
+  }
+
+  // Résultats masqués au départ
+  toutes(true);
+
+  // ----- QUIZ -----
+  const qQuestion = document.getElementById("q-question");
+  const qReponse = document.getElementById("q-reponse");
+  const qMessage = document.getElementById("q-message");
+  const qScore = document.getElementById("q-score");
+  const qTables = document.getElementById("q-tables");
+  let qA, qB, bons = 0, total = 0, dejaRepondu = false, minuterie;
+
+  function nouvelleQuestion() {
+    clearTimeout(minuterie);
+    const tables = selection.size ? [...selection] : [2,3,4,5,6,7,8,9];
+    qA = tables[Math.floor(Math.random() * tables.length)];
+    qB = 1 + Math.floor(Math.random() * 10);
+    qQuestion.textContent = `${qA} × ${qB} = ?`;
+    qTables.textContent = selection.size
+      ? "Tables : " + [...selection].sort((a, b) => a - b).join(", ")
+      : "Tables : toutes (2 à 9)";
+    qReponse.value = "";
+    qMessage.textContent = "";
+    qMessage.className = "";
+    dejaRepondu = false;
+    qReponse.focus();
+  }
+
+  function verifier() {
+    if (qReponse.value.trim() === "") return;
+    if (dejaRepondu) { nouvelleQuestion(); return; }
+    dejaRepondu = true;
+    total++;
+    if (+qReponse.value === qA * qB) {
+      bons++;
+      qMessage.textContent = "Bravo ! 🎉";
+      qMessage.className = "bon";
+    } else {
+      qMessage.textContent = `Non : ${qA} × ${qB} = ${qA * qB}`;
+      qMessage.className = "faux";
+    }
+    qScore.textContent = `Score : ${bons} / ${total}`;
+    minuterie = setTimeout(nouvelleQuestion, 1800);
+  }
+
+  // ----- CHRONOMÈTRE -----
+  // Démarre à la première touche tapée, se met en pause hors de l'onglet Quiz.
+  const qChrono = document.getElementById("q-chrono");
+  let ecoule = 0, debut = null, tic = null;
+
+  function afficherChrono() {
+    const ms = ecoule + (debut ? Date.now() - debut : 0);
+    const s = Math.floor(ms / 1000);
+    qChrono.textContent = `⏱ ${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+    qChrono.classList.toggle("pause", !debut);
+  }
+  function demarrerChrono() {
+    if (debut) return;
+    debut = Date.now();
+    tic = setInterval(afficherChrono, 250);
+    afficherChrono();
+  }
+  function pauseChrono() {
+    if (!debut) return;
+    ecoule += Date.now() - debut;
+    debut = null;
+    clearInterval(tic);
+    afficherChrono();
+  }
+  function zeroChrono() {
+    pauseChrono();
+    ecoule = 0;
+    afficherChrono();
+  }
+  qReponse.addEventListener("input", demarrerChrono);
+  afficherChrono();
+
+  function remiseAZero() {
+    zeroChrono();
+    bons = 0; total = 0;
+    qScore.textContent = "Score : 0 / 0";
+    nouvelleQuestion();
+  }
+
+  qReponse.addEventListener("keydown", e => { if (e.key === "Enter") verifier(); });
+
+  // ----- ONGLETS -----
+  function ouvrirOnglet(nom) {
+    ["tables", "quiz"].forEach(n => {
+      document.getElementById("panneau-" + n).hidden = n !== nom;
+      const o = document.getElementById("onglet-" + n);
+      o.classList.toggle("actif", n === nom);
+      o.setAttribute("aria-selected", n === nom);
+    });
+    if (nom === "quiz") qReponse.focus();
+    else pauseChrono();
+  }
+  nouvelleQuestion();
+</script>
+</body>
+</html>
