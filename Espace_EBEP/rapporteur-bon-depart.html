@@ -56,6 +56,17 @@ input{font:inherit;font-size:18px;min-height:44px;padding:6px 10px;border-radius
 .pg{fill:transparent;stroke:var(--ink);stroke-opacity:.4;stroke-width:2;stroke-dasharray:4 4;cursor:move;touch-action:none}
 #hand{fill:var(--blue);cursor:grab;display:none}
 .s2 #hand{display:block}
+.seg{display:flex;gap:0;margin-bottom:14px;border:2px solid var(--blue);border-radius:14px;overflow:hidden}
+.seg button{flex:1;border:0;border-radius:0;font-weight:700}
+#steps{display:flex;align-items:center;gap:6px;margin:0 0 6px;color:var(--soft);font-size:15px}
+#steps i{width:12px;height:12px;border-radius:50%;background:var(--card);outline:2px solid var(--pl)}
+#steps i.done{background:var(--green);outline-color:var(--green);opacity:.5}
+#steps i.on{background:var(--green);outline-color:var(--green);width:16px;height:16px}
+#steps span{margin-left:8px}
+#msg{font-size:21px;line-height:1.4}
+details{margin-top:18px;border-top:2px solid var(--card);padding-top:6px}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--soft)}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -66,18 +77,18 @@ input{font:inherit;font-size:18px;min-height:44px;padding:6px 10px;border-radius
 <main>
 <div class="stage"><svg id="sv" viewBox="0 0 600 600" role="img" aria-label="Animation : mesurer un angle avec un rapporteur"></svg></div>
 <section>
-<div class="row">
-<button id="mv" aria-pressed="true">Regarder</button>
-<button id="mf" aria-pressed="false">Manipuler</button>
+<div class="seg" role="group" aria-label="Mode">
+<button id="mv" aria-pressed="true">👀 Regarder</button>
+<button id="mf" aria-pressed="false">✋ Manipuler</button>
 </div>
 <p id="nom"></p>
-<ol id="steps"></ol>
+<div id="steps"></div>
 <p id="msg"></p>
 <p id="piege"></p>
 <div class="row" id="voir">
+<button id="prev">◀ Retour</button>
 <button id="play" class="main">▶ Lecture</button>
-<button id="prev">◀ Étape</button>
-<button id="next">Étape ▶</button>
+<button id="next">Suivant ▶</button>
 </div>
 <div class="row" id="tourne" hidden>
 <button id="rl" aria-label="Tourner vers la gauche">↺ Tourner</button>
@@ -90,24 +101,24 @@ input{font:inherit;font-size:18px;min-height:44px;padding:6px 10px;border-radius
 <button class="main">Vérifier</button>
 </form>
 <div class="row">
-<button id="dr" aria-pressed="true">Bon départ à droite</button>
-<button id="ga" aria-pressed="false">Bon départ à gauche</button>
+<button id="nv">🎲 Nouvel angle</button>
+<button id="re">↺ Recommencer</button>
 </div>
-<div class="row">
-<button id="nv">Nouvel angle</button>
-</div>
+<details>
+<summary>Réglages</summary>
 <form class="row" id="choix">
 <label for="ang" style="align-self:center">Mon angle :</label>
 <input id="ang" type="number" inputmode="numeric" min="1" max="359" step="1" style="width:5.5em" aria-describedby="angaide">
 <span style="align-self:center">°</span>
-<button>Tracer cet angle</button>
+<button>OK</button>
 <span id="angaide" class="small" style="align-self:center;width:100%">Un nombre entier de 1 à 359.</span>
 </form>
 <div class="row">
-<button id="re">Recommencer</button>
+<button id="dr" aria-pressed="true">Bon départ à droite</button>
+<button id="ga" aria-pressed="false">Bon départ à gauche</button>
 </div>
-<p class="small">Pour changer l'angle à la main, fais glisser les points au bout des côtés (cercles en pointillés).</p>
-<p class="small">Flèches du clavier : étape précédente ou suivante. Espace : lecture.</p>
+<p class="small">Tu peux aussi changer l'angle en faisant glisser les points au bout des côtés.</p>
+</details>
 </section>
 </main>
 <script>
@@ -208,7 +219,7 @@ function draw(){
 }
 
 function texts(){
-  document.getElementById('steps').innerHTML=STEPS.map((s,i)=>`<li class="${i===step?'on':i<step?'done':''}">${s}</li>`).join('');
+  document.getElementById('steps').innerHTML=STEPS.map((s,i)=>`<i class="${i===step?'on':i<step?'done':''}"></i>`).join('')+`<span>Étape ${step+1} sur ${STEPS.length}</span>`;
   const sc=side==='droite'?'intérieure':'extérieure';
   const m=[
     `L'angle ${hat()} a pour sommet le point <b>${nm[1]}</b>. Le bon départ est la demi-droite <b>${dA()}</b>.`,
