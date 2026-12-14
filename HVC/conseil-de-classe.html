@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Préparer le conseil de classe en 6ème – 1er trimestre</title>
+<style>
+  :root{
+    --bleu:#8eaadb; --bleu-f:#2f4f86; --encre:#1d2433; --gris:#667085; --fond:#f4f6fb;
+    --carte:#fff; --ligne:#d9dfeb; --ok:#1f7a4d; --alerte:#b42318; --alerte-f:#fdecea;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--encre);background:var(--fond);line-height:1.45}
+  .page{max-width:860px;margin:0 auto;padding:24px 18px 60px}
+  h1{font-size:1.55rem;margin:0 0 4px;text-decoration:underline;text-underline-offset:4px}
+  .sous{color:var(--gris);margin:0 0 18px}
+  .carte{background:var(--carte);border:1px solid var(--ligne);border-radius:12px;padding:18px 20px;margin-bottom:18px}
+  .ident{display:grid;grid-template-columns:1fr 1fr 140px;gap:12px}
+  .ident label{font-weight:600;font-size:.92rem;display:block;margin-bottom:4px}
+  input[type=text],textarea,select{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--ligne);border-radius:8px;background:#fbfcfe}
+  input[type=text]:focus,textarea:focus{outline:2px solid var(--bleu);border-color:var(--bleu);background:#fff}
+  textarea{resize:vertical;min-height:2.6em}
+  .bandeau{background:var(--bleu);color:#10213f;font-weight:700;padding:7px 14px;border-radius:8px;margin:0 0 14px;text-decoration:underline}
+  .q{margin:0 0 16px}
+  .q.sub{margin-left:22px}
+  .ql{font-weight:600;margin-bottom:6px}
+  .h{font-weight:700;margin:6px 0 8px}
+  .opts{display:flex;flex-wrap:wrap;gap:6px 8px}
+  .opt{display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border:1px solid var(--ligne);border-radius:999px;cursor:pointer;background:#fbfcfe;user-select:none;font-size:.95rem}
+  .opt:hover{border-color:var(--bleu)}
+  .opt input{accent-color:var(--bleu-f);margin:0;width:16px;height:16px}
+  .opt:has(input:checked){background:#e7eefb;border-color:var(--bleu-f)}
+  .autre{margin-top:6px;display:flex;gap:8px;align-items:center}
+  .autre span{white-space:nowrap;font-size:.95rem}
+  .barre-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  button{font:inherit;font-weight:600;padding:10px 16px;border-radius:9px;border:1px solid var(--bleu-f);background:var(--bleu-f);color:#fff;cursor:pointer}
+  button.sec{background:#fff;color:var(--bleu-f)}
+  button.dang{background:#fff;color:var(--alerte);border-color:var(--alerte)}
+  button:hover{filter:brightness(1.08)}
+  .note{font-size:.88rem;color:var(--gris)}
+  .msg{margin-top:10px;font-size:.95rem}
+  .msg.ok{color:var(--ok)} .msg.err{color:var(--alerte)}
+  #codeZone{display:none;margin-top:12px}
+  #codeZone textarea{font-family:ui-monospace,Menlo,monospace;font-size:.78rem;height:90px}
+  .pied{text-align:center;margin-top:30px}
+  .pied a{color:var(--gris);font-size:.85rem}
+
+  /* ---- espace prof ---- */
+  #prof{display:none}
+  .drop{border:2px dashed var(--bleu);border-radius:12px;padding:18px;text-align:center;background:#f8faff}
+  .drop.over{background:#e7eefb}
+  .stats{display:flex;gap:14px;flex-wrap:wrap;margin:6px 0 0}
+  .stat{background:#f0f4fb;border-radius:10px;padding:8px 14px}
+  .stat b{font-size:1.3rem;display:block}
+  .res-q{margin:0 0 18px;break-inside:avoid}
+  .res-q .ql{margin-bottom:6px}
+  .bar-l{display:grid;grid-template-columns:minmax(120px,240px) 1fr 70px;gap:10px;align-items:center;font-size:.92rem;margin:3px 0}
+  .bar{height:14px;background:#eef1f7;border-radius:7px;overflow:hidden}
+  .bar i{display:block;height:100%;background:var(--bleu-f);border-radius:7px}
+  .bar-l .n{color:var(--gris);text-align:right;font-variant-numeric:tabular-nums}
+  .bar-l .qui{grid-column:1/-1;font-size:.8rem;color:var(--gris);margin:-2px 0 4px}
+  ul.txt{margin:4px 0 0;padding-left:18px}
+  ul.txt li{margin:3px 0}
+  ul.txt b{font-weight:600}
+  .vig{background:var(--alerte-f);border:1px solid #f5c2bd}
+  .vig h3{color:var(--alerte);margin-top:0}
+  .tag{display:inline-block;font-size:.8rem;background:#fff;border:1px solid #f5c2bd;color:var(--alerte);border-radius:999px;padding:1px 8px;margin:2px 4px 2px 0}
+  table{border-collapse:collapse;width:100%;font-size:.9rem}
+  td,th{border-bottom:1px solid var(--ligne);padding:6px 8px;text-align:left;vertical-align:top}
+  .onglets{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+  .onglets button{background:#fff;color:var(--bleu-f);padding:7px 13px}
+  .onglets button.on{background:var(--bleu-f);color:#fff}
+  .vue{display:none}.vue.on{display:block}
+  .fiche dt{font-weight:600;margin-top:8px}
+  .fiche dd{margin:2px 0 0 0;color:#344054}
+  h2{font-size:1.2rem;margin:0 0 10px}
+  h3{font-size:1.05rem;margin:18px 0 8px}
+
+  @media (max-width:640px){ .ident{grid-template-columns:1fr} .q.sub{margin-left:8px} .bar-l{grid-template-columns:1fr 1fr 50px} }
+  @media print{
+    body{background:#fff}
+    .page{padding:0}
+    .carte{border:none;padding:6px 0;margin-bottom:8px}
+    .no-print,.pied,#codeZone,.onglets{display:none!important}
+    .vue{display:block!important}
+    .opt{border-color:#999}
+    textarea{border:1px solid #bbb;resize:none}
+    .bandeau{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+<!-- ======================= FICHE ÉLÈVE ======================= -->
+<div id="eleve">
+  <h1>Préparer le conseil de classe en 6ème – 1<sup>er</sup> trimestre</h1>
+  <p class="sous">Réponds honnêtement : ta fiche est lue uniquement par ton professeur principal.</p>
+
+  <div class="carte">
+    <div class="ident">
+      <div><label for="nom">Nom</label><input type="text" id="nom" autocomplete="family-name"></div>
+      <div><label for="prenom">Prénom</label><input type="text" id="prenom" autocomplete="given-name"></div>
+      <div><label for="classe">Classe</label><input type="text" id="classe" placeholder="6e…"></div>
+    </div>
+  </div>
+
+  <div id="formulaire"></div>
+
+  <div class="carte no-print">
+    <div class="barre-actions">
+      <button id="btnFichier">💾 Enregistrer dans mes fichiers</button>
+      <button class="sec" id="btnPrint">🖨️ Imprimer</button>
+      <button class="dang" id="btnVider">Effacer</button>
+    </div>
+    <p class="note">Tes réponses sont gardées automatiquement sur cet appareil. Quand tu as fini, envoie ta fiche à ton professeur principal
+      <b>par École Directe</b> : appuie sur « Enregistrer dans mes fichiers » (sur iPad, choisis <b>« Enregistrer dans Fichiers »</b> : cela crée un fichier PDF et un fichier TXT), puis dépose <b>les deux fichiers</b> dans <b>« Rendre un devoir »</b>.</p>
+    <div id="msgEleve" class="msg"></div>
+  </div>
+
+  <div class="pied no-print"><a href="#prof" id="lienProf">Espace professeur</a></div>
+</div>
+
+<!-- ======================= ESPACE PROF ======================= -->
+<div id="prof">
+  <h1>Synthèse – conseil de classe 6ème, 1<sup>er</sup> trimestre</h1>
+  <p class="sous no-print">Importez les fiches reçues : tout reste dans ce navigateur, rien n’est envoyé sur Internet.</p>
+
+  <div class="carte no-print">
+    <div class="drop" id="drop">
+      <p style="margin:0 0 10px"><b>Glissez ici les fichiers rendus par les élèves</b> (.txt ou .pdf) (vous pouvez en sélectionner plusieurs d’un coup)</p>
+      <input type="file" id="fichiers" accept=".txt,.pdf,.json,text/plain,application/pdf,application/json" multiple>
+    </div>
+    <div class="barre-actions" style="margin-top:10px">
+      <button class="sec" id="btnCSV">⬇️ Export tableur (CSV)</button>
+      <button class="sec" id="btnPrintProf">🖨️ Imprimer la synthèse</button>
+      <button class="dang" id="btnViderProf">Tout vider</button>
+      <a href="#" id="retourEleve" class="note">← retour à la fiche élève</a>
+    </div>
+    <div id="msgProf" class="msg"></div>
+  </div>
+
+  <div class="carte">
+    <div class="stats" id="stats"></div>
+  </div>
+
+  <div class="onglets no-print">
+    <button data-v="vSynth" class="on">Synthèse</button>
+    <button data-v="vVig">Points de vigilance</button>
+    <button data-v="vEleves">Fiches individuelles</button>
+  </div>
+
+  <div class="vue on carte" id="vSynth"></div>
+  <div class="vue carte vig" id="vVig"></div>
+  <div class="vue carte" id="vEleves"></div>
+</div>
+
+</div>
+
+<script>
+/* ===================== Questionnaire ===================== */
+const SECTIONS = [
+ { titre:"La classe :", qs:[
+  {id:"c1", t:"radio", l:"1) Comment trouves-tu l’ambiance générale de la classe ?", o:["Bonne","Plutôt bonne","Mauvaise"]},
+  {id:"c1t", t:"text", l:"Pour quelles raisons ?", sub:1, r:2},
+  {id:"c2", t:"radio", l:"2) Te sens-tu à l’aise dans ta classe ?", o:["Oui","Plutôt oui","Non"]},
+  {id:"c2p", t:"check", l:"Précise pourquoi :", sub:1, autre:1, o:["Bonne entente entre les élèves","Mauvaise entente entre les élèves","Moqueries","Difficulté à s’intégrer dans le groupe classe"]},
+  {t:"h", l:"3) L’ambiance de travail :"},
+  {id:"c3a", t:"radio", l:"a) La classe se met-elle rapidement au travail ?", sub:1, o:["Oui","Parfois","Non"]},
+  {id:"c3b", t:"radio", l:"b) La classe sait être calme et attentive pour travailler ?", sub:1, o:["Oui","Parfois","Non"]},
+  {id:"c3t", t:"text", sub:1, r:2, l:"Si tu as répondu NON à une des questions, explique quand et pourquoi (bavardages, retard, bruit, mésentente…)."},
+  {id:"c4a", t:"radio", l:"4) a) Ta classe fait-elle preuve de solidarité et d’entraide ?", o:["Oui","Dans l’ensemble","Non"]},
+  {id:"c4b", t:"radio", l:"b) Penses-tu que tous les élèves se sentent intégrés et respectés dans le groupe classe ?", sub:1, o:["Oui","Non"]},
+  {id:"c4t", t:"text", sub:1, r:1, l:"Si non, pourquoi ?"},
+  {id:"c5", t:"text", r:2, l:"5) Donne un ou deux objectifs que l’on pourrait fixer à la classe pour le 2ème trimestre."}
+ ]},
+ { titre:"Mon 1er trimestre en 6ème.", qs:[
+  {id:"m1", t:"check", l:"1) Aujourd’hui, comment te sens-tu en 6ème ?", o:["Heureux.se","Bien","En difficulté.e","(Très) inquiet.ète","Serein.e","Confiant.e","Mal","Dépité.e","Ennuyé.e","Déterminé.e"]},
+  {id:"m2", t:"radio", l:"2) As-tu des difficultés pour travailler le soir ou pour préparer tes évaluations ?", o:["Oui","Non"]},
+  {id:"m2d", t:"check", l:"Quelles sont tes difficultés ?", sub:1, autre:1, o:["Trop de devoirs","Je suis fatigué","Je ne suis pas motivé","Je ne suis pas concentré","Je n’arrive pas à mémoriser mes cours","Je ne comprends pas les cours","Je n’ose pas demander de l’aide","Je ne sais pas comment apprendre","J’ai du mal à comprendre en classe","Je ne suis pas organisé"]},
+  {id:"m3", t:"radio", l:"3) Pour faire mes devoirs, je suis aidé par mes parents :", o:["Pas du tout","Un peu","Souvent","Tous les jours"]},
+  {id:"m4a", t:"text", r:1, l:"4) a) Quelles sont les matières que tu aimes travailler ?"},
+  {id:"m4b", t:"text", r:1, sub:1, l:"b) Quelles sont les matières que tu n’aimes pas travailler ?"},
+  {id:"m5", t:"radio", l:"5) Que penses-tu de ta participation en classe ?", o:["Insuffisante","Fragile","Satisfaisante","Très bonne"]},
+  {id:"m6", t:"text", r:2, l:"6) Quel est ton meilleur souvenir dans la classe ou au collège depuis ton début d’année ?"},
+  {id:"m7", t:"text", r:2, l:"7) As-tu des problèmes particuliers dans le collège (récréation, self, vie scolaire…) ?"},
+  {id:"m8", t:"text", r:2, l:"8) Sur quel(s) point(s) souhaites-tu progresser au 2ème trimestre ? (participation, comportement, bavardages…)"},
+  {id:"m9", t:"text", r:2, l:"9) As-tu des questions, des demandes à formuler aux enseignants ou à la vie scolaire, ou bien une situation personnelle à évoquer ?"}
+ ]}
+];
+const QS = SECTIONS.flatMap(s=>s.qs).filter(q=>q.id);
+const CLE_ELEVE = "conseil6e-t1-eleve", CLE_PROF = "conseil6e-t1-prof";
+const $ = s => document.querySelector(s);
+const esc = s => String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* ===================== Rendu du formulaire ===================== */
+function rendreFormulaire(){
+  let h="";
+  SECTIONS.forEach(s=>{
+    h+=`<div class="carte"><div class="bandeau">${esc(s.titre)}</div>`;
+    s.qs.forEach(q=>{
+      if(q.t==="h"){ h+=`<div class="h">${esc(q.l)}</div>`; return; }
+      h+=`<div class="q${q.sub?" sub":""}"><div class="ql">${esc(q.l)}</div>`;
+      if(q.t==="text") h+=`<textarea name="${q.id}" rows="${q.r||2}"></textarea>`;
+      else{
+        h+=`<div class="opts">`+q.o.map(o=>`<label class="opt"><input type="${q.t==="radio"?"radio":"checkbox"}" name="${q.id}" value="${esc(o)}">${esc(o)}</label>`).join("")+`</div>`;
+        if(q.autre) h+=`<div class="autre"><span>Autre :</span><input type="text" name="${q.id}_autre"></div>`;
+      }
+      h+=`</div>`;
+    });
+    h+=`</div>`;
+  });
+  $("#formulaire").innerHTML=h;
+}
+
+function lireFiche(){
+  const r={};
+  QS.forEach(q=>{
+    if(q.t==="text") r[q.id]=document.querySelector(`[name="${q.id}"]`).value.trim();
+    else if(q.t==="radio") r[q.id]=(document.querySelector(`[name="${q.id}"]:checked`)||{}).value||"";
+    else{
+      r[q.id]=[...document.querySelectorAll(`[name="${q.id}"]:checked`)].map(i=>i.value);
+      if(q.autre) r[q.id+"_autre"]=document.querySelector(`[name="${q.id}_autre"]`).value.trim();
+    }
+  });
+  return {v:1, nom:$("#nom").value.trim(), prenom:$("#prenom").value.trim(), classe:$("#classe").value.trim(), date:new Date().toISOString().slice(0,10), r};
+}
+function ecrireFiche(f){
+  if(!f) return;
+  $("#nom").value=f.nom||""; $("#prenom").value=f.prenom||""; $("#classe").value=f.classe||"";
+  const r=f.r||{};
+  QS.forEach(q=>{
+    if(q.t==="text") document.querySelector(`[name="${q.id}"]`).value=r[q.id]||"";
+    else{
+      const vals=[].concat(r[q.id]||[]);
+      document.querySelectorAll(`[name="${q.id}"]`).forEach(i=>i.checked=vals.includes(i.value));
+      if(q.autre) document.querySelector(`[name="${q.id}_autre"]`).value=r[q.id+"_autre"]||"";
+    }
+  });
+}
+const sauver=()=>{ try{localStorage.setItem(CLE_ELEVE,JSON.stringify(lireFiche()))}catch(e){} };
+
+/* ===================== Version lisible (fichier .txt) ===================== */
+function texteLisible(f){
+  const L=[`PRÉPARER LE CONSEIL DE CLASSE EN 6ÈME – 1er TRIMESTRE`,`${f.prenom} ${f.nom.toUpperCase()} – ${f.classe||""} – ${f.date}`];
+  SECTIONS.forEach(s=>{ L.push("",`== ${s.titre} ==`); s.qs.forEach(q=>{
+    if(q.t==="h"){ L.push(q.l); return; }
+    let x=f.r[q.id]; x=Array.isArray(x)?x.join(", "):x;
+    if(q.autre&&f.r[q.id+"_autre"]) x=(x?x+", ":"")+"Autre : "+f.r[q.id+"_autre"];
+    L.push(`${q.l}\r\n   → ${x||"—"}`);
+  }); });
+  return L.join("\r\n");
+}
+
+/* ===================== Génération du PDF (sans Internet) ===================== */
+const HW=[278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584];
+const WIN={"€":128,"…":133,"Œ":140,"‘":145,"’":146,"“":147,"”":148,"•":149,"–":150,"—":151,"œ":156,"Ÿ":159};
+const WSPEC={"’":222,"‘":222,"“":333,"”":333,"–":556,"—":1000,"…":1000,"œ":944,"Œ":1000,"«":556,"»":556,"→":584};
+function pdfChars(str){ // -> tableau de codes WinAnsi
+  const out=[];
+  for(const ch of String(str).replace(/→/g,"->").replace(/[\r\n\t]+/g," ")){
+    const c=ch.codePointAt(0);
+    if((c>=32&&c<127)||(c>=160&&c<=255)) out.push(c);
+    else if(WIN[ch]) out.push(WIN[ch]);
+    else{ const b=ch.normalize("NFD").charCodeAt(0); if(b>=32&&b<127) out.push(b); }
+  }
+  return out;
+}
+function pdfLarg(str,size,gras){
+  let w=0;
+  for(const ch of String(str)){
+    const c=ch.codePointAt(0);
+    if(c>=32&&c<127) w+=HW[c-32];
+    else if(WSPEC[ch]) w+=WSPEC[ch];
+    else{ const b=ch.normalize("NFD").charCodeAt(0); w+=(b>=32&&b<127)?HW[b-32]:556; }
+  }
+  return w*size/1000*(gras?1.07:1);
+}
+function pdfStr(str){
+  return "("+pdfChars(str).map(c=>c===40||c===41||c===92?"\\"+String.fromCharCode(c):c<127?String.fromCharCode(c):"\\"+c.toString(8).padStart(3,"0")).join("")+")";
+}
+function couper(txt,size,gras,maxw){
+  const lignes=[];
+  String(txt).split(/\r?\n/).forEach(par=>{
+    let l="";
+    par.split(/\s+/).filter(Boolean).forEach(mot=>{
+      const essai=l?l+" "+mot:mot;
+      if(pdfLarg(essai,size,gras)<=maxw||!l) l=essai; else { lignes.push(l); l=mot; }
+    });
+    lignes.push(l);
+  });
+  return lignes;
+}
+function pdfFiche(f){
+  const W=595.28,H=841.89,M=46,CW=W-2*M,BLEU="0.557 0.667 0.859",FONCE="0.184 0.31 0.525",GRIS="0.45 0.47 0.52";
+  const pages=[]; let ops, y;
+  const nouvellePage=()=>{ ops=[]; pages.push(ops); y=H-M; };
+  const besoin=h=>{ if(y-h<M+14) nouvellePage(); };
+  const texte=(x,yb,s,size,gras,coul)=>ops.push(`BT /${gras?"F2":"F1"} ${size} Tf ${coul||"0.11 0.14 0.2"} rg ${x.toFixed(2)} ${yb.toFixed(2)} Td ${pdfStr(s)} Tj ET`);
+  const r=f.r||{};
+  nouvellePage();
+  texte(M,y-14,"Préparer le conseil de classe en 6ème – 1er trimestre",15,true); y-=24;
+  ops.push(`0.8 0.84 0.9 RG 0.8 w ${M} ${(y-26).toFixed(2)} ${CW} 24 re S`);
+  let x=M+8;
+  [["Nom : ",f.nom.toUpperCase()],["Prénom : ",f.prenom],["Classe : ",f.classe||"—"],["Date : ",f.date.split("-").reverse().join("/")]].forEach(([a,b])=>{
+    texte(x,y-17,a,10,true); x+=pdfLarg(a,10,true); texte(x,y-17,b,10,false); x+=pdfLarg(b,10,false)+22;
+  });
+  y-=38;
+  SECTIONS.forEach(s=>{
+    besoin(60);
+    ops.push(`${BLEU} rg ${M} ${(y-18).toFixed(2)} ${CW} 19 re f`);
+    texte(M+8,y-13,s.titre,11,true,"0.06 0.13 0.25"); y-=28;
+    s.qs.forEach(q=>{
+      const ind=q.sub?16:0, maxw=CW-ind;
+      if(q.t==="h"){ besoin(30); texte(M,y-10,q.l,10,true); y-=15; return; }
+      const lab=couper(q.l,10,true,maxw);
+      besoin(lab.length*13+18);
+      lab.forEach(l=>{ texte(M+ind,y-10,l,10,true); y-=13; });
+      y-=3;
+      if(q.t==="text"){
+        const v=r[q.id];
+        if(v) couper(v,10,false,maxw-10).forEach(l=>{ besoin(13); texte(M+ind+8,y-10,l,10,false,FONCE); y-=13; });
+        else { texte(M+ind+8,y-10,"(pas de réponse)",9,false,GRIS); y-=13; }
+      }else{
+        const vals=[].concat(r[q.id]||[]); let xx=M+ind;
+        besoin(16);
+        q.o.forEach(o=>{
+          const w=13+pdfLarg(o,10,false)+16;
+          if(xx+w>M+CW&&xx>M+ind){ xx=M+ind; y-=16; besoin(16); }
+          ops.push(`0.35 0.38 0.45 RG 0.8 w ${xx.toFixed(2)} ${(y-10).toFixed(2)} 9 9 re S`);
+          if(vals.includes(o)) ops.push(`${FONCE} rg ${(xx+1.8).toFixed(2)} ${(y-8.2).toFixed(2)} 5.4 5.4 re f`);
+          texte(xx+13,y-9,o,10,vals.includes(o),vals.includes(o)?FONCE:null);
+          xx+=w;
+        });
+        y-=16;
+        if(q.autre){
+          const a=r[q.id+"_autre"];
+          besoin(14); texte(M+ind,y-10,"Autre : ",10,false);
+          texte(M+ind+pdfLarg("Autre : ",10,false),y-10,a||"—",10,false,a?FONCE:GRIS); y-=14;
+        }
+      }
+      y-=8;
+    });
+    y-=4;
+  });
+  const N=pages.length;
+  pages.forEach((p,i)=>p.push(`BT /F1 8 Tf ${GRIS} rg ${M} 26 Td ${pdfStr(`${f.prenom} ${f.nom.toUpperCase()} – ${f.classe||""} – page ${i+1}/${N}`)} Tj ET`));
+  // assemblage
+  const obj=[]; const add=s=>{ obj.push(s); return obj.length; };
+  add("<< /Type /Catalog /Pages 2 0 R >>"); add("");
+  add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>");
+  add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>");
+  const kids=[];
+  pages.forEach(p=>{
+    const flux=p.join("\n");
+    const c=add(`<< /Length ${flux.length} >>\nstream\n${flux}\nendstream`);
+    kids.push(add(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${c} 0 R >>`));
+  });
+  obj[1]=`<< /Type /Pages /Kids [${kids.map(k=>k+" 0 R").join(" ")}] /Count ${kids.length} >>`;
+  let out="%PDF-1.4\n% "+encoder(f)+"\n"; const offs=[];
+  obj.forEach((o,i)=>{ offs.push(out.length); out+=`${i+1} 0 obj\n${o}\nendobj\n`; });
+  const xref=out.length;
+  out+=`xref\n0 ${obj.length+1}\n0000000000 65535 f \n`+offs.map(o=>String(o).padStart(10,"0")+" 00000 n \n").join("");
+  out+=`trailer\n<< /Size ${obj.length+1} /Root 1 0 R /Info << /Title ${pdfStr("Conseil de classe – "+f.prenom+" "+f.nom)} >> >>\nstartxref\n${xref}\n%%EOF\n`;
+  return out;
+}
+
+/* ===================== Encodage du code-réponse ===================== */
+function encoder(obj){
+  const b=new TextEncoder().encode(JSON.stringify(obj)); let s="";
+  for(const x of b) s+=String.fromCharCode(x);
+  return "CONSEIL6E:"+btoa(s)+":FIN";
+}
+function decoderTout(texte){
+  const out=[]; const re=/CONSEIL6E:([A-Za-z0-9+\/=\s]+?):FIN/g; let m;
+  while((m=re.exec(texte))){
+    try{ const bin=atob(m[1].replace(/\s+/g,"")); out.push(JSON.parse(new TextDecoder().decode(Uint8Array.from(bin,c=>c.charCodeAt(0))))); }catch(e){}
+  }
+  return out;
+}
+
+function msg(el,t,ok){ el.textContent=t; el.className="msg "+(ok?"ok":"err"); }
+function verifierIdentite(){
+  const f=lireFiche();
+  if(!f.nom||!f.prenom){ msg($("#msgEleve"),"⚠️ Écris ton nom et ton prénom en haut de la fiche.",false); $("#nom").focus(); return null; }
+  return f;
+}
+const nomFichier=f=>`conseil6e_${(f.classe||"").replace(/\W+/g,"")}_${f.nom}_${f.prenom}`.normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^\w-]+/g,"-")+".txt";
+
+/* ===================== Espace prof ===================== */
+let base=[];
+const cleEleve=f=>(f.nom+"|"+f.prenom).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").trim();
+function chargerBase(){ try{ base=JSON.parse(localStorage.getItem(CLE_PROF)||"[]") }catch(e){ base=[] } }
+function sauverBase(){ try{ localStorage.setItem(CLE_PROF,JSON.stringify(base)) }catch(e){} }
+function ajouter(fiches){
+  let n=0,m=0;
+  fiches.forEach(f=>{
+    if(!f||!f.r||!f.nom) return;
+    const i=base.findIndex(b=>cleEleve(b)===cleEleve(f));
+    if(i>=0){ base[i]=f; m++; } else { base.push(f); n++; }
+  });
+  base.sort((a,b)=>(a.nom+a.prenom).localeCompare(b.nom+b.prenom,"fr"));
+  sauverBase(); rendreProf();
+  msg($("#msgProf"),`${n} fiche(s) ajoutée(s)`+(m?`, ${m} mise(s) à jour (même élève)`:"")+`.`, n+m>0);
+}
+const qui=f=>`${f.prenom} ${f.nom.toUpperCase()}`;
+const val=(f,id)=>f.r[id];
+
+function vigilance(f){
+  const t=[], r=f.r, inc=(id,v)=>[].concat(r[id]||[]).includes(v);
+  if(r.c1==="Mauvaise") t.push("Ambiance jugée mauvaise");
+  if(r.c2==="Non") t.push("Pas à l’aise en classe");
+  if(inc("c2p","Moqueries")) t.push("Moqueries");
+  if(inc("c2p","Difficulté à s’intégrer dans le groupe classe")) t.push("Difficulté d’intégration");
+  if(inc("c2p","Mauvaise entente entre les élèves")) t.push("Mauvaise entente");
+  if(r.c4b==="Non") t.push("Élèves non intégrés/respectés");
+  ["Mal","(Très) inquiet.ète","En difficulté.e","Dépité.e"].forEach(v=>{ if(inc("m1",v)) t.push("Se sent : "+v); });
+  if(inc("m2d","Je n’ose pas demander de l’aide")) t.push("N’ose pas demander de l’aide");
+  if(r.m3==="Pas du tout") t.push("Aucune aide à la maison");
+  if(r.m5==="Insuffisante") t.push("Participation insuffisante");
+  if(r.m7) t.push("Problème signalé au collège (Q7)");
+  if(r.m9) t.push("Question / situation à évoquer (Q9)");
+  return t;
+}
+
+function rendreProf(){
+  const N=base.length;
+  const nbVig=base.filter(f=>vigilance(f).length).length;
+  const classes=[...new Set(base.map(f=>f.classe).filter(Boolean))].join(", ")||"—";
+  $("#stats").innerHTML=`<div class="stat"><b>${N}</b>fiches reçues</div><div class="stat"><b>${nbVig}</b>élèves avec point(s) de vigilance</div><div class="stat"><b>${esc(classes)}</b>classe(s)</div>`;
+  if(!N){ ["#vSynth","#vVig","#vEleves"].forEach(s=>$(s).innerHTML=`<p class="note">Aucune fiche importée pour l’instant.</p>`); return; }
+
+  // Synthèse
+  let h="";
+  SECTIONS.forEach(s=>{
+    h+=`<div class="bandeau">${esc(s.titre)}</div>`;
+    s.qs.forEach(q=>{
+      if(q.t==="h"){ h+=`<div class="h">${esc(q.l)}</div>`; return; }
+      h+=`<div class="res-q"><div class="ql">${esc(q.l)}</div>`;
+      if(q.t==="text"){
+        const rep=base.filter(f=>val(f,q.id));
+        h+=rep.length?`<ul class="txt">${rep.map(f=>`<li><b>${esc(qui(f))}</b> : ${esc(val(f,q.id))}</li>`).join("")}</ul>`:`<p class="note">Aucune réponse.</p>`;
+      }else{
+        const rep=base.filter(f=>[].concat(val(f,q.id)||[]).length).length;
+        q.o.forEach(o=>{
+          const ceux=base.filter(f=>[].concat(val(f,q.id)||[]).includes(o));
+          const pct=N?Math.round(ceux.length*100/N):0;
+          const noms=(ceux.length && ceux.length<=8 && (q.t==="check"||/Non|Mauvaise|Mal|Insuffisante|Pas du tout/.test(o)))?`<div class="qui">${ceux.map(f=>esc(qui(f))).join(", ")}</div>`:"";
+          h+=`<div class="bar-l"><span>${esc(o)}</span><div class="bar"><i style="width:${pct}%"></i></div><span class="n">${ceux.length} (${pct}%)</span>${noms}</div>`;
+        });
+        if(rep<N) h+=`<p class="note">${N-rep} sans réponse</p>`;
+        if(q.autre){
+          const a=base.filter(f=>f.r[q.id+"_autre"]);
+          if(a.length) h+=`<div class="note" style="margin-top:4px">Autre :</div><ul class="txt">${a.map(f=>`<li><b>${esc(qui(f))}</b> : ${esc(f.r[q.id+"_autre"])}</li>`).join("")}</ul>`;
+        }
+      }
+      h+=`</div>`;
+    });
+  });
+  $("#vSynth").innerHTML=h;
+
+  // Vigilance
+  const v=base.map(f=>({f,t:vigilance(f)})).filter(x=>x.t.length).sort((a,b)=>b.t.length-a.t.length);
+  $("#vVig").innerHTML=`<h3>Points de vigilance (${v.length} élève(s))</h3>`+(v.length?`<table><tr><th>Élève</th><th>Signaux</th><th>Q7 / Q9</th></tr>`+
+    v.map(x=>`<tr><td><b>${esc(qui(x.f))}</b></td><td>${x.t.map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</td><td>${[x.f.r.m7,x.f.r.m9].filter(Boolean).map(esc).join("<br>")}</td></tr>`).join("")+`</table>`:`<p>Aucun signal particulier.</p>`);
+
+  // Fiches individuelles
+  $("#vEleves").innerHTML=base.map(f=>{
+    let d=`<h3>${esc(qui(f))} <span class="note">${esc(f.classe||"")} · ${esc(f.date||"")}</span></h3><dl class="fiche">`;
+    QS.forEach(q=>{
+      let x=val(f,q.id); x=Array.isArray(x)?x.join(", "):x;
+      if(q.autre&&f.r[q.id+"_autre"]) x=(x?x+", ":"")+"Autre : "+f.r[q.id+"_autre"];
+      d+=`<dt>${esc(q.l)}</dt><dd>${x?esc(x):"<span class='note'>—</span>"}</dd>`;
+    });
+    return d+`</dl><hr style="border:none;border-top:1px solid var(--ligne);margin:16px 0">`;
+  }).join("");
+}
+
+function exportCSV(){
+  if(!base.length) return msg($("#msgProf"),"Aucune fiche à exporter.",false);
+  const cols=["Nom","Prénom","Classe","Date"]; const ids=[];
+  QS.forEach(q=>{ cols.push(q.l.replace(/\s+/g," ")); ids.push(q.id); if(q.autre){ cols.push(q.l+" (autre)"); ids.push(q.id+"_autre"); } });
+  cols.push("Points de vigilance");
+  const c=x=>`"${String(x??"").replace(/"/g,'""')}"`;
+  const lignes=[cols.map(c).join(";")].concat(base.map(f=>[f.nom,f.prenom,f.classe,f.date,...ids.map(i=>[].concat(f.r[i]??"").join(" | ")),vigilance(f).join(" | ")].map(c).join(";")));
+  telecharger("﻿"+lignes.join("\r\n"),"synthese_conseil6e_T1.csv","text/csv;charset=utf-8");
+}
+function telecharger(contenu,nom,type){
+  const url=URL.createObjectURL(new Blob([contenu],{type}));
+  const a=document.createElement("a"); a.href=url; a.download=nom;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),600000);
+  return url;
+}
+
+/* ===================== Navigation ===================== */
+function route(){
+  const prof=location.hash==="#prof";
+  $("#eleve").style.display=prof?"none":"block";
+  $("#prof").style.display=prof?"block":"none";
+  if(prof) rendreProf();
+}
+
+/* ===================== Branchements ===================== */
+rendreFormulaire();
+chargerBase();
+try{ ecrireFiche(JSON.parse(localStorage.getItem(CLE_ELEVE)||"null")) }catch(e){}
+document.addEventListener("input",e=>{ if(e.target.closest("#eleve")) sauver(); if(e.target.tagName==="TEXTAREA"){e.target.style.height="auto";e.target.style.height=e.target.scrollHeight+2+"px";} });
+document.addEventListener("change",e=>{ if(e.target.closest("#eleve")) sauver(); });
+
+const estTablette=()=>/iPad|iPhone|Android/.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent));
+$("#btnFichier").onclick=async()=>{ const f=verifierIdentite(); if(!f) return;
+  const base=nomFichier(f).replace(/\.txt$/,"");
+  const pdf=pdfFiche(f);
+  const txt="\ufeff"+texteLisible(f)+"\r\n\r\n--- Code pour le professeur (ne pas modifier) ---\r\n"+encoder(f);
+  const el=$("#msgEleve");
+  // iPad / tablette : feuille de partage avec les 2 fichiers -> « Enregistrer dans Fichiers »
+  if(estTablette()&&navigator.canShare){
+    const fichiers=[new File([pdf],base+".pdf",{type:"application/pdf"}),new File([txt],base+".txt",{type:"text/plain"})];
+    if(navigator.canShare({files:fichiers})){
+      try{
+        await navigator.share({files:fichiers});
+        el.className="msg ok";
+        el.innerHTML=`✅ C’est enregistré ! Tu as maintenant <b>${esc(base)}.pdf</b> et <b>${esc(base)}.txt</b> dans l’app <b>Fichiers</b>.<br>Sur École Directe, ouvre le devoir et choisis « Rendre un devoir », puis ajoute <b>les deux fichiers</b>.`;
+        return;
+      }catch(e){
+        if(e.name==="AbortError"){ msg(el,"Enregistrement annulé. Appuie à nouveau sur le bouton et choisis « Enregistrer dans Fichiers ».",false); return; }
+      }
+    }
+  }
+  // Ordinateur (ou si le partage n'est pas possible) : téléchargements classiques
+  const uPdf=telecharger(pdf,base+".pdf","application/octet-stream");
+  const uTxt=URL.createObjectURL(new Blob([txt],{type:"application/octet-stream"}));
+  setTimeout(()=>{ const a=document.createElement("a"); a.href=uTxt; a.download=base+".txt"; document.body.appendChild(a); a.click(); a.remove(); },1500);
+  setTimeout(()=>URL.revokeObjectURL(uTxt),600000);
+  el.className="msg ok";
+  el.innerHTML=`✅ Deux fichiers ont été enregistrés dans ton dossier <b>Téléchargements</b> :<br>• <a href="${uPdf}" download="${esc(base)}.pdf">${esc(base)}.pdf</a><br>• <a href="${uTxt}" download="${esc(base)}.txt">${esc(base)}.txt</a><br>Dépose les deux dans « Rendre un devoir » sur École Directe. <span class="note">(S’il en manque un, appuie sur son nom ci-dessus.)</span>`; };
+$("#btnPrint").onclick=()=>window.print();
+$("#btnVider").onclick=()=>{ if(confirm("Effacer toutes tes réponses ?")){ localStorage.removeItem(CLE_ELEVE); ecrireFiche({r:{}}); msg($("#msgEleve"),"Fiche effacée.",true);} };
+
+$("#fichiers").onchange=e=>lireFichiers(e.target.files);
+const drop=$("#drop");
+["dragenter","dragover"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add("over")}));
+["dragleave","drop"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove("over")}));
+drop.addEventListener("drop",e=>lireFichiers(e.dataTransfer.files));
+async function lireFichiers(files){
+  const res=[];
+  for(const file of files){ try{ const t=await file.text(); const j=t.includes("CONSEIL6E:")?decoderTout(t):[JSON.parse(t)]; res.push(...j);}catch(e){} }
+  ajouter(res); $("#fichiers").value="";
+}
+$("#btnCSV").onclick=exportCSV;
+$("#btnPrintProf").onclick=()=>window.print();
+$("#btnViderProf").onclick=()=>{ if(confirm("Supprimer toutes les fiches importées de ce navigateur ?")){ base=[]; sauverBase(); rendreProf(); } };
+$("#retourEleve").onclick=e=>{ e.preventDefault(); history.pushState("",document.title,location.pathname); route(); };
+document.querySelectorAll(".onglets button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll(".onglets button").forEach(x=>x.classList.toggle("on",x===b));
+  document.querySelectorAll(".vue").forEach(v=>v.classList.toggle("on",v.id===b.dataset.v));
+});
+window.addEventListener("hashchange",route);
+route();
+</script>
+</body>
+</html>
