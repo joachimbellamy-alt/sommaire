@@ -83,6 +83,9 @@ input{font:inherit;font-size:18px;min-height:44px;padding:6px 10px;border-radius
 <button id="rl" aria-label="Tourner vers la gauche">↺ Tourner</button>
 <button id="rr" aria-label="Tourner vers la droite">Tourner ↻</button>
 </div>
+<div class="row" id="trace" hidden>
+<button id="trbtn" class="main">✏️ Tracer le trait</button>
+</div>
 <div class="row" id="retire" hidden>
 <button id="out" class="main">Enlever le rapporteur</button>
 </div>
@@ -157,6 +160,7 @@ function build(){
   <g id="ptc"></g>
   <g id="pr">${prot()}</g>
   <g id="regle"></g>
+  <g id="crayon" style="opacity:0;pointer-events:none"><g transform="rotate(180)"><path d="M0 0L16 -6V6Z" fill="#e9c08a"/><path d="M0 0L6 -2.3V2.3Z" fill="#333"/><rect x="16" y="-6" width="62" height="12" fill="#f5b700" stroke="#a07800"/><rect x="78" y="-6" width="9" height="12" fill="#c0c0c0"/><rect x="87" y="-6" width="12" height="12" rx="3" fill="#e8798a"/></g></g>
   <path id="arc" fill="none" stroke="var(--green)" stroke-width="7" stroke-linecap="round" opacity=".75"/>
   <circle id="dot" r="8" fill="var(--green)"/>
   <g id="cnt"><circle r="22" class="halo2"/><text id="cntt" class="txt" style="stroke:none" fill="var(--green)" text-anchor="middle" dominant-baseline="central"></text></g>
@@ -196,7 +200,8 @@ function draw(){
   q('cnt').setAttribute('transform',`translate(${cx} ${cy})`);q('cnt').style.opacity=on?1:0;
   q('cntt').textContent=Math.round(S.sw);
   q('ptc').style.opacity=step>=5||(mode==='voir'&&step===4&&S.sw>=a-.5)?1:0;
-  const[ex,ey]=pt(d1(),L);q('lc').setAttribute('x2',O.x+S.ln*(ex-O.x));q('lc').setAttribute('y2',O.y+S.ln*(ey-O.y));
+  const[ex,ey]=pt(d1(),L),tx0=O.x+S.ln*(ex-O.x),ty0=O.y+S.ln*(ey-O.y);q('lc').setAttribute('x2',tx0);q('lc').setAttribute('y2',ty0);
+  if(!drag||drag.k!=='tr'){q('crayon').setAttribute('transform',`translate(${tx0} ${ty0}) rotate(${-d1()-30*sg()}) scale(1.6)`);q('crayon').style.opacity=S.ln>.005&&S.ln<.995?1:0}
   q('regle').style.opacity=S.rg;
   const rc=a<30?70:a<60?50:40,[tx,ty]=pt(d0()+sg()*a/2,rc+(a<30?40:30));
   q('cote').setAttribute('d',S.res>.5?arc(rc,d0(),d1()):'');
@@ -232,7 +237,7 @@ function texts(){
   $('msg').innerHTML=(faire?mf:m)[step];
   if(false)fb(step===4?(a<180?`Piège : si on compte sur l'autre graduation, on trace un angle de ${180-a}°.`:'Piège : ne compte pas sur l\'autre graduation.'):'');
   document.body.className=faire?`faire s${step}`:'';
-  $('voir').hidden=faire;$('tourne').hidden=!(faire&&step===2);$('retire').hidden=!(faire&&step===5);
+  $('voir').hidden=faire;$('tourne').hidden=!(faire&&step===2);$('retire').hidden=!(faire&&step===5);$('trace').hidden=!(faire&&step===6);
   $('mv').setAttribute('aria-pressed',!faire);$('mf').setAttribute('aria-pressed',faire);
   $('dr').setAttribute('aria-pressed',side==='droite');$('ga').setAttribute('aria-pressed',side==='gauche');
   $('play').textContent=playing?'⏸ Pause':'▶ Lecture';
@@ -241,10 +246,10 @@ function texts(){
 function go(k,anim=true){
   step=Math.max(0,Math.min(LAST,k));texts();
   cancelAnimationFrame(raf);
-  const from={...S},to=target(step),dur=reduce||!anim?0:(step===4?2600:step===6?2200:1300),t0=performance.now();
+  const from={...S},to=target(step),dur=reduce||!anim?0:(step===4?2600:step===6?3400:1300),t0=performance.now();
   const tick=now=>{
     const p=dur?Math.min(1,(now-t0)/dur):1,e=step===4?p:p<.5?2*p*p:1-(-2*p+2)**2/2;
-    for(const k in to){const f=k==='ln'?Math.max(0,(p-.45)/.55):e;S[k]=from[k]+(to[k]-from[k])*f}
+    for(const k in to){const f=k==='ln'?Math.max(0,(p-.3)/.7):e;S[k]=from[k]+(to[k]-from[k])*f}
     draw();
     if(p<1)raf=requestAnimationFrame(tick);
     else if(playing){if(step<LAST)timer=setTimeout(()=>go(step+1),900);else{playing=false;texts()}}
@@ -267,7 +272,12 @@ function checkRot(){
   fb(Math.abs(d)>170?'Le trait est aligné, mais le 0 est de l\'autre côté : fais un demi-tour.':`Continue de tourner : le bon départ du rapporteur doit se poser sur ${dA()}.`);
 }
 function enleve(){S.px=AW.x;S.py=AW.y;draw();nextF(`Le rapporteur est enlevé. Le point ${nm[2]} est resté sur la feuille.`)}
-function setTmp(x,y){$('tmp').setAttribute('x2',x);$('tmp').setAttribute('y2',y)}
+function setTmp(x,y){$('tmp').setAttribute('x2',x);$('tmp').setAttribute('y2',y);const c=$('crayon'),far=Math.hypot(x-O.x,y-O.y)>3;c.setAttribute('transform',`translate(${x} ${y}) rotate(${-ang({x,y},O.x,O.y)-30*sg()}) scale(1.6)`);c.style.opacity=far?1:0}
+function traceAuto(){
+  if(drag)return;drag={k:'auto'};const t0=performance.now(),dur=reduce?0:3000;
+  const tick=now=>{const p=dur?Math.min(1,(now-t0)/dur):1;S.rg=Math.min(1,p*4);S.ln=Math.max(0,(p-.25)/.75);draw();if(p<1)requestAnimationFrame(tick);else{drag=null;S.rg=0;S.res=1;draw();nextF(`Le trait passe par le point ${nm[2]} : l'angle est tracé.`)}};
+  requestAnimationFrame(tick);
+}
 function moveCnt(p){
   let sw=Math.round(((sg()*(ang(p,O.x,O.y)-d0()))%360+360)%360);
   if(sw>a+(360-a)/2)sw=0;if(Math.abs(sw-a)<=2)sw=a;
@@ -336,6 +346,7 @@ sv.addEventListener('pointerup',up);sv.addEventListener('pointercancel',up);
 $('rl').onclick=()=>{S.rot+=5;draw();checkRot()};
 $('rr').onclick=()=>{S.rot-=5;draw();checkRot()};
 $('out').onclick=enleve;
+$('trbtn').onclick=traceAuto;
 $('choix').onsubmit=e=>{
   e.preventDefault();const n=Math.round(+$('ang').value);
   if(!(n>=1&&n<=359)){$('angaide').textContent='Écris un nombre entier entre 1 et 359.';return}
