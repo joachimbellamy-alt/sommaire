@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deux récits, un seul combat – Thésée et le Minotaure</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap">
+<style>
+:root{
+  --bg:#f6f4ef; --surface:#ffffff; --fg:#1f2230; --muted:#5d6274; --line:#dcd8cc; --accent:#5b2c83; --tray:#efe9dc;
+  --ok:#1f8a4c; --bad:#c62f2f;
+  --imp:#2f6fd6; --imp-bg:#dbe7ff; --ps:#c2410c; --ps-bg:#ffe0cc; --fil:#c8102e;
+  --display:"Bricolage Grotesque","Avenir Next",system-ui,sans-serif;
+  --body:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#14151b; --surface:#1d1f29; --fg:#ebecf2; --muted:#a4a8b8; --line:#33364a; --accent:#c9a2f0; --tray:#1a1c25;
+  --ok:#4cc27e; --bad:#ff6b6b; --imp:#8fb3ff; --imp-bg:#1f3561; --ps:#ffa26b; --ps-bg:#5a2a10; --fil:#ff5c74; color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:18px;line-height:1.5}
+.wrap{max-width:1100px;margin:0 auto;padding:24px 16px 64px;display:flex;flex-direction:column;gap:20px}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
+h1{font-size:clamp(1.7rem,4vw,2.4rem);font-weight:800;line-height:1.1}
+h3{font-size:1.1rem;font-weight:700}
+p{margin:0}
+.kicker{font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:700}
+.consigne{background:var(--tray);border-left:4px solid var(--accent);border-radius:6px;padding:10px 14px}
+button{font:inherit;font-size:1rem;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:8px;padding:8px 16px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button.chosen-good{background:var(--ok);border-color:var(--ok);color:#fff}
+button.chosen-bad{background:var(--bad);border-color:var(--bad);color:#fff}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.imp{background:var(--imp-bg);border-bottom:3px dotted var(--imp);border-radius:4px;padding:0 2px}
+.ps{background:var(--ps-bg);border-bottom:3px solid var(--ps);border-radius:4px;padding:0 2px}
+.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
+.recit{background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:16px 20px;line-height:1.95;font-size:1.08rem}
+.recit h2{font-size:1.4rem;margin-bottom:6px}
+.recit.a h2{color:var(--imp)} .recit.b h2{color:var(--ps)}
+.quiz{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:6px 20px}
+.q{display:flex;flex-direction:column;gap:8px;padding:14px 0}
+.q + .q{border-top:1px dashed var(--line)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.fb{min-height:1.4em}
+.conclusion{background:linear-gradient(135deg,color-mix(in srgb,var(--ps) 18%,var(--surface)),var(--surface));border:2px solid var(--ps);border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:10px}
+.conclusion .big{font-family:var(--display);font-size:clamp(1.3rem,3vw,1.7rem);font-weight:800}
+.fil{display:flex;flex-wrap:wrap;gap:12px 8px;padding:6px 0}
+.fil span{position:relative;font-size:.95rem;background:var(--ps-bg);border:2px solid var(--ps);border-radius:999px;padding:2px 10px;opacity:0;transform:translateY(6px);transition:opacity .3s,transform .3s}
+.fil span.on{opacity:1;transform:none}
+.fil span:not(:last-child)::after{content:"";position:absolute;right:-10px;top:50%;width:10px;border-top:3px solid var(--fil)}
+.hidden{display:none !important}
+.retour{color:var(--accent);font-weight:700;text-decoration:none;align-self:center}
+.retour:hover{text-decoration:underline}
+.muted{color:var(--muted)}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <span class="kicker">Le fil d’Ariane du récit · Activité 2</span>
+    <h1>Deux récits, un seul combat : lequel raconte vraiment l’histoire ?</h1>
+  </header>
+
+  <p class="consigne">On a coupé le texte « Thésée contre le Minotaure » en deux. Le <b>récit A</b> ne garde que les phrases à l’<span class="imp">imparfait</span>, le <b>récit B</b> ne garde que les phrases au <span class="ps">passé simple</span>. Lis les deux récits, puis réponds aux questions.</p>
+
+  <div class="duo">
+    <article class="recit a">
+      <h2>Récit A</h2>
+      <p>Thésée <span class="imp">avançait</span> dans les ténèbres du Labyrinthe. D’une main, il <span class="imp">déroulait</span> le fil d’Ariane ; de l’autre, il <span class="imp">serrait</span> son épée. Les couloirs <span class="imp">se croisaient</span>, <span class="imp">tournaient</span>, <span class="imp">revenaient</span> sur eux-mêmes. L’air <span class="imp">était</span> froid et lourd. Son cœur <span class="imp">battait</span> à grands coups. Le monstre <span class="imp">avait</span> le corps d’un homme et la tête d’un taureau. Ses cornes <span class="imp">luisaient</span> dans l’ombre et ses yeux <span class="imp">brillaient</span> comme deux braises. La bête <span class="imp">frappait</span> au hasard, <span class="imp">piétinait</span>, <span class="imp">soufflait</span>, <span class="imp">rugissait</span>. Le jeune Athénien <span class="imp">esquivait</span> chaque coup et <span class="imp">guettait</span> le bon moment. Le monstre <span class="imp">secouait</span> la tête : le héros ne <span class="imp">lâchait</span> pas. Ariane l’<span class="imp">attendait</span>.</p>
+    </article>
+    <article class="recit b">
+      <h2>Récit B</h2>
+      <p>Soudain, un mugissement terrible <span class="ps">ébranla</span> les murs. Le héros <span class="ps">s’arrêta</span>. Alors le monstre <span class="ps">surgit</span>. Le Minotaure <span class="ps">gratta</span> le sol, <span class="ps">baissa</span> le front et <span class="ps">chargea</span>. Thésée <span class="ps">bondit</span> sur le côté. Une corne lui <span class="ps">déchira</span> l’épaule et son épée lui <span class="ps">échappa</span>. Le Minotaure <span class="ps">se jeta</span> sur lui. Thésée <span class="ps">saisit</span> les deux cornes et <span class="ps">fit</span> basculer son adversaire, qui <span class="ps">s’écroula</span>. Le héros <span class="ps">roula</span> jusqu’à son arme, la <span class="ps">ramassa</span> et <span class="ps">plongea</span> la lame dans la poitrine de la bête. Un dernier mugissement <span class="ps">retentit</span>, puis le silence <span class="ps">retomba</span>. Thésée <span class="ps">retrouva</span> le fil et <span class="ps">aperçut</span> enfin la lumière du jour.</p>
+    </article>
+  </div>
+
+  <section class="quiz" id="quiz">
+    <div class="q">
+      <h3>1. Dans quel récit apprend-on que Thésée tue le Minotaure ?</h3>
+      <div class="row">
+        <button data-r="non" data-m="Non : dans le récit A, on voit le combat… mais on ne sait jamais qui gagne !">Récit A</button>
+        <button data-r="oui" data-m="Oui : « il plongea la lame dans la poitrine de la bête ». L’action est accomplie, terminée.">Récit B</button>
+        <button data-r="non" data-m="Relis le récit A : on ne sait jamais qui gagne. Le combat ne s’arrête pas…">Les deux</button>
+      </div>
+      <p class="fb"></p>
+    </div>
+    <div class="q">
+      <h3>2. Quel récit ressemble à un tableau, à une scène figée où l’histoire n’avance pas ?</h3>
+      <div class="row">
+        <button data-r="oui" data-m="Oui : le récit A montre le décor, le monstre, des gestes qui durent ou se répètent… mais rien ne change.">Récit A</button>
+        <button data-r="non" data-m="Non : dans le récit B, les actions s’enchaînent les unes après les autres : ça bouge !">Récit B</button>
+      </div>
+      <p class="fb"></p>
+    </div>
+    <div class="q">
+      <h3>3. Si tu ne pouvais garder qu’un seul récit pour raconter l’histoire à un camarade, lequel garderais-tu ?</h3>
+      <div class="row">
+        <button data-r="non" data-m="Avec le récit A, ton camarade saurait à quoi ressemble le Labyrinthe… mais pas ce qui s’est passé !">Récit A</button>
+        <button data-r="oui" data-m="Oui : avec le récit B seul, on peut résumer toute l’histoire, du début à la fin.">Récit B</button>
+      </div>
+      <p class="fb"></p>
+    </div>
+  </section>
+
+  <div class="row"><button id="voirConcl">Afficher la conclusion</button></div>
+
+  <section class="conclusion hidden" id="concl">
+    <span class="kicker">Conclusion</span>
+    <p class="big">Le passé simple est le temps qui fait avancer l’action.</p>
+    <p>Il raconte les <b>actions principales</b>, brèves et terminées, qui <b>se succèdent</b> les unes après les autres. Sans lui, il n’y a pas d’histoire : c’est le <b>fil d’Ariane</b> du récit !</p>
+    <h3>Suis le fil : relis seulement les verbes au passé simple du texte, dans l’ordre…</h3>
+    <div class="fil" id="fil"></div>
+    <p class="muted">… et tu peux raconter tout le combat.</p>
+  </section>
+  <a class="retour" href="index.html">← Retour à l’espace Français 6ème</a>
+</main>
+
+<script>
+const PS = ["ébranla","s’arrêta","recula","surgit","gratta","baissa","chargea","bondit","heurtèrent","se détachèrent","se retourna","déchira","fut","échappa","glissa","crut","se jeta","saisit","s’y agrippa","fit","s’écroula","roula","ramassa","se redressa","trembla","plongea","retentit","retomba","reprit","chercha","retrouva","suivit","aperçut"];
+const answered = new Set();
+document.querySelectorAll('#quiz .q').forEach((q,k)=>{
+  q.querySelectorAll('button').forEach(b=>{
+    b.onclick = ()=>{
+      q.querySelectorAll('button').forEach(x=>x.classList.remove('chosen-good','chosen-bad'));
+      const good = b.dataset.r==='oui';
+      b.classList.add(good ? 'chosen-good' : 'chosen-bad');
+      const fb = q.querySelector('.fb');
+      fb.textContent = b.dataset.m;
+      fb.style.color = good ? 'var(--ok)' : 'var(--bad)';
+      if(good){ answered.add(k); if(answered.size===3) revealConclusion(); }
+    };
+  });
+});
+function revealConclusion(){
+  const box = document.getElementById('concl');
+  if(!box.classList.contains('hidden')) return;
+  box.classList.remove('hidden');
+  document.getElementById('voirConcl').classList.add('hidden');
+  const fil = document.getElementById('fil');
+  fil.innerHTML = PS.map(v=>`<span>${v}</span>`).join('');
+  [...fil.children].forEach((s,i)=>setTimeout(()=>s.classList.add('on'), 120*i));
+  box.scrollIntoView({behavior:'smooth',block:'start'});
+}
+document.getElementById('voirConcl').onclick = revealConclusion;
+</script>
+</body>
+</html>
