@@ -33,7 +33,7 @@ button.main{background:var(--green);border-color:var(--green);color:#fff;font-we
 button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
 button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .tk{stroke:var(--pl);stroke-width:1.2}
-.body{fill:var(--prot);stroke:var(--pl);stroke-width:2}
+.body{fill:transparent;stroke:var(--pl);stroke-width:2}
 .lab{font:700 14px Andika,sans-serif;fill:var(--pl);text-anchor:middle;dominant-baseline:central}
 .lab.ch{fill:var(--green);font-size:14px}
 .halo{fill:none;stroke:var(--green);stroke-width:4}
@@ -127,7 +127,7 @@ const d1=()=>d0()+sg()*a;
 function target(k){const on=k>=1&&k<5;return{px:k>=5?AW.x:on?O.x:170,py:k>=5?AW.y:on?O.y:190,rot:k>=2?t:28,hl:k>=3?1:0,sw:k>=4?a:0,rg:k===6?1:0,ln:k>=6?1:0,res:k>=7?1:0}}
 
 function prot(){
-  let h=`<circle class="body" r="${R}"/><circle class="body" style="fill:none" r="95"/><line class="tk" x1="0" y1="${-R}" x2="0" y2="${R}"/>`;
+  let h=`<circle class="body" r="${R}"/><line class="tk" x1="0" y1="${-R}" x2="0" y2="${R}"/>`;
   for(let d=0;d<360;d++){const n=d%10?d%5?7:12:20,c=Math.cos(rad(d)),s=-Math.sin(rad(d));h+=`<line class="tk" x1="${R*c}" y1="${R*s}" x2="${(R-n)*c}" y2="${(R-n)*s}"/>`}
   const ch=side==='droite'?'gi':'go';
   ['go','gi'].forEach(g=>{
