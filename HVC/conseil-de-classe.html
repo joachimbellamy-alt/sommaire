@@ -128,8 +128,8 @@
 
   <div class="carte no-print">
     <div class="drop" id="drop">
-      <p style="margin:0 0 10px"><b>Glissez ici les fichiers rendus par les élèves</b> (.txt ou .pdf) (vous pouvez en sélectionner plusieurs d’un coup)</p>
-      <input type="file" id="fichiers" accept=".txt,.pdf,.json,text/plain,application/pdf,application/json" multiple>
+      <p style="margin:0 0 10px"><b>Glissez ici les fichiers rendus par les élèves</b> (.zip, .txt ou .pdf — vous pouvez déposer directement le .zip téléchargé depuis École Directe)</p>
+      <input type="file" id="fichiers" accept=".zip,.txt,.pdf,.json,application/zip,text/plain,application/pdf,application/json" multiple>
     </div>
     <div class="barre-actions" style="margin-top:10px">
       <button class="sec" id="btnCSV">⬇️ Export tableur (CSV)</button>
@@ -542,10 +542,47 @@ const drop=$("#drop");
 ["dragenter","dragover"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add("over")}));
 ["dragleave","drop"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove("over")}));
 drop.addEventListener("drop",e=>lireFichiers(e.dataTransfer.files));
+/* Lecture d'une archive .zip (sans Internet) : renvoie [{nom, octets}] */
+async function lireZip(buf){
+  const d=new DataView(buf), u8=new Uint8Array(buf), out=[];
+  let e=-1;
+  for(let i=buf.byteLength-22;i>=Math.max(0,buf.byteLength-65557);i--) if(d.getUint32(i,true)===0x06054b50){ e=i; break; }
+  if(e<0) throw new Error("zip illisible");
+  let p=d.getUint32(e+16,true); const n=d.getUint16(e+10,true);
+  for(let k=0;k<n;k++){
+    if(d.getUint32(p,true)!==0x02014b50) break;
+    const meth=d.getUint16(p+10,true), csize=d.getUint32(p+20,true);
+    const ln=d.getUint16(p+28,true), lx=d.getUint16(p+30,true), lc=d.getUint16(p+32,true), off=d.getUint32(p+42,true);
+    const nom=new TextDecoder().decode(u8.subarray(p+46,p+46+ln));
+    p+=46+ln+lx+lc;
+    if(nom.endsWith("/")||nom.startsWith("__MACOSX/")||/(^|\/)\./.test(nom)) continue;
+    const deb=off+30+d.getUint16(off+26,true)+d.getUint16(off+28,true);
+    const brut=u8.slice(deb,deb+csize);
+    let octets;
+    if(meth===0) octets=brut;
+    else if(meth===8) octets=new Uint8Array(await new Response(new Blob([brut]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer());
+    else continue;
+    out.push({nom,octets});
+  }
+  return out;
+}
+function fichesDepuisTexte(t){
+  if(t.includes("CONSEIL6E:")) return decoderTout(t);
+  try{ const j=JSON.parse(t); return j&&j.r?[j]:[]; }catch(e){ return []; }
+}
 async function lireFichiers(files){
-  const res=[];
-  for(const file of files){ try{ const t=await file.text(); const j=t.includes("CONSEIL6E:")?decoderTout(t):[JSON.parse(t)]; res.push(...j);}catch(e){} }
+  const res=[]; let ignores=0;
+  const traiter=async(nom,octets)=>{
+    if(/\.zip$/i.test(nom)){ for(const x of await lireZip(octets.buffer.slice(octets.byteOffset,octets.byteOffset+octets.byteLength))) await traiter(x.nom,x.octets); return; }
+    const f=fichesDepuisTexte(new TextDecoder().decode(octets));
+    if(f.length) res.push(...f); else ignores++;
+  };
+  for(const file of files){
+    try{ await traiter(file.name,new Uint8Array(await file.arrayBuffer())); }
+    catch(e){ ignores++; }
+  }
   ajouter(res); $("#fichiers").value="";
+  if(ignores) $("#msgProf").textContent+=` (${ignores} fichier(s) sans fiche ignoré(s))`;
 }
 $("#btnCSV").onclick=exportCSV;
 $("#btnPrintProf").onclick=()=>window.print();
