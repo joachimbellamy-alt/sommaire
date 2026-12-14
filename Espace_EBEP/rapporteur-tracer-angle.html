@@ -130,18 +130,18 @@ function prot(){
   let h=`<circle class="body" r="${R}"/><line class="tk" x1="0" y1="${-R}" x2="0" y2="${R}"/>`;
   for(let d=0;d<360;d++){const n=d%10?d%5?7:12:20,c=Math.cos(rad(d)),s=-Math.sin(rad(d));h+=`<line class="tk" x1="${R*c}" y1="${R*s}" x2="${(R-n)*c}" y2="${(R-n)*s}"/>`}
   const ch=side==='droite'?'gi':'go';
-  ['go','gi'].forEach(g=>{
+  [ch].forEach(g=>{
     h+=`<g id="${g}">`;
-    for(let d=0;d<360;d+=10){const r=g==='go'?R-32:R-56,v=g==='go'?(540-d)%360:d,x=r*Math.cos(rad(d)),y=-r*Math.sin(rad(d));h+=`<text class="lab${g===ch?' ch':''}" x="${x}" y="${y}" transform="rotate(${90-d} ${x} ${y})" ${g===ch?'':'style="font-size:12px"'}>${v}</text>`}
+    for(let d=0;d<360;d+=10){const r=R-56,v=g==='go'?(540-d)%360:d,x=r*Math.cos(rad(d)),y=-r*Math.sin(rad(d));h+=`<text class="lab${g===ch?' ch':''}" x="${x}" y="${y}" transform="rotate(${90-d} ${x} ${y})" ${g===ch?'':'style="font-size:12px"'}>${v}</text>`}
     h+='</g>';
   });
-  const phi=side==='droite'?0:180,rr=side==='droite'?R-56:R-32,sx=sg();
+  const phi=side==='droite'?0:180,rr=R-56,sx=sg();
   h+=`<circle id="halo" class="halo" r="17" cx="${rr*Math.cos(rad(phi))}" cy="0"/>`;
   h+=`<line class="tk" x1="${-R}" y1="0" x2="${R}" y2="0" style="stroke-width:2"/><path d="M-9 0H9M0 -9V9" stroke="var(--red)" stroke-width="3"/>`;
   h+=`<line x1="${sx*12}" y1="0" x2="${sx*(R-78)}" y2="0" stroke="var(--green)" stroke-width="6" stroke-linecap="round"/>`;
   h+=`<text class="txt" x="${sx*96}" y="22" fill="var(--green)" text-anchor="middle" dominant-baseline="central">bon départ</text>`;
   h+=`<text class="txt" x="0" y="30" fill="var(--red)" text-anchor="middle" dominant-baseline="central">sommet</text>`;
-  h+=`<circle class="zh" data-z="gi" cx="${R-56}" cy="0" r="19"/><circle class="zh" data-z="go" cx="${-(R-32)}" cy="0" r="19"/>`;
+  h+=`<circle class="zh" data-z="${ch}" cx="${(side==='droite'?1:-1)*(R-56)}" cy="0" r="19"/>`;
   h+=`<g id="hand"><circle cx="0" cy="${-R-14}" r="16"/><path d="M-7 ${-R-14}a7 7 0 1 1 7 7" fill="none" stroke="#fff" stroke-width="2.5"/></g>`;
   return h;
 }
@@ -188,8 +188,7 @@ function nature(){return a<90?'Il est plus petit qu\'un angle droit (aigu) : moi
 function draw(){
   const q=$;
   q('pr').setAttribute('transform',`translate(${S.px} ${S.py}) rotate(${-S.rot})`);
-  const ch=side==='droite'?'gi':'go',ot=side==='droite'?'go':'gi';
-  q(ot).style.opacity=1-.78*S.hl;q('halo').style.opacity=S.hl;
+  q('halo').style.opacity=S.hl;
   const cur=d0()+sg()*S.sw,on=S.sw>.3&&step===4;
   q('arc').setAttribute('d',on?arc(R-44,d0(),cur):'');
   const[dx,dy]=pt(cur,R-44),[cx,cy]=pt(cur,R+30);
@@ -212,7 +211,7 @@ function texts(){
     `On veut tracer l'angle ${hat()} de <b>${a}°</b>. Le sommet est <b>${B}</b>, le bon départ est <b>${dA()}</b>.`,
     `Le <b>sommet</b> du rapporteur (la croix rouge) va <b>exactement</b> sur le point <b>${B}</b>.`,
     `Je fais tourner le rapporteur : son <b>bon départ</b> se pose sur <b>${dA()}</b>.`,
-    `Sur le bon départ, le 0 est sur la graduation <b>${sc}</b>. Je compte <b>seulement</b> sur celle-là (en vert).`,
+    `Le <b>0</b> est sur le bon départ. Je compte à partir de ce 0, sur la graduation verte.`,
     `Je compte 0, 10, 20… jusqu'à <b>${a}</b>, et je marque le point <b>${C}</b> au bord du rapporteur.`,
     `J'enlève le rapporteur. Le point <b>${C}</b> reste sur la feuille.`,
     `Avec la règle, je trace la demi-droite <b>${dC()}</b> : elle part de <b>${B}</b> et passe par <b>${C}</b>.`,
@@ -231,7 +230,7 @@ function texts(){
   const faire=mode==='faire';
   $('nom').innerHTML=`Angle à tracer : ${hat()} = ${a}°`;
   $('msg').innerHTML=(faire?mf:m)[step];
-  if(!faire)fb(step===4?(a<180?`Piège : si on compte sur l'autre graduation, on trace un angle de ${180-a}°.`:'Piège : ne compte pas sur l\'autre graduation.'):'');
+  if(false)fb(step===4?(a<180?`Piège : si on compte sur l'autre graduation, on trace un angle de ${180-a}°.`:'Piège : ne compte pas sur l\'autre graduation.'):'');
   document.body.className=faire?`faire s${step}`:'';
   $('voir').hidden=faire;$('tourne').hidden=!(faire&&step===2);$('retire').hidden=!(faire&&step===5);
   $('mv').setAttribute('aria-pressed',!faire);$('mf').setAttribute('aria-pressed',faire);
