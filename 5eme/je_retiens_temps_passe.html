@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Je retiens : former les trois temps du passé</title>
+<style>
+:root{--fg:#17303d;--muted:#506672;--acc:#0b6b88;--cache:#4a5d85}
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6f8;color:var(--fg);font:17px/1.5 "Avenir Next","Segoe UI",system-ui,sans-serif}
+body.dys{background:#fbf6e6;font-family:Verdana,Arial,sans-serif;font-size:19px;line-height:1.7;letter-spacing:.03em;word-spacing:.12em}
+main{max-width:980px;margin:auto;padding:20px 16px 60px}
+a{color:var(--acc)}
+.tabs{display:flex;gap:6px;border-bottom:3px solid var(--acc);margin:10px 0 16px}
+.tabs a{padding:9px 16px;border:2px solid var(--acc);border-bottom:0;border-radius:10px 10px 0 0;text-decoration:none;font-weight:700;background:#fff}
+.tabs a[aria-current]{background:var(--acc);color:#fff}
+h1{font-size:1.6em;margin:0 0 4px;line-height:1.2}
+.lead{color:var(--muted);margin:0 0 10px}
+.bar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:inherit;padding:8px 0;margin-bottom:8px}
+body:not(.dys) .bar{background:#f3f6f8}body.dys .bar{background:#fbf6e6}
+button{font:inherit;letter-spacing:inherit;min-height:44px;padding:6px 16px;border:2px solid var(--acc);border-radius:10px;background:#fff;color:var(--acc);font-weight:600;cursor:pointer}
+button.p{background:var(--acc);color:#fff}
+:focus-visible{outline:3px solid #e69500;outline-offset:2px}
+#compteur{color:var(--muted);font-weight:600}
+.pdf{margin-left:auto;font-size:.9em}
+.bloc{background:#fff;border:2px solid var(--c);border-radius:12px;margin:0 0 14px;overflow:hidden}
+.bloc h2{margin:0;background:var(--c);color:#fff;font-size:1.2em;padding:6px 14px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.bloc h2 small{font-size:.75em;font-weight:600}
+.in{padding:10px 14px 12px;display:grid;grid-template-columns:1fr 1.2fr;gap:8px 16px}
+.dys .in{grid-template-columns:1fr}
+@media(max-width:760px){.in{grid-template-columns:1fr}}
+.full{grid-column:1/-1}
+.use{background:var(--l);border-radius:8px;padding:6px 10px}
+.f b,.k{color:var(--c)}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid #b9c8cf;padding:4px 8px;text-align:left}
+th{background:var(--l);font-size:.88em}
+.e{color:#b3341f;font-weight:700}
+.trap{margin:0}.trap>b:first-child{color:#b3341f}
+.imp{--c:#0b6b88;--l:#e3eef2}.ps{--c:#7a3e9d;--l:#efe6f5}.pqp{--c:#1c7a45;--l:#e2f1e8}
+.final{background:#fff;border:2px dashed var(--acc);border-radius:12px;padding:8px 14px}
+.final>b{color:var(--acc)}
+ul{margin:4px 0 0;padding-left:20px}
+.dys .nodys{display:none}
+/* caches */
+.cache{cursor:pointer;border-radius:6px;-webkit-box-decoration-break:clone;box-decoration-break:clone;outline:none;transition:background .2s}
+.masque .cache:not(.vu){background:repeating-linear-gradient(135deg,var(--cache) 0 8px,#56699a 8px 16px);color:transparent!important;padding:0 .35em;min-width:1.8em;display:inline-block;line-height:1.25}
+.masque .cache:not(.vu) *{color:transparent!important}
+.masque .cache:not(.vu):hover,.masque .cache:not(.vu):focus-visible{box-shadow:0 0 0 3px #f3c26b}
+.masque .cache.vu{background:#fff2a8}
+.aide{font-size:.9em;color:var(--muted);margin:0 0 10px}
+body:not(.masque) .aide{display:none}
+</style></head><body class="masque"><main>
+<p style="margin:0"><a href="index.html">← Retour à l’espace Français 5ème</a></p>
+<nav class="tabs"><a href="#classique" id="tc">Version classique</a><a href="#dys" id="td">Version dys</a></nav>
+<h1>Je retiens : former les trois temps du passé</h1>
+<p class="lead nodys">L’imparfait et le passé simple sont des temps <b>simples</b> (un seul mot). Le plus-que-parfait est un temps <b>composé</b> (auxiliaire + participe passé).</p>
+<div class="bar"><button id="tout" class="p">👁 Tout démasquer</button><span id="compteur"></span><a class="pdf" id="pdf" href="je_retiens_temps_passe.pdf">📄 Fiche à imprimer (PDF)</a></div>
+<p class="aide">Les réponses sont masquées. Essaie de les retrouver de tête, puis <b>clique sur un cache</b> pour vérifier. Clique de nouveau pour le remasquer.</p>
+
+<section class="bloc imp"><h2>1. L’imparfait <small>temps simple</small></h2>
+<div class="in">
+<div class="use full"><b class="k">Emploi :</b> il décrit le décor, une situation qui dure ou une habitude : c’est l’<b>arrière-plan</b> du récit.</div>
+<div class="f"><b>Formation :</b> radical du verbe au présent avec <b class="cache">nous</b> + terminaisons <b class="cache">-ais, -ais, -ait, -ions, -iez, -aient</b>.<br>Les terminaisons sont <b>les mêmes pour tous les verbes</b>.</div>
+<table><tr><th>nous (présent)</th><th>il / elle</th><th>ils / elles</th></tr>
+<tr><td>nous chant-ons</td><td>chant<span class="e cache">ait</span></td><td>chant<span class="e cache">aient</span></td></tr>
+<tr><td>nous retentiss-ons</td><td>retentiss<span class="e cache">ait</span></td><td>retentiss<span class="e cache">aient</span></td></tr>
+<tr><td>nous paraiss-ons</td><td>paraiss<span class="e cache">ait</span></td><td>paraiss<span class="e cache">aient</span></td></tr>
+<tr><td>nous ven-ons</td><td>ven<span class="e cache">ait</span></td><td>ven<span class="e cache">aient</span></td></tr></table>
+<p class="trap full"><b>Attention :</b> <i>être</i> est irrégulier → il <b class="cache">ét</b>ait, ils <b class="cache">ét</b>aient.<span class="nodys"> Les verbes en <i>-cer</i> et <i>-ger</i> gardent le son : il commen<b class="cache">ç</b>ait, il mang<b class="cache">e</b>ait.</span></p>
+</div></section>
+
+<section class="bloc ps"><h2>2. Le passé simple <small>temps simple</small></h2>
+<div class="in">
+<div class="use full"><b class="k">Emploi :</b> il raconte les actions <b>brèves et successives</b> qui font avancer l’histoire : c’est le <b>premier plan</b> du récit.</div>
+<table class="full"><tr><th>Type de verbe</th><th>il / elle</th><th>ils / elles</th><th>Exemples de la dictée</th></tr>
+<tr><td>Verbes en <b>-er</b><span class="nodys"> (1<sup>er</sup> groupe)</span></td><td><span class="e cache">-a</span></td><td><span class="e cache">-èrent</span></td><td>il chant<span class="e cache">a</span>, elle aid<span class="e cache">a</span><span class="nodys">, elle s’approch<span class="e cache">a</span></span> · ils chant<span class="e cache">èrent</span></td></tr>
+<tr><td>Verbes en <b>-ir</b><span class="nodys"> (2<sup>e</sup> groupe)</span> et beaucoup de verbes du 3<sup>e</sup> groupe</td><td><span class="e cache">-it</span></td><td><span class="e cache">-irent</span></td><td>il retent<span class="e cache">it</span>, il sort<span class="e cache">it</span><span class="nodys">, il couvr<span class="e cache">it</span></span> · ils retent<span class="e cache">irent</span></td></tr>
+<tr><td>Certains verbes du 3<sup>e</sup> groupe</td><td><span class="e cache">-ut</span></td><td><span class="e cache">-urent</span></td><td>il par<span class="e cache">ut</span> (paraître), il f<span class="e cache">ut</span> (être) · ils par<span class="e cache">urent</span></td></tr>
+<tr><td><i>venir, tenir</i><span class="nodys"> et leurs composés</span></td><td><span class="e cache">-int</span></td><td><span class="e cache">-inrent</span></td><td>il v<span class="e cache">int</span>, il t<span class="e cache">int</span> · ils v<span class="e cache">inrent</span></td></tr></table>
+<p class="trap full"><b>Attention :</b> au passé simple, les verbes en <i>-er</i> ne prennent <b>jamais de -t</b> : il chant<b>a</b> (et non « il chantat »).<span class="nodys"> Ne confonds pas <i>il chanta</i> (passé simple) et <i>il chantait</i> (imparfait).</span></p>
+</div></section>
+
+<section class="bloc pqp"><h2>3. Le plus-que-parfait <small>temps composé</small></h2>
+<div class="in">
+<div class="use full"><b class="k">Emploi :</b> il exprime une action <b>déjà terminée avant</b> une autre action passée.</div>
+<div class="f"><b>Formation :</b> auxiliaire <b class="cache">avoir</b> ou <b class="cache">être</b> à l’<b class="cache">imparfait</b> + <b class="cache">participe passé</b> du verbe.
+<ul><li>avec <b>avoir</b> : il <b class="cache">avait</b> sorti, ils <b class="cache">avaient</b> chanté.</li>
+<li>avec <b>être</b> : il <b class="cache">était</b> venu, ils <b class="cache">étaient</b> venus.</li></ul></div>
+<table><tr><th>Verbe</th><th>Participe passé</th><th>Plus-que-parfait</th></tr>
+<tr><td>chanter, aider</td><td>chant<span class="e cache">é</span>, aid<span class="e cache">é</span></td><td><span class="cache">il avait chanté</span></td></tr>
+<tr><td>retentir, sortir</td><td>retent<span class="e cache">i</span>, sort<span class="e cache">i</span></td><td><span class="cache">il avait retenti</span></td></tr>
+<tr><td>couvrir</td><td>couver<span class="e cache">t</span></td><td><span class="cache">il avait couvert</span></td></tr>
+<tr><td>paraître, venir</td><td>par<span class="e cache">u</span>, ven<span class="e cache">u</span></td><td><span class="cache">il avait paru</span><br><span class="cache">il était venu</span></td></tr></table>
+<p class="trap full"><b>Attention :</b> avec l’auxiliaire <b>être</b>, le participe passé <b class="cache">s’accorde avec le sujet</b> : la dame était venu<b class="cache">e</b>, les servantes s’étaient approché<b class="cache">es</b>. Avec <b>avoir</b>, il ne s’accorde pas avec le sujet : elles avaient chant<b class="cache">é</b>.</p>
+</div></section>
+
+<div class="final"><b>Pour bien les utiliser ensemble dans un récit :</b>
+<ul>
+<li><span class="k" style="color:#1c7a45;font-weight:700">Plus-que-parfait</span> : ce qui s’était passé avant. → <i>Les musiciens <b class="cache">avaient préparé</b> leurs instruments.</i></li>
+<li><span class="k" style="color:#0b6b88;font-weight:700">Imparfait</span> : le décor, ce qui dure. → <i>La foule <b class="cache">attendait</b> devant les portes.</i></li>
+<li><span class="k" style="color:#7a3e9d;font-weight:700">Passé simple</span> : l’action soudaine. → <i>Soudain, le seigneur <b class="cache">parut</b> et la foule l’<b class="cache">acclama</b>.</i></li>
+</ul></div>
+</main>
+<script>
+const dys = location.hash === '#dys';
+document.body.classList.toggle('dys', dys);
+document.getElementById(dys ? 'td' : 'tc').setAttribute('aria-current', 'page');
+document.getElementById('pdf').href = dys ? 'je_retiens_temps_passe_dys.pdf' : 'je_retiens_temps_passe.pdf';
+addEventListener('hashchange', () => location.reload());
+const caches = [...document.querySelectorAll('.cache')].filter(c => !c.closest('.dys .nodys'));
+const vus = new Set(), cpt = document.getElementById('compteur'), tout = document.getElementById('tout');
+const maj = () => { cpt.textContent = document.body.classList.contains('masque') ? '👀 ' + vus.size + ' / ' + caches.length + ' réponses vues' : ''; };
+caches.forEach((c, i) => {
+  c.tabIndex = 0; c.setAttribute('role', 'button');
+  const t = () => { if (!document.body.classList.contains('masque')) return; c.classList.toggle('vu'); if (c.classList.contains('vu')) vus.add(i); maj(); };
+  c.addEventListener('click', t);
+  c.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); t(); } });
+});
+tout.onclick = () => {
+  const m = document.body.classList.toggle('masque');
+  caches.forEach(c => c.classList.remove('vu'));
+  if (m) vus.clear();
+  tout.textContent = m ? '👁 Tout démasquer' : '🙈 Tout masquer';
+  tout.classList.toggle('p', m); maj();
+};
+maj();
+</script>
+</body></html>
