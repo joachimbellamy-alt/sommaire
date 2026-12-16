@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le fil du passé simple – le jeu</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap">
+<style>
+:root{--bg:#f6f4ef;--surface:#fff;--fg:#1f2230;--muted:#5d6274;--line:#dcd8cc;--accent:#5b2c83;--accent-bg:#e8ddf2;--tray:#efe9dc;--ok:#1b7a43;--ok-bg:#d9f0e1;--bad:#b92b2b;--bad-bg:#fbe0de;--ps:#b53a08;--ps-bg:#ffe0cc;--fil:#c8102e;--on:#fff;
+--display:"Bricolage Grotesque","Avenir Next",system-ui,sans-serif;--body:"Atkinson Hyperlegible",Verdana,system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root{--bg:#14151b;--surface:#1d1f29;--fg:#ebecf2;--muted:#a4a8b8;--line:#3a3e54;--accent:#c9a2f0;--accent-bg:#35234b;--tray:#1a1c25;--ok:#5fd08c;--ok-bg:#153a26;--bad:#ff8a84;--bad-bg:#4a1d1f;--ps:#ffa26b;--ps-bg:#4e2611;--fil:#ff5c74;--on:#17131d;color-scheme:dark}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:18px;line-height:1.5}
+.wrap{max-width:980px;margin:0 auto;padding:20px 16px 48px;display:flex;flex-direction:column;gap:18px}
+h1,h2,p{margin:0}h1,h2{font-family:var(--display);line-height:1.15;text-wrap:balance}h1{font-size:clamp(1.6rem,4vw,2.3rem)}h2{font-size:1.35rem}
+button{font:inherit;color:var(--fg);background:var(--surface);border:2px solid var(--line);border-radius:10px;padding:8px 16px;min-height:44px;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--accent)}:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.main{background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:700}
+nav{display:flex;flex-wrap:wrap;gap:8px}nav button[aria-current=step]{background:var(--accent-bg);border-color:var(--accent);color:var(--accent);font-weight:700}
+.consigne{background:var(--tray);border-left:4px solid var(--accent);border-radius:6px;padding:10px 14px}
+section{display:flex;flex-direction:column;gap:16px}
+.fb{min-height:3.2em;border-radius:10px;padding:8px 14px;display:flex;align-items:center}.fb.ok{background:var(--ok-bg);color:var(--ok)}.fb.ko{background:var(--bad-bg);color:var(--bad)}
+/* schéma */
+.sch{display:grid;grid-template-columns:1fr 34px 1fr 34px 1.25fr;gap:10px 4px;align-items:center}
+.sch .h{font-size:.92rem;font-weight:700;text-align:center;border-radius:10px;padding:6px;align-self:stretch;display:grid;place-items:center;line-height:1.25}
+.h1{background:var(--accent);color:var(--on)}.h2{background:var(--accent-bg);color:var(--accent)}.h3{background:var(--ps-bg);color:var(--ps)}
+.card{border:2px solid var(--accent);border-radius:10px;background:var(--surface);min-height:56px;display:grid;place-items:center;font-weight:700;font-size:1.15rem}
+.ar{height:3px;background:var(--accent);position:relative}.ar::after{content:"";position:absolute;right:0;top:-5px;border:6.5px solid transparent;border-left:9px solid var(--accent);border-right:0}.ar.o{background:var(--ps)}.ar.o::after{border-left-color:var(--ps)}
+.sep{grid-column:1/-1;border-top:3px dotted var(--line);margin:4px 0}
+.slot{width:100%;min-height:56px;border:2px dashed var(--muted);background:transparent;font-weight:700;font-size:1.15rem;padding:4px}
+.slot.vide::before{content:"?";color:var(--muted)}.slot.vide.cible{border-color:var(--accent);background:var(--accent-bg)}
+.slot.plein{border-style:solid;border-color:var(--ok);color:var(--ok);background:var(--ok-bg);opacity:1;cursor:default}
+.des{border:2px solid var(--ps);border-radius:12px;padding:8px 10px;display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center;background:var(--surface)}.des .slot{min-height:40px}
+.tray{display:flex;flex-wrap:wrap;gap:10px;background:var(--tray);border-radius:12px;padding:10px;justify-content:center}
+.piece{font-weight:700;font-size:1.15rem;min-width:64px;border-color:var(--accent);touch-action:manipulation}.piece.d{border-color:var(--ps)}.piece[aria-pressed=true]{background:var(--accent);color:var(--on)}.piece.d[aria-pressed=true]{background:var(--ps)}
+.bas{position:sticky;bottom:0;background:var(--bg);padding:8px 0;display:flex;flex-direction:column;gap:8px;z-index:2}.bas .fb{min-height:2.4em}
+.non{animation:non .3s}@keyframes non{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+/* labyrinthe */
+.laby{width:100%;height:auto;display:block;background:var(--tray);border-radius:14px}
+.duel{background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:14px;align-items:center;text-align:center}
+.verbe{font-family:var(--display);font-size:clamp(1.9rem,7vw,3rem);font-weight:800;line-height:1.15}.verbe i{font-style:normal;color:var(--ps)}.verbe u{text-decoration:none;color:var(--accent)}.trou{display:inline-block;min-width:.9em;border-bottom:4px dotted var(--muted)}
+.portes{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}.portes button{min-width:76px;font-size:1.2rem;font-weight:700}.portes button:disabled{opacity:.4;cursor:default}
+.muted{color:var(--muted)}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.row.c{justify-content:center}
+dialog{border:2px solid var(--accent);border-radius:14px;background:var(--bg);color:var(--fg);max-width:860px;width:calc(100% - 24px);padding:18px}dialog::backdrop{background:rgba(10,8,20,.6)}dialog .sch{margin:12px 0}
+ul{margin:0;padding-left:1.2em}
+@media(max-width:600px){.wrap{padding-inline:10px}.sch{grid-template-columns:.8fr 10px .8fr 10px 1.5fr;gap:8px 3px}.sch .h{font-size:.76rem;padding:4px 2px}.card,.slot,.piece{font-size:1rem}.ar::after{display:none}.tray{gap:6px;padding:8px}.piece{min-width:44px;padding:6px 9px}.card{letter-spacing:-.3px}.des{padding:6px;gap:4px 6px;font-size:.9rem}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header><h1>Le fil du passé simple</h1><p class="muted">Aide Thésée à sortir du Labyrinthe en fabriquant les bons verbes.</p></header>
+  <nav aria-label="Épreuves"><button data-go="1">1. Le plan</button><button data-go="2">2. Le Labyrinthe</button><button data-go="3">3. Les verbes rebelles</button></nav>
+
+  <section id="e1">
+    <p class="consigne">Le plan de fabrication du passé simple est en morceaux. Touche une pièce, puis touche la case où elle va. Tu peux aussi la faire glisser.</p>
+    <div class="sch" id="plan"></div>
+    <div class="bas"><div class="fb" id="fb1" role="status"></div>
+    <div class="tray" id="tray"></div></div>
+    <div class="row c"><button class="main" id="suite1" hidden>Entrer dans le Labyrinthe</button></div>
+  </section>
+
+  <section id="e2" hidden>
+    <p class="consigne">Pour chaque verbe, choisis d’abord la voyelle, puis la marque de la personne. Chaque verbe réussi fait avancer Thésée vers la sortie.</p>
+    <svg class="laby" viewBox="0 0 900 190" role="img" aria-label="Progression de Thésée dans le Labyrinthe" id="laby"></svg>
+    <div class="duel" id="duel"></div>
+    <div class="row c"><button id="aide">Revoir le plan</button></div>
+  </section>
+
+  <section id="e3" hidden>
+    <p class="consigne">Ces verbes ne suivent pas le plan ou se transforment complètement. Retrouve la bonne forme.</p>
+    <div class="duel" id="reb"></div>
+  </section>
+  <p style="text-align:center;margin:1.5rem 0"><a href="index.html" style="color:var(--accent);font-weight:700">← Retour à l’espace Français 6ème</a></p>
+</main>
+<dialog id="dlg" aria-labelledby="dt"><h2 id="dt">Que retenir sur la formation du passé simple ?</h2><div class="sch" id="plan2"></div><button class="main" id="ferme">Fermer</button></dialog>
+
+<script>
+const $=s=>document.querySelector(s), mel=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const FAM=[{inf:'-er',v:'-a / -è',ex:'je fermai, ils fermèrent'},{inf:'-oir / -oire',v:'-u',ex:'je voulus, ils burent'},{inf:'-ir / -re',v:'-i',ex:'je finis, ils prirent'},{inf:'-enir',v:'-in',ex:'je vins, ils devinrent'}];
+const PERS=['je','il, elle, on','nous','ils, elles'], DES=[['-i','-Ø','-ˆmes','-rent'],['-s','-t','-ˆmes','-rent']];
+function dessine(el,plein){
+  const slot=(k,bon,nom)=>plein?`<div class="slot plein" style="display:grid;place-items:center">${bon}</div>`:`<button class="slot vide" data-k="${k}" data-bon="${bon}" aria-label="Case vide : ${nom}"></button>`;
+  const des=(n,st)=>`<div class="des" style="${st}">${PERS.map((p,i)=>`<span>${p}</span>${slot('d'+n+i,DES[n][i],'désinence avec '+p+(n?', autres verbes':', verbes en -er'))}`).join('')}</div>`;
+  const li=(i,r)=>`<div class="card" style="grid-row:${r};grid-column:1">${FAM[i].inf}</div><div class="ar" style="grid-row:${r};grid-column:2"></div><div style="grid-row:${r};grid-column:3">${slot('v'+i,FAM[i].v,'voyelle des verbes en '+FAM[i].inf)}</div><div class="ar o" style="grid-row:${r};grid-column:4"></div>`;
+  el.innerHTML=`<div class="h h1" style="grid-column:1">Si l’infinitif se termine par…</div><div class="h h2" style="grid-column:3">la base verbale finit en…</div><div class="h h3" style="grid-column:5">et la désinence est…</div>`+li(0,2)+des(0,'grid-row:2;grid-column:5')+'<div class="sep" style="grid-row:3"></div>'+li(1,4)+li(2,5)+li(3,6)+des(1,'grid-row:4/7;grid-column:5');
+}
+/* ---- épreuve 1 ---- */
+let sel=null;
+const dit=(el,t,c)=>{el.className='fb '+(c||'');el.textContent=t};
+function init1(){
+  dessine($('#plan'));sel=null;$('#suite1').hidden=true;$('#tray').hidden=false;dit($('#fb1'),'Commence par la pièce de ton choix.');
+  const P=mel([...FAM.map(f=>[f.v,'v']),...DES.flat().map(d=>[d,'d'])]);
+  $('#tray').innerHTML=P.map(([t,c])=>`<button class="piece ${c}" draggable="true" aria-pressed="false" data-c="${c}">${t}</button>`).join('');
+}
+function choisir(p){document.querySelectorAll('.piece').forEach(x=>x.setAttribute('aria-pressed',x===p));sel=p;
+  document.querySelectorAll('#plan .vide').forEach(s=>s.classList.toggle('cible',!!p&&s.dataset.k[0]===p.dataset.c))}
+function poser(s){
+  if(!s||!s.classList.contains('vide'))return;
+  if(!sel){dit($('#fb1'),'Touche d’abord une pièce, puis cette case.');return}
+  const k=s.dataset.k,t=sel.textContent,fb=$('#fb1');
+  if(sel.dataset.c===k[0]&&t===s.dataset.bon){
+    s.className='slot plein';s.textContent=t;s.disabled=true;sel.remove();choisir(null);
+    if(!$('#tray').children.length){$('#tray').hidden=true;$('#suite1').hidden=false;dit(fb,'Bravo, le plan est complet ! Avec nous, pense toujours à l’accent circonflexe.','ok');$('#suite1').focus()}
+    else dit(fb,k[0]==='v'?`Oui ! Par exemple : ${FAM[k[1]].ex}.`:'Oui, c’est la bonne marque de la personne.','ok');
+  }else{
+    s.classList.remove('non');void s.offsetWidth;s.classList.add('non');
+    let m;
+    if(sel.dataset.c!==k[0])m=k[0]==='v'?'Ici, il faut une voyelle (pièce violette).':'Ici, il faut une marque de personne (pièce orange).';
+    else if(k[0]==='v')m=`Pas tout à fait. Pense à ces formes : ${FAM[k[1]].ex}.`;
+    else m='Pas tout à fait. Pense à ces formes : '+(k[1]==='0'?['je fermai','il ferma','nous fermâmes','ils fermèrent']:['je finis','il finit','nous finîmes','ils finirent'])[k[2]]+'.';
+    dit(fb,m,'ko');
+  }
+}
+$('#tray').onclick=e=>{const p=e.target.closest('.piece');if(p)choisir(p===sel?null:p)};
+$('#plan').onclick=e=>poser(e.target.closest('.slot'));
+$('#tray').addEventListener('dragstart',e=>{const p=e.target.closest('.piece');if(p){choisir(p);e.dataTransfer.setData('text/plain',p.textContent);e.dataTransfer.effectAllowed='move'}});
+$('#plan').addEventListener('dragover',e=>{if(e.target.closest('.vide'))e.preventDefault()});
+$('#plan').addEventListener('drop',e=>{e.preventDefault();poser(e.target.closest('.slot'))});
+/* ---- épreuve 2 ---- */
+const VERBES=[[['trembler','trembl'],['frapper','frapp'],['attaquer','attaqu'],['hurler','hurl'],['tomber','tomb'],['affronter','affront'],['crier','cri'],['dévorer','dévor']],
+[['vouloir','voul'],['recevoir','reç'],['apercevoir','aperç'],['devoir','d'],['boire','b'],['croire','cr'],['pouvoir','p']],
+[['saisir','sais'],['rugir','rug'],['bondir','bond'],['franchir','franch'],['prendre','pr'],['mettre','m'],['surprendre','surpr'],['combattre','combatt']],
+[['venir','v'],['devenir','dev'],['retenir','ret'],['tenir','t'],['parvenir','parv'],['revenir','rev']]];
+const SUJ=[['je'],['il','elle','on'],['nous'],['ils','elles']], N=10;
+const VOY=[['a','a','â','è'],['u','u','û','u'],['i','i','î','i'],['in','in','în','in']], FIN=[['i','','mes','rent'],['s','t','mes','rent']];
+let jeu;
+const sujet=q=>q.s==='je'&&/^[aeéiouy]/.test(q.st)?'j’':q.s+' ';
+function init2(){
+  const fams=mel([0,1,2,3,0,1,2,3,0,(Math.random()*3|0)+1]), pers=mel([0,1,2,3,0,1,2,3,1,3]), sac=VERBES.map(mel);
+  jeu={i:0,bon:0,rate:[],qs:fams.map((f,i)=>{const [inf,st]=sac[f].pop(),p=pers[i];return{f,p,inf,st,s:mel(SUJ[p])[0],faute:false}})};
+  fil();question();
+}
+const pts=[[45,150],[45,45],[150,45],[150,145],[270,145],[270,45],[400,45],[400,145],[540,145],[540,45],[690,45],[690,110],[850,110]];
+const lon=pts.slice(1).map((p,i)=>Math.hypot(p[0]-pts[i][0],p[1]-pts[i][1])), tot=lon.reduce((a,b)=>a+b);
+function fil(){
+  let d=tot*jeu.i/N,k=0;while(k<lon.length-1&&d>lon[k]){d-=lon[k];k++}
+  const a=pts[k],b=pts[k+1],x=a[0]+(b[0]-a[0])*d/lon[k],y=a[1]+(b[1]-a[1])*d/lon[k],P=q=>q.map(c=>c.join(',')).join(' ');
+  $('#laby').innerHTML=`<polyline points="${P(pts)}" fill="none" stroke="var(--line)" stroke-width="44" stroke-linejoin="round" stroke-linecap="round"/><polyline points="${P(pts)}" fill="none" stroke="var(--surface)" stroke-width="36" stroke-linejoin="round" stroke-linecap="round"/><polyline points="${P([...pts.slice(0,k+1),[x,y]])}" fill="none" stroke="var(--fil)" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><text x="850" y="76" text-anchor="middle" font-size="20" font-weight="700" fill="var(--accent)">Sortie</text><circle cx="${x}" cy="${y}" r="15" fill="var(--accent)"/><text x="${x}" y="${y+6}" text-anchor="middle" font-size="17" font-weight="700" fill="var(--on)">T</text>`;
+}
+function question(){
+  const q=jeu.qs[jeu.i];
+  $('#duel').innerHTML=`<p class="muted">Verbe ${jeu.i+1} sur ${N} : <b>${q.inf}</b> avec « ${q.s} »</p><p class="verbe" id="forme">${sujet(q)}${q.st}<i class="trou">&nbsp;</i><u class="trou">&nbsp;</u></p><p id="cons"><b>Quelle voyelle ?</b></p><div class="portes" id="portes">${FAM.map((f,i)=>`<button data-f="${i}">${f.v}</button>`).join('')}</div><div class="fb" id="fb2" role="status"></div>`;
+  $('#portes').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+    if(+b.dataset.f===q.f){const v=VOY[q.f][q.p];$('#forme').innerHTML=`${sujet(q)}${q.st}<i>${v}</i><u class="trou">&nbsp;</u>`;
+      dit($('#fb2'),q.p===2?'Oui ! Et avec nous, la voyelle prend un accent circonflexe.':q.f===0&&q.p===3?'Oui ! Avec ils ou elles, les verbes en -er prennent -è.':'Oui, c’est la bonne voyelle.','ok');marque(q)}
+    else{q.faute=true;b.disabled=true;dit($('#fb2'),`Le Minotaure gronde ! ${q.inf[0].toUpperCase()+q.inf.slice(1)} se termine par ${fin(q)} : cherche cette ligne dans le plan.`,'ko')}};
+}
+const fin=q=>q.f===0?'-er':q.f===3?'-enir':q.f===1?(q.inf.endsWith('oire')?'-oire':'-oir'):(q.inf.endsWith('re')?'-re':'-ir');
+function marque(q){
+  const g=q.f?1:0,bon=FIN[g][q.p];$('#cons').innerHTML=`<b>Quelle marque de la personne avec « ${q.s} » ?</b>`;
+  const O=[['i','-i'],['','-Ø (rien)'],['s','-s'],['t','-t'],['mes','-mes'],['rent','-rent']];
+  $('#portes').innerHTML=O.map(([v,t])=>`<button data-v="${v}">${t}</button>`).join('');$('#portes button').focus({preventScroll:true});
+  $('#portes').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.v===bon){if(!q.faute)jeu.bon++;else jeu.rate.push(q);
+      $('#forme').innerHTML=`${sujet(q)}${q.st}<i>${VOY[q.f][q.p]}</i><u>${bon}</u>`;$('#cons').textContent='';jeu.i++;fil();
+      dit($('#fb2'),q.faute?'C’est trouvé ! Relis bien la forme complète.':'Parfait, du premier coup ! Thésée avance.','ok');
+      $('#portes').innerHTML=`<button class="main">${jeu.i<N?'Verbe suivant':'Sortir du Labyrinthe'}</button>`;$('#portes').onclick=()=>jeu.i<N?question():fin2();$('#portes button').focus({preventScroll:true})}
+    else{q.faute=true;b.disabled=true;dit($('#fb2'),g?'Pas celle-ci. Pour ces verbes : je -s, il -t, nous -mes, ils -rent.':'Pas celle-ci. Pour les verbes en -er : je -i, il sans rien, nous -mes, ils -rent.','ko')}};
+}
+const forme=q=>sujet(q)+q.st+VOY[q.f][q.p]+FIN[q.f?1:0][q.p];
+function fin2(){
+  const r=jeu.rate;
+  $('#duel').innerHTML=`<h2>Thésée retrouve Ariane à la sortie !</h2><p class="verbe">${jeu.bon} / ${N}</p><p>verbe${jeu.bon>1?'s':''} réussi${jeu.bon>1?'s':''} du premier coup</p>${r.length?`<div style="text-align:left"><b>À relire :</b><ul>${r.map(q=>`<li>${q.inf} : ${forme(q)}</li>`).join('')}</ul></div>`:'<p>Aucune erreur : tu maîtrises le plan.</p>'}<div class="portes"><button id="re2">Rejouer avec d’autres verbes</button><button class="main" id="vers3">Affronter les verbes rebelles</button></div>`;
+  $('#re2').onclick=init2;$('#vers3').onclick=()=>aller(3);
+}
+/* ---- épreuve 3 ---- */
+const REB=[['mourir','Le Minotaure','mourut',['mourit','moura'],'Mourir prend un u : il mourut.'],['courir','Thésée','courut',['courit','coura'],'Courir prend un u : il courut.'],['lire','Ariane','lut',['lit','lisa'],'Lire prend un u : elle lut. « Elle lit », c’est le présent.'],['voir','Le héros','vit',['vut','voya'],'Voir prend un i : il vit.'],['être','La bataille','fut',['êtra','étit'],'Être change complètement : il fut.'],['avoir','Le monstre','eut',['ava','avit'],'Avoir change complètement : il eut.']];
+const SUITE={mourir:'au fond du Labyrinthe.',courir:'vers la sortie.',lire:'un message gravé sur le mur.',voir:'une lueur au loin.','être':'terrible.',avoir:'soudain très peur.'};
+let r3;
+function init3(){r3={i:0,b:0,q:mel(REB)};reb()}
+function reb(){
+  const [inf,s,ok,ko,ex]=r3.q[r3.i];let faute=false;
+  $('#reb').innerHTML=`<p class="muted">Rebelle ${r3.i+1} sur ${REB.length} : <b>${inf}</b></p><p class="verbe" style="font-size:clamp(1.3rem,4.5vw,2rem)">${s} <i class="trou" id="t3" style="min-width:3em">&nbsp;</i> ${SUITE[inf]}</p><div class="portes" id="p3">${mel([ok,...ko]).map(x=>`<button data-x="${x}">${x}</button>`).join('')}</div><div class="fb" id="fb3" role="status"></div>`;
+  $('#p3').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.x===ok){if(!faute)r3.b++;$('#t3').className='';$('#t3').textContent=ok;dit($('#fb3'),ex,'ok');r3.i++;
+      $('#p3').innerHTML=`<button class="main">${r3.i<REB.length?'Rebelle suivant':'Voir mon résultat'}</button>`;$('#p3').onclick=()=>r3.i<REB.length?reb():fin3();$('#p3 button').focus({preventScroll:true})}
+    else{faute=true;b.disabled=true;dit($('#fb3'),'Non, cette forme ne convient pas. Essaie encore.','ko')}};
+}
+function fin3(){
+  $('#reb').innerHTML=`<h2>Les rebelles sont domptés !</h2><p class="verbe">${r3.b} / ${REB.length}</p><p>trouvé${r3.b>1?'s':''} du premier coup</p><p>À apprendre par cœur : il mourut, il courut, il lut, il vit, il fut, il eut.</p><div class="portes"><button id="re3">Recommencer</button><button class="main" id="re0">Rejouer le Labyrinthe</button></div>`;
+  $('#re3').onclick=init3;$('#re0').onclick=()=>{init2();aller(2)};
+}
+function aller(n){for(const i of [1,2,3]){$('#e'+i).hidden=i!==n;const b=$(`[data-go="${i}"]`);i===n?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current')}scrollTo(0,0)}
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>aller(+b.dataset.go));
+$('#suite1').onclick=()=>aller(2);$('#aide').onclick=()=>$('#dlg').showModal();$('#ferme').onclick=()=>$('#dlg').close();
+dessine($('#plan2'),true);init1();init2();init3();aller(1);
+</script>
+</body>
+</html>
