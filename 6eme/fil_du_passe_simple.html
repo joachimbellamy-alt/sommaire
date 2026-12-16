@@ -83,7 +83,7 @@ function dessine(el,plein){
   const slot=(k,bon,nom)=>plein?`<div class="slot plein" style="display:grid;place-items:center">${bon}</div>`:`<button class="slot vide" data-k="${k}" data-bon="${bon}" aria-label="Case vide : ${nom}"></button>`;
   const des=(n,st)=>`<div class="des" style="${st}">${PERS.map((p,i)=>`<span>${p}</span>${slot('d'+n+i,DES[n][i],'désinence avec '+p+(n?', autres verbes':', verbes en -er'))}`).join('')}</div>`;
   const li=(i,r)=>`<div class="card" style="grid-row:${r};grid-column:1">${FAM[i].inf}</div><div class="ar" style="grid-row:${r};grid-column:2"></div><div style="grid-row:${r};grid-column:3">${slot('v'+i,FAM[i].v,'voyelle des verbes en '+FAM[i].inf)}</div><div class="ar o" style="grid-row:${r};grid-column:4"></div>`;
-  el.innerHTML=`<div class="h h1" style="grid-column:1">Si l’infinitif se termine par…</div><div class="h h2" style="grid-column:3">la base verbale finit en…</div><div class="h h3" style="grid-column:5">et la désinence est…</div>`+li(0,2)+des(0,'grid-row:2;grid-column:5')+'<div class="sep" style="grid-row:3"></div>'+li(1,4)+li(2,5)+li(3,6)+des(1,'grid-row:4/7;grid-column:5');
+  el.innerHTML=`<div class="h h1" style="grid-column:1">Si l’infinitif se termine par…</div><div class="h h2" style="grid-column:3">le plus souvent, la base verbale finit en…</div><div class="h h3" style="grid-column:5">et la désinence est…</div>`+li(0,2)+des(0,'grid-row:2;grid-column:5')+'<div class="sep" style="grid-row:3"></div>'+li(1,4)+li(2,5)+li(3,6)+des(1,'grid-row:4/7;grid-column:5');
 }
 /* ---- épreuve 1 ---- */
 let sel=null;
@@ -165,8 +165,8 @@ function fin2(){
   $('#re2').onclick=init2;$('#vers3').onclick=()=>aller(3);
 }
 /* ---- épreuve 3 ---- */
-const REB=[['mourir','Le Minotaure','mourut',['mourit','moura'],'Mourir prend un u : il mourut.'],['courir','Thésée','courut',['courit','coura'],'Courir prend un u : il courut.'],['lire','Ariane','lut',['lit','lisa'],'Lire prend un u : elle lut. « Elle lit », c’est le présent.'],['voir','Le héros','vit',['vut','voya'],'Voir prend un i : il vit.'],['être','La bataille','fut',['êtra','étit'],'Être change complètement : il fut.'],['avoir','Le monstre','eut',['ava','avit'],'Avoir change complètement : il eut.']];
-const SUITE={mourir:'au fond du Labyrinthe.',courir:'vers la sortie.',lire:'un message gravé sur le mur.',voir:'une lueur au loin.','être':'terrible.',avoir:'soudain très peur.'};
+const REB=[['mourir','Le Minotaure','mourut',['mourit','moura'],'Mourir prend un u : il mourut.'],['courir','Thésée','courut',['courit','coura'],'Courir prend un u : il courut.'],['apparaître','Une ombre','apparut',['apparit','apparaissa'],'Apparaître prend un u : elle apparut.'],['lire','Ariane','lut',['lit','lisa'],'Lire prend un u : elle lut. « Elle lit », c’est le présent.'],['voir','Le héros','vit',['vut','voya'],'Voir prend un i : il vit.'],['être','La bataille','fut',['êtra','étit'],'Être change complètement : il fut.'],['avoir','Le monstre','eut',['ava','avit'],'Avoir change complètement : il eut.']];
+const SUITE={mourir:'au fond du Labyrinthe.',courir:'vers la sortie.','apparaître':'au bout du couloir.',lire:'un message gravé sur le mur.',voir:'une lueur au loin.','être':'terrible.',avoir:'soudain très peur.'};
 let r3;
 function init3(){r3={i:0,b:0,q:mel(REB)};reb()}
 function reb(){
@@ -178,7 +178,7 @@ function reb(){
     else{faute=true;b.disabled=true;dit($('#fb3'),'Non, cette forme ne convient pas. Essaie encore.','ko')}};
 }
 function fin3(){
-  $('#reb').innerHTML=`<h2>Les rebelles sont domptés !</h2><p class="verbe">${r3.b} / ${REB.length}</p><p>trouvé${r3.b>1?'s':''} du premier coup</p><p>À apprendre par cœur : il mourut, il courut, il lut, il vit, il fut, il eut.</p><div class="portes"><button id="re3">Recommencer</button><button class="main" id="re0">Rejouer le Labyrinthe</button></div>`;
+  $('#reb').innerHTML=`<h2>Les rebelles sont domptés !</h2><p class="verbe">${r3.b} / ${REB.length}</p><p>trouvé${r3.b>1?'s':''} du premier coup</p><p>À apprendre par cœur : il mourut, il courut, il apparut, il lut, il vit, il fut, il eut.</p><div class="portes"><button id="re3">Recommencer</button><button class="main" id="re0">Rejouer le Labyrinthe</button></div>`;
   $('#re3').onclick=init3;$('#re0').onclick=()=>{init2();aller(2)};
 }
 function aller(n){for(const i of [1,2,3]){$('#e'+i).hidden=i!==n;const b=$(`[data-go="${i}"]`);i===n?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current')}scrollTo(0,0)}
