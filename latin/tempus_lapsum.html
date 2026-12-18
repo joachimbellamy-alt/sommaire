@@ -154,6 +154,8 @@ th:first-child,td:first-child{text-align:left}
 thead th{font-family:var(--display);font-weight:600;color:var(--muted)}
 td.total{font-family:var(--display);font-weight:700;font-size:1.15em}
 .tablewrap .chip{border:0;padding:0;background:none}
+.tablewrap .stepper{gap:6px;justify-content:center}
+.tablewrap .stepper .val{min-width:1.6em;font-size:1.2em}
 .podium{display:flex;flex-direction:column;gap:10px;align-items:center}
 .review{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:720px}
 .review span{border:2px solid var(--line);background:var(--panel);border-radius:12px;padding:.3em .8em;font-weight:700}
@@ -215,6 +217,17 @@ const LS = 'tempus-lapsum-v3';
 
 function loadSettings(){ try{ return JSON.parse(localStorage.getItem(LS)) || null }catch(e){ return null } }
 function saveSettings(){ try{ localStorage.setItem(LS, JSON.stringify(settings)) }catch(e){} }
+/* La partie en cours est enregistrée à chaque affichage : on la retrouve après un rechargement ou une fausse manœuvre */
+const LS_GAME = 'tempus-lapsum-partie';
+function saveGame(){ try{ if(G) localStorage.setItem(LS_GAME, JSON.stringify(Object.assign({}, G, {editing:false, savedAt:Date.now()}))) }catch(e){} }
+function loadGame(){ try{ return JSON.parse(localStorage.getItem(LS_GAME)) || null }catch(e){ return null } }
+function restoreGame(g){
+  G = g;
+  if(!G.decks) G.decks = G.teams.map((_, i) => i === G.team ? G.deck : G.deck.slice());
+  G.deck = G.decks[G.team];
+  if(G.phase === 'play') G.paused = true;
+  G.editing = false;
+}
 let settings = Object.assign({nTeams:4, names:DEFAULT_TEAMS.slice(), members:['','','','','',''], fixedOrator:false, seconds:40, steal:true, sound:true, cardsText:DEFAULT_CARDS}, loadSettings() || {});
 const CARDS_VERSION = 5; // cartes alignées sur la correction de la séance
 if(settings.cardsVersion !== CARDS_VERSION){ settings.cardsText = DEFAULT_CARDS; settings.cardsVersion = CARDS_VERSION }
@@ -353,7 +366,7 @@ function nextRound(){
   G.team = (G.team + 1) % G.teams.length; G.deck = G.decks[G.team]; G.phase = 'ready'; G.newRound = true; render();
 }
 function togglePause(){
-  if(!G || G.phase !== 'play') return;
+  if(!G || G.phase !== 'play' || (G.editing && G.paused)) return;
   G.paused = !G.paused;
   if(G.paused){ G.timeLeft = Math.max(0, (G.endAt - performance.now()) / 1000); stopTimer() }
   render();
@@ -374,7 +387,8 @@ function masthead(){
     <div class="brand"><h1>Tempus <span>lapsum</span></h1><span class="sticker">Latin 3e</span><p>Les mots de la parole · <i>Arma togae cedant ?</i></p></div>
     <div class="tools">
       <button class="btn small" data-act="sound" aria-pressed="${settings.sound}">Son : ${settings.sound ? 'oui' : 'non'}</button>
-      ${inGame && G.phase === 'play' ? `<button class="btn small" data-act="pause">${G.paused ? 'Reprendre' : 'Pause'}</button>` : ''}
+      ${inGame && G.phase === 'play' && !G.editing ? `<button class="btn small" data-act="pause">${G.paused ? 'Reprendre' : 'Pause'}</button>` : ''}
+      ${inGame && !G.editing ? `<button class="btn small" data-act="editscores">Corriger les scores</button>` : ''}
       ${inGame ? `<button class="btn small" data-act="quit">Quitter la partie</button>` : ''}
     </div>
   </header>`;
@@ -426,7 +440,13 @@ function viewSetup(){
     </section>
   </div>
   <div class="start">
-    <button class="btn primary big" data-act="start">Commencer la partie</button>
+    ${(() => {
+      const g = loadGame();
+      if(!g || g.phase === 'final') return '';
+      const sc = g.teams.map((t, i) => esc(t.name) + ' ' + g.scores[i].reduce((a, b) => a + b, 0)).join(' · ');
+      return `<button class="btn big" data-act="resume">Reprendre la partie interrompue</button><span class="hint">Manche ${ROUNDS[g.round].num} · ${sc}</span>`;
+    })()}
+    <button class="btn primary big" data-act="start">Commencer une nouvelle partie</button>
     ${setupError ? `<span class="error">${esc(setupError)}</span>` : `<span class="hint">Raccourcis en jeu : Espace = trouvé · → = passer · Échap = pause.</span>`}
   </div>`;
 }
@@ -529,6 +549,19 @@ function viewFinal(){
   </main>`;
 }
 
+function viewEditScores(){
+  const last = G.phase === 'final' ? 2 : G.round;
+  return `${masthead()}${scoreChips()}
+  <main class="stage">
+    <span class="pill">Correction des scores</span>
+    <div class="tablewrap"><table><thead><tr><th>Équipe</th>${ROUNDS.slice(0, last + 1).map(r => `<th>${r.num}</th>`).join('')}<th>Total</th></tr></thead><tbody>
+      ${G.teams.map((t, i) => `<tr><td><span class="chip" style="--c:${t.color}"><span class="dot"></span>Équipe ${ofName(t.name)}</span></td>${G.scores[i].slice(0, last + 1).map((v, r) => `<td><div class="stepper"><button class="btn small" data-act="adj" data-arg="${i},${r},-1" aria-label="Retirer un point">−</button><span class="val">${v}</span><button class="btn small" data-act="adj" data-arg="${i},${r},1" aria-label="Ajouter un point">+</button></div></td>`).join('')}<td class="total">${total(i)}</td></tr>`).join('')}
+    </tbody></table></div>
+    <button class="btn primary big" data-act="editdone">Revenir à la partie</button>
+    ${G.phase === 'play' ? `<p class="meta">Le tour est en pause ; il reprendra là où il s'était arrêté.</p>` : ''}
+  </main>`;
+}
+
 function updateClock(){
   const clep = document.getElementById('clep'), secs = document.getElementById('secs');
   if(!clep || !G) return;
@@ -541,8 +574,9 @@ function render(){
   if(quitArmed){ clearTimeout(quitArmed); quitArmed = null }
   app.dataset.round = G && G.phase !== 'final' ? G.round + 1 : 1;
   if(!G) app.innerHTML = viewSetup();
+  else if(G.editing) app.innerHTML = viewEditScores();
   else app.innerHTML = ({ready:viewReady, play:viewPlay, turnEnd:viewTurnEnd, roundEnd:viewRoundEnd, final:viewFinal})[G.phase]();
-  updateClock();
+  updateClock(); saveGame();
 }
 
 /* Événements */
@@ -567,6 +601,10 @@ app.addEventListener('click', e => {
     case 'replay': newGame(); break;
     case 'tosetup': G = null; render(); break;
     case 'quit': quit(b); break;
+    case 'resume': { const g = loadGame(); if(g){ restoreGame(g); render() } break }
+    case 'editscores': if(G.phase === 'play' && !G.paused) togglePause(); G.editing = true; render(); break;
+    case 'editdone': G.editing = false; render(); break;
+    case 'adj': { const [i, r, d] = arg.split(',').map(Number); G.scores[i][r] = Math.max(0, G.scores[i][r] + d); render(); break }
   }
 });
 app.addEventListener('input', e => {
@@ -580,7 +618,7 @@ app.addEventListener('input', e => {
   if(t.dataset.members !== undefined){ settings.members[+t.dataset.members] = t.value; saveSettings() }
 });
 document.addEventListener('keydown', e => {
-  if(!G) return;
+  if(!G || G.editing) return;
   const t = e.target;
   if(t.matches && t.matches('input,textarea,select')) return;
   const go = e.key === ' ' || e.key === 'Enter';
@@ -596,12 +634,8 @@ document.addEventListener('keydown', e => {
 /* Conserver la partie en cours lors d'une mise à jour de la page */
 window.claude?.hot?.snapshot?.(() => ({G}));
 function boot(data){
-  if(data && data.G){
-    G = data.G;
-    if(!G.decks) G.decks = G.teams.map((_, i) => i === G.team ? G.deck : G.deck.slice());
-    G.deck = G.decks[G.team];
-    if(G.phase === 'play'){ G.paused = true }
-  }
+  if(data && data.G) restoreGame(data.G);
+  else { const g = loadGame(); if(g && g.phase !== 'final') restoreGame(g) }
   render();
 }
 window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
