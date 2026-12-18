@@ -292,7 +292,8 @@ function newGame(){
   setupError = '';
   const teams = settings.names.slice(0, settings.nTeams).map((n, i) => ({name: n.trim() || DEFAULT_TEAMS[i], color: COLORS[i], members: parseMembers(settings.members[i]), next: 0}));
   G = {teams, scores: teams.map(() => [0,0,0]), cards, round:0, team:0, seconds:settings.seconds,
-       deck: shuffle(cards.map((_, i) => i)), fixed: !!settings.fixedOrator, phase:'ready', newRound:true, paused:false, timeLeft:settings.seconds, turnPts:0};
+       decks: teams.map(() => shuffle(cards.map((_, i) => i))), fixed: !!settings.fixedOrator, phase:'ready', newRound:true, paused:false, timeLeft:settings.seconds, turnPts:0};
+  G.deck = G.decks[0];
   render();
 }
 function startTurn(){
@@ -326,24 +327,30 @@ function timeUp(){
   stopTimer(); gong();
   G.cards[G.deck[0]].missed++;
   G.phase = 'turnEnd'; G.reason = 'time';
-  if(settings.steal && G.teams.length > 1) G.stealPending = true;
+  if(settings.steal && stealers().length) G.stealPending = true;
   else G.deck.push(G.deck.shift());
   render();
 }
+const stealers = () => G.teams.map((_, i) => i).filter(i => i !== G.team && G.decks[i].includes(G.deck[0]));
 function steal(i){
   G.stealPending = false;
-  if(i >= 0){ G.scores[i][G.round]++; G.deck.shift(); G.stealResult = G.teams[i].name; chime(); render(); confetti(); return }
+  if(i >= 0){
+    // la carte volée sort du paquet de l'équipe qui l'a trouvée, et reste à trouver pour l'équipe en cours
+    G.scores[i][G.round]++; G.decks[i].splice(G.decks[i].indexOf(G.deck[0]), 1);
+    G.deck.push(G.deck.shift()); G.stealResult = G.teams[i].name; chime(); render(); confetti(); return }
   G.deck.push(G.deck.shift()); G.stealResult = ''; render();
 }
+const nextTeam = () => { const n = G.teams.length; for(let d = 1; d <= n; d++){ const j = (G.team + d) % n; if(G.decks[j].length) return j } return -1 };
 function nextTurn(){
-  if(!G.deck.length){ G.phase = 'roundEnd'; render(); return }
-  G.team = (G.team + 1) % G.teams.length; G.phase = 'ready'; G.newRound = false; render();
+  const j = nextTeam();
+  if(j < 0){ G.phase = 'roundEnd'; render(); return }
+  G.team = j; G.deck = G.decks[j]; G.phase = 'ready'; G.newRound = false; render();
 }
 function nextRound(){
   G.round++;
   if(G.round > 2){ G.phase = 'final'; render(); fanfare(); confetti(); return }
-  G.deck = shuffle(G.cards.map((_, i) => i));
-  G.team = (G.team + 1) % G.teams.length; G.phase = 'ready'; G.newRound = true; render();
+  G.decks = G.teams.map(() => shuffle(G.cards.map((_, i) => i)));
+  G.team = (G.team + 1) % G.teams.length; G.deck = G.decks[G.team]; G.phase = 'ready'; G.newRound = true; render();
 }
 function togglePause(){
   if(!G || G.phase !== 'play') return;
@@ -388,7 +395,7 @@ function viewSetup(){
     <section class="panel">
       <h2>Trois manches, les mêmes cartes</h2>
       <div class="rounds">${ROUNDS.map((r, i) => `<div class="round"><span class="badge" style="--rc:var(--r${i + 1});--orc:var(--on-r${i + 1})">${r.num}</span><h3>${r.name} · ${r.fr}</h3><p>${esc(r.rule)}</p></div>`).join('')}</div>
-      <p class="hint">À chaque tour, un nouvel orateur fait deviner un maximum de mots à son équipe avant que le sablier ne se vide. Quand toutes les cartes sont trouvées, on passe à la manche suivante.</p>
+      <p class="hint">À chaque tour, un nouvel orateur fait deviner un maximum de mots à son équipe avant que le sablier ne se vide. Chaque équipe a son propre paquet avec toutes les cartes : quand toutes les équipes ont trouvé toutes leurs cartes, on passe à la manche suivante.</p>
     </section>
     <section class="panel">
       <h2>Équipes</h2>
@@ -403,7 +410,7 @@ function viewSetup(){
           : "Chaque élève de la liste fait deviner à son tour ; toute l'équipe devine."} Les noms restent sur cet appareil.</span></div>
       <div class="field"><span class="lbl">Durée d'un tour</span>
         ${stepper()}<span class="hint">De 10 à 180 secondes, par pas de 5. On peut aussi la changer entre deux tours.</span></div>
-      <label class="check"><input type="checkbox" id="opt-steal" ${settings.steal ? 'checked' : ''}><span><b>Vol autorisé</b><br><span class="hint">Si le temps s'arrête sur un mot, une autre équipe peut le trouver pour 1 point.</span></span></label>
+      <label class="check"><input type="checkbox" id="opt-steal" ${settings.steal ? 'checked' : ''}><span><b>Vol autorisé</b><br><span class="hint">Si le temps s'arrête sur un mot, une autre équipe peut le trouver pour 1 point ; il sort alors de son propre paquet.</span></span></label>
     </section>
     <section class="panel">
       <h2>Cartes <span class="meta" id="cardcount">(${plural(n, 'carte')})</span></h2>
@@ -470,25 +477,25 @@ function viewPlay(){
 
 function viewTurnEnd(){
   const t = G.teams[G.team];
-  const title = G.reason === 'empty' ? 'Toutes les cartes sont trouvées !' : 'Tempus lapsum est !';
+  const title = G.reason === 'empty' ? `L'équipe ${ofName(t.name)} a trouvé toutes ses cartes !` : 'Tempus lapsum est !';
   let stealBlock = '';
   if(G.stealPending){
     const w = G.cards[G.deck[0]].word;
-    stealBlock = `<div class="steal"><span class="pill">Vol</span><p class="rule">Le mot en cours était <b>${esc(w)}</b>. La première équipe qui lève la main peut tenter sa chance.</p>
-      <div class="actions">${G.teams.map((tm, i) => i === G.team ? '' : `<button class="btn" data-act="steal" data-arg="${i}" style="--c:${tm.color}">L'équipe ${ofName(tm.name)} l'a trouvé</button>`).join('')}
+    stealBlock = `<div class="steal"><span class="pill">Vol</span><p class="rule">Le mot en cours était <b>${esc(w)}</b>. La première équipe qui lève la main peut tenter sa chance, si elle n'a pas encore trouvé ce mot.</p>
+      <div class="actions">${stealers().map(i => `<button class="btn" data-act="steal" data-arg="${i}" style="--c:${G.teams[i].color}">L'équipe ${ofName(G.teams[i].name)} l'a trouvé</button>`).join('')}
       <button class="btn" data-act="steal" data-arg="-1">Personne</button></div></div>`;
   } else if(G.stealResult){
     stealBlock = `<p class="rule">Vol réussi : +1 pour <b>l'équipe ${ofName(G.stealResult)}</b>.</p>`;
   }
-  const deckDone = !G.deck.length;
+  const nx = nextTeam(), left = G.decks.reduce((a, d) => a + d.length, 0);
   return `${masthead()}${scoreChips()}
   <main class="stage">
     ${roundTag(ROUNDS[G.round])}
     <h2 class="lead">${title}</h2>
     <p class="rule"><b>L'équipe ${ofName(t.name)}</b> marque ${plural(G.turnPts, 'point')} ce tour${G.speaker ? ', avec ' + esc(G.speaker) + ' comme orateur' : ''}${G.guesser ? ' et ' + esc(G.guesser) + ' qui devinait' : ''}.</p>
     ${stealBlock}
-    ${G.stealPending ? '' : `<button class="btn primary big" data-act="next">${deckDone ? 'Voir la fin de la manche' : "Au tour de l'équipe " + ofName(G.teams[(G.team + 1) % G.teams.length].name)}</button>
-      <p class="meta">${plural(G.deck.length, 'carte')} encore à trouver</p>`}
+    ${G.stealPending ? '' : `<button class="btn primary big" data-act="next">${nx < 0 ? 'Voir la fin de la manche' : "Au tour de l'équipe " + ofName(G.teams[nx].name)}</button>
+      <p class="meta">${G.teams.map((tm, i) => `Équipe ${ofName(tm.name)} : ${plural(G.decks[i].length, 'carte')}`).join(' · ')} encore à trouver</p>`}
   </main>`;
 }
 
@@ -589,7 +596,12 @@ document.addEventListener('keydown', e => {
 /* Conserver la partie en cours lors d'une mise à jour de la page */
 window.claude?.hot?.snapshot?.(() => ({G}));
 function boot(data){
-  if(data && data.G){ G = data.G; if(G.phase === 'play'){ G.paused = true } }
+  if(data && data.G){
+    G = data.G;
+    if(!G.decks) G.decks = G.teams.map((_, i) => i === G.team ? G.deck : G.deck.slice());
+    G.deck = G.decks[G.team];
+    if(G.phase === 'play'){ G.paused = true }
+  }
   render();
 }
 window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
