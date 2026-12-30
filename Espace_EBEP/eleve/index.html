@@ -156,7 +156,19 @@ main{padding:14px 16px;max-width:800px;margin:0 auto;}
 .toolbar-ios{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;align-items:center;}
 /* Barre d'outils de la vue d'édition : reste visible sous l'en-tête quand on zoome et défile */
 #vueEdition .toolbar-ios{position:sticky;top:var(--hauteur-entete,52px);z-index:45;background:rgba(242,242,247,0.94);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);padding:6px 0;margin-left:-4px;margin-right:-4px;}
-.rect.selectionnee{box-shadow:0 0 0 2px #fff,0 0 0 4px #007AFF;}
+#vueEdition #groupeCouleur{overflow:visible;}
+.btn-couleur{display:inline-flex;align-items:center;gap:6px;}
+.pastille-couleur{width:18px;height:18px;border-radius:50%;display:inline-block;box-shadow:0 0 0 1px rgba(0,0,0,.2) inset;}
+.pastille-couleur.auto,.pastille-choix.auto{background:conic-gradient(#007AFF,#34C759,#FF9500,#FF3B30,#AF52DE,#007AFF);}
+.palette-couleurs{position:absolute;top:calc(100% + 8px);left:0;z-index:60;width:264px;background:#fff;border-radius:16px;padding:12px;box-shadow:0 8px 30px rgba(0,0,0,.25);border:0.5px solid var(--bord);text-align:left;}
+.palette-titre{font-size:13px;font-weight:700;color:#1C1C1E;margin-bottom:10px;text-align:center;}
+.palette-grille{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;justify-items:center;}
+.pastille-choix{width:38px;height:38px;border-radius:50%;border:3px solid #fff !important;box-shadow:0 0 0 1px rgba(0,0,0,.15);cursor:pointer;padding:0;-webkit-appearance:none;appearance:none;}
+.pastille-choix.choisie{box-shadow:0 0 0 3px #1C1C1E;}
+.palette-toutes{display:block;width:100%;margin-top:12px;padding:9px;border:none;border-radius:10px;background:#F2F2F7;color:var(--bleu);font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;-webkit-appearance:none;appearance:none;}
+.contour-libre{position:absolute;inset:0;width:100%;height:100%;overflow:visible;}
+.masque.revele .contour-libre{display:none;}
+.rect.selectionnee{outline:2px dashed #007AFF;outline-offset:5px;}
 .poignee-redim{position:absolute;right:-14px;bottom:-14px;width:28px;height:28px;border-radius:50%;background:#007AFF;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4);pointer-events:auto;cursor:nwse-resize;z-index:6;box-sizing:border-box;}
 .poignee-redim::after{content:"↘";color:#fff;font-size:13px;font-weight:800;position:absolute;inset:0;display:flex;align-items:center;justify-content:center;}
 .btn-suppr-zone{position:absolute;top:-14px;right:-14px;width:30px;height:30px;border-radius:50%;background:#FF3B30 !important;color:#fff;border:3px solid #fff !important;box-shadow:0 1px 4px rgba(0,0,0,.4);pointer-events:auto;cursor:pointer;z-index:6;font-size:13px;padding:0;line-height:1;-webkit-appearance:none;appearance:none;display:flex;align-items:center;justify-content:center;}
@@ -826,6 +838,14 @@ body.filtre-actif .masque:not(.due){display:none;}
             <button class="icon-btn forme-btn actif" data-forme="rect" onclick="choisirForme('rect')">▭</button>
             <button class="icon-btn forme-btn" data-forme="ellipse" onclick="choisirForme('ellipse')">◯</button>
             <button class="icon-btn forme-btn" data-forme="libre" onclick="choisirForme('libre')">✏️</button>
+        </div>
+        <div class="segment-group" id="groupeCouleur" style="position:relative;">
+            <button type="button" class="icon-btn btn-couleur" onclick="basculerPaletteCouleurs(event)" aria-label="Couleur des cadres"><span id="pastilleCouleur" class="pastille-couleur auto"></span> Couleur</button>
+            <div id="paletteCouleurs" class="palette-couleurs" style="display:none;">
+                <div id="titrePalette" class="palette-titre"></div>
+                <div id="grillePalette" class="palette-grille"></div>
+                <button type="button" id="btnCouleurToutes" class="palette-toutes" onclick="colorerToutesLesZones()">Appliquer à toutes les zones de la page</button>
+            </div>
         </div>
         <div class="segment-group">
             <button class="icon-btn" onclick="effacerDerniereZone()">↩ Annuler</button>

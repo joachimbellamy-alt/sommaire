@@ -27,6 +27,33 @@ const COULEURS_ZONES = [
     { bord: '#5856D6', fond: 'rgba(88,86,214,0.06)' },    // Indigo
 ];
 
+/* ── Couleur des cadres de zones ──
+   Par défaut ("Auto"), chaque zone prend une couleur selon son numéro. On peut
+   aussi choisir une couleur : elle s'applique aux prochaines zones tracées, ou
+   à la zone sélectionnée. Stockée dans zone.couleur (absente = Auto). */
+const CHOIX_COULEURS_ZONE = [
+    { nom: 'Bleu', hex: '#007AFF' }, { nom: 'Bleu ciel', hex: '#5AC8FA' },
+    { nom: 'Indigo', hex: '#5856D6' }, { nom: 'Violet', hex: '#AF52DE' },
+    { nom: 'Rose', hex: '#FF2D55' }, { nom: 'Rouge', hex: '#FF3B30' },
+    { nom: 'Orange', hex: '#FF9500' }, { nom: 'Vert', hex: '#34C759' },
+    { nom: 'Noir', hex: '#1C1C1E' }
+];
+const CLE_COULEUR_ZONE = 'memo_couleur_zone';
+let couleurZoneChoisie = '';
+try { couleurZoneChoisie = localStorage.getItem(CLE_COULEUR_ZONE) || ''; } catch (e) { /* tant pis */ }
+
+function couleurDeZone(z, i) {
+    if (!z || !/^#[0-9A-Fa-f]{6}$/.test(z.couleur || '')) return COULEURS_ZONES[i % COULEURS_ZONES.length];
+    const n = parseInt(z.couleur.slice(1), 16);
+    return { bord: z.couleur, fond: 'rgba(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',0.06)' };
+}
+
+// La couleur à donner à une zone que l'on vient de tracer.
+function avecCouleurChoisie(zone) {
+    if (couleurZoneChoisie) zone.couleur = couleurZoneChoisie;
+    return zone;
+}
+
 /* ---------------- Algorithme SM-2 (façon Anki) — utilisé en Mode complet ---------------- */
 
 function qualiteSM2(bon, confiance) {
@@ -332,6 +359,7 @@ const TUTORIEL_CONTENU = {
             'Crée une nouvelle fiche → choisis "Cours masqué"',
             'Tape 📷 Photo pour prendre une photo de ton cours ou en importer une depuis tes photos, ou 📄 PDF pour importer un PDF',
             'Appuie et glisse sur l\'image pour créer une zone à mémoriser',
+            'Le bouton de couleur choisit la couleur des cadres (ou celle de la zone sélectionnée)',
             'Si tu veux, touche le numéro d\'une zone pour lui ajouter un indice. Sinon, l\'app te proposera d\'en écrire un si la zone te pose problème',
             'Tape "🧠 Réviser maintenant" quand tu as fini',
         ] },
@@ -2242,6 +2270,85 @@ function zoneAuPoint(xPct, yPct) {
     return null;
 }
 
+/* ── Palette de couleurs (bouton de la barre d'outils) ── */
+function majBoutonCouleur() {
+    const pastille = document.getElementById('pastilleCouleur');
+    if (!pastille || !supportActif) return;
+    const z = zoneSelectionnee !== null && pageEnCours().zones[zoneSelectionnee];
+    const hex = z ? (z.couleur || '') : couleurZoneChoisie;
+    pastille.classList.toggle('auto', !hex);
+    pastille.style.background = hex || '';
+}
+
+function basculerPaletteCouleurs(ev) {
+    ev.stopPropagation();
+    const palette = document.getElementById('paletteCouleurs');
+    if (palette.style.display !== 'none') { fermerPaletteCouleurs(); return; }
+    dessinerPaletteCouleurs();
+    palette.style.display = '';
+    // Garde la palette entièrement dans l'écran.
+    palette.style.left = '0px';
+    const r = palette.getBoundingClientRect();
+    const depasse = r.right - (document.documentElement.clientWidth - 8);
+    if (depasse > 0) palette.style.left = -depasse + 'px';
+}
+
+function fermerPaletteCouleurs() {
+    const palette = document.getElementById('paletteCouleurs');
+    if (palette) palette.style.display = 'none';
+}
+
+function dessinerPaletteCouleurs() {
+    const z = zoneSelectionnee !== null && pageEnCours().zones[zoneSelectionnee];
+    const actuelle = z ? (z.couleur || '') : couleurZoneChoisie;
+    document.getElementById('titrePalette').textContent = z
+        ? 'Couleur de la zone ' + (zoneSelectionnee + 1)
+        : 'Couleur des prochaines zones';
+    const grille = document.getElementById('grillePalette');
+    grille.textContent = '';
+    [{ nom: 'Automatique (une couleur par zone)', hex: '' }, ...CHOIX_COULEURS_ZONE].forEach(c => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'pastille-choix' + (c.hex ? '' : ' auto') + (c.hex === actuelle ? ' choisie' : '');
+        if (c.hex) b.style.background = c.hex;
+        b.title = c.nom;
+        b.setAttribute('aria-label', c.nom);
+        b.addEventListener('click', () => choisirCouleurZone(c.hex));
+        grille.appendChild(b);
+    });
+    const nb = pageEnCours().zones.length;
+    document.getElementById('btnCouleurToutes').style.display = nb > 1 ? '' : 'none';
+}
+
+function appliquerCouleur(zone, hex) {
+    if (hex) zone.couleur = hex; else delete zone.couleur;
+}
+
+function choisirCouleurZone(hex) {
+    couleurZoneChoisie = hex;
+    try { localStorage.setItem(CLE_COULEUR_ZONE, hex); } catch (e) { /* tant pis */ }
+    if (zoneSelectionnee !== null && pageEnCours().zones[zoneSelectionnee]) {
+        appliquerCouleur(pageEnCours().zones[zoneSelectionnee], hex);
+        sauvegarderSupports();
+    }
+    fermerPaletteCouleurs();
+    redessinerZonesEdition();
+}
+
+function colorerToutesLesZones() {
+    const zones = pageEnCours().zones;
+    const z = zoneSelectionnee !== null && zones[zoneSelectionnee];
+    const hex = z ? (z.couleur || '') : couleurZoneChoisie;
+    zones.forEach(zone => appliquerCouleur(zone, hex));
+    sauvegarderSupports();
+    fermerPaletteCouleurs();
+    redessinerZonesEdition();
+}
+
+document.addEventListener('pointerdown', (ev) => {
+    if (ev.target.closest && !ev.target.closest('#groupeCouleur')) fermerPaletteCouleurs();
+});
+
 function selectionnerZone(idx) {
     zoneSelectionnee = idx;
     redessinerZonesEdition();
@@ -2330,7 +2437,7 @@ function handleStart(e) {
         svgApercu.style.border = 'none'; svgApercu.style.background = 'transparent';
         const poly = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
         poly.setAttribute('fill', 'rgba(52,152,219,0.2)');
-        poly.setAttribute('stroke', '#3498db');
+        poly.setAttribute('stroke', couleurZoneChoisie || '#3498db');
         poly.setAttribute('stroke-width', '2');
         svgApercu.appendChild(poly);
         canvasEl.appendChild(svgApercu);
@@ -2339,6 +2446,7 @@ function handleStart(e) {
 
     currentRect = document.createElement('div');
     currentRect.className = 'rect';
+    if (couleurZoneChoisie) currentRect.style.borderColor = couleurZoneChoisie;
     if (formeActuelle === 'ellipse') currentRect.style.borderRadius = '50%';
     currentRect.style.left = startX + 'px';
     currentRect.style.top = startY + 'px';
@@ -2393,7 +2501,7 @@ function handleEnd(e) {
             y: ((pt.y - minY) / hauteur) * 100
         }));
 
-        pageEnCours().zones.push({
+        pageEnCours().zones.push(avecCouleurChoisie({
             forme: 'libre',
             xPct: (minX / p.canvasW) * 100,
             yPct: (minY / p.canvasH) * 100,
@@ -2401,7 +2509,7 @@ function handleEnd(e) {
             hPct: (hauteur / p.canvasH) * 100,
             points: pointsRelatifs,
             indice: ''
-        });
+        }));
         cheminLibre = [];
         zoneSelectionnee = null;
         redessinerZonesEdition();
@@ -2422,14 +2530,14 @@ function handleEnd(e) {
         return;
     }
 
-    pageEnCours().zones.push({
+    pageEnCours().zones.push(avecCouleurChoisie({
         forme: formeActuelle,
         xPct: (x / p.canvasW) * 100,
         yPct: (y / p.canvasH) * 100,
         wPct: (width / p.canvasW) * 100,
         hPct: (height / p.canvasH) * 100,
         indice: ''
-    });
+    }));
     currentRect.remove(); currentRect = null;
     zoneSelectionnee = null;
     redessinerZonesEdition();
@@ -2473,6 +2581,7 @@ function effacerToutesZones() {
 }
 
 function redessinerZonesEdition() {
+    majBoutonCouleur();
     canvasEl.querySelectorAll('.rect').forEach(el => el.remove());
     const imgEl = canvasEl.querySelector('img');
     if (!imgEl) return;
@@ -2486,8 +2595,7 @@ function redessinerZonesEdition() {
         const largeur = z.wPct / 100 * rect.width;
         const hauteur = z.hPct / 100 * rect.height;
 
-        // Couleur distinctive par zone
-        const couleur = COULEURS_ZONES[i % COULEURS_ZONES.length];
+        const couleur = couleurDeZone(z, i);
 
         const conteneur = document.createElement('div');
         conteneur.className = 'rect';
@@ -2810,8 +2918,7 @@ function chargerPageRevision() {
         masque.style.height = z.hPct + '%';
         masque.addEventListener('click', () => toggleRevele(masque));
 
-        // Couleur distinctive par zone (palette iOS)
-        const couleur = COULEURS_ZONES[i % COULEURS_ZONES.length];
+        const couleur = couleurDeZone(z, i);
 
         const fond = document.createElement('div');
         fond.className = 'fond';
@@ -2823,6 +2930,20 @@ function chargerPageRevision() {
         } else if (z.forme === 'libre' && z.points) {
             fond.style.clipPath = 'polygon(' + z.points.map(p => p.x + '% ' + p.y + '%').join(',') + ')';
             fond.style.borderRadius = '0';
+            // La découpe masque la bordure : on redessine le contour en couleur.
+            const ns = 'http://www.w3.org/2000/svg';
+            const svg = document.createElementNS(ns, 'svg');
+            svg.setAttribute('viewBox', '0 0 100 100');
+            svg.setAttribute('preserveAspectRatio', 'none');
+            svg.setAttribute('class', 'contour-libre');
+            const poly = document.createElementNS(ns, 'polygon');
+            poly.setAttribute('points', z.points.map(p => p.x + ',' + p.y).join(' '));
+            poly.setAttribute('fill', 'none');
+            poly.setAttribute('stroke', couleur.bord);
+            poly.setAttribute('stroke-width', '5');
+            poly.setAttribute('vector-effect', 'non-scaling-stroke');
+            svg.appendChild(poly);
+            fond.appendChild(svg);
         }
         masque.appendChild(fond);
 
