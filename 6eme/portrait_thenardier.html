@@ -50,6 +50,7 @@ header{padding:10px 16px;border-bottom:2px solid var(--line);display:flex;flex-w
 #reglages select{min-height:44px;border:2px solid var(--line);border-radius:10px;background:var(--surface);padding:4px 8px}
 #reglages input[type=range]{width:130px;min-height:44px;accent-color:var(--accent)}
 
+#consigne{padding:10px 16px 8px;border-bottom:1px solid var(--line)}
 #allure{padding:8px 16px;background:var(--presque-bg);color:var(--presque);border-bottom:2px solid var(--line)}
 main{flex:1;min-height:0;display:grid;grid-template-columns:var(--gauche) 14px minmax(0,1fr)}
 .pan{overflow:auto;padding:16px;min-width:0;min-height:0;position:relative}
@@ -132,6 +133,7 @@ dialog li{margin:6px 0}
   <button id="bRegle" aria-pressed="false">Règle de lecture</button>
   <button id="bStd">Réglage de départ</button>
 </div>
+<p id="consigne"><b>Consigne :</b> Quel portrait Victor Hugo fait-il de la Thénardier ? Relève dans le texte des expressions qui la décrivent, puis classe-les dans quatre catégories : portrait physique, portrait moral, effets sur les humains, capacités extraordinaires.</p>
 <p id="allure"><b>🐢 Ce n’est pas une course !</b> Relis avant de coller : ton niveau de maîtrise dépend aussi du soin de tes réponses.</p>
 <main>
   <section class="pan" id="pt" aria-label="Le texte">
@@ -155,7 +157,9 @@ dialog li{margin:6px 0}
 </main>
 
 <dialog id="dAide" aria-labelledby="tA">
-  <h2 id="tA">Comment faire ?</h2>
+  <h2 id="tA">Ton travail</h2>
+  <p><b>Consigne :</b> Quel portrait Victor Hugo fait-il de la Thénardier ? Relève dans le texte des expressions qui la décrivent, puis classe-les dans quatre catégories : portrait physique, portrait moral, effets sur les humains, capacités extraordinaires.</p>
+  <h3 style="margin-top:10px">Comment faire ?</h3>
   <ol>
     <li><b>Lis le texte en entier</b> une première fois. Tu peux aussi l’écouter avec ▶.</li>
     <li><b>Choisis un passage</b> : clique sur le premier mot, puis sur le dernier mot. À la souris, tu peux aussi glisser.</li>
