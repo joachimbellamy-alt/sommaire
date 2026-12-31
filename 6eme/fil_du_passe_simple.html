@@ -45,6 +45,7 @@ dialog{border:2px solid var(--accent);border-radius:14px;background:var(--bg);co
 ul{margin:0;padding-left:1.2em}
 @media(max-width:600px){.wrap{padding-inline:10px}.sch{grid-template-columns:.8fr 10px .8fr 10px 1.5fr;gap:8px 3px}.sch .h{font-size:.76rem;padding:4px 2px}.card,.slot,.piece{font-size:1rem}.ar::after{display:none}.tray{gap:6px;padding:8px}.piece{min-width:44px;padding:6px 9px}.card{letter-spacing:-.3px}.des{padding:6px;gap:4px 6px;font-size:.9rem}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.phrase{font-size:clamp(1.25rem,4.2vw,1.9rem);font-weight:500;line-height:1.5}.phrase #forme{font-weight:800;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -61,7 +62,7 @@ ul{margin:0;padding-left:1.2em}
   </section>
 
   <section id="e2" hidden>
-    <p class="consigne">Pour chaque verbe, choisis d’abord la voyelle, puis la marque de la personne. Chaque verbe réussi fait avancer Thésée vers la sortie.</p>
+    <p class="consigne">Complète chaque phrase : choisis d’abord la voyelle, puis la marque de la personne. Chaque phrase complétée fait avancer Thésée vers la sortie.</p>
     <svg class="laby" viewBox="0 0 900 190" role="img" aria-label="Progression de Thésée dans le Labyrinthe" id="laby"></svg>
     <div class="duel" id="duel"></div>
     <div class="row c"><button id="aide">Revoir le plan</button></div>
@@ -122,6 +123,35 @@ const VERBES=[[['trembler','trembl'],['frapper','frapp'],['attaquer','attaqu'],[
 [['vouloir','voul'],['recevoir','reç'],['apercevoir','aperç'],['devoir','d'],['boire','b'],['croire','cr'],['pouvoir','p']],
 [['saisir','sais'],['rugir','rug'],['bondir','bond'],['franchir','franch'],['prendre','pr'],['mettre','m'],['surprendre','surpr'],['combattre','combatt']],
 [['venir','v'],['devenir','dev'],['retenir','ret'],['tenir','t'],['parvenir','parv'],['revenir','rev']]];
+const PHR={'trembler':['Dans l’obscurité,','de peur.'],
+'frapper':['Sans hésiter,','le monstre à la tête.'],
+'attaquer':['Au lever du jour,','le Minotaure.'],
+'hurler':['En voyant le monstre,','de terreur.'],
+'tomber':['Dans le noir,','sur le sol glacé.'],
+'affronter':['Avec courage,','la bête.'],
+'crier':['Du fond du couloir,','au secours.'],
+'dévorer':['Après cette longue marche,','tout le pain.'],
+'vouloir':['Malgré le danger,','entrer dans le Labyrinthe.'],
+'recevoir':['Avant le départ,','une épée et une pelote de fil.'],
+'apercevoir':['Au bout du couloir,','une lueur.'],
+'devoir':['Pour sortir,','suivre le fil d’Ariane.'],
+'boire':['Après le combat,','un peu d’eau fraîche.'],
+'croire':['Dans le silence,','entendre un grognement.'],
+'pouvoir':['Grâce au fil,','retrouver la sortie.'],
+'saisir':['D’un geste rapide,','une torche.'],
+'rugir':['Face à l’ennemi,','de colère.'],
+'bondir':['Au premier bruit,','en arrière.'],
+'franchir':['À la tombée de la nuit,','la porte du Labyrinthe.'],
+'prendre':['Au carrefour,','le couloir de gauche.'],
+'mettre':['Avant le combat,','un casque de bronze.'],
+'surprendre':['Au détour d’un couloir,','le monstre endormi.'],
+'combattre':['Jusqu’au matin,','le Minotaure.'],
+'venir':['Sans perdre un instant,','au secours des prisonniers.'],
+'devenir':['Grâce à cet exploit,','la fierté d’Athènes.'],
+'retenir':['Devant les ossements,','un cri d’horreur.'],
+'tenir':['Dans chaque couloir,','fermement le fil d’Ariane.'],
+'parvenir':['Après des heures de marche,','à la sortie.'],
+'revenir':['Après la victoire,','à Athènes.']};
 const SUJ=[['je'],['il','elle','on'],['nous'],['ils','elles']], N=10;
 const VOY=[['a','a','â','è'],['u','u','û','u'],['i','i','î','i'],['in','in','în','in']], FIN=[['i','','mes','rent'],['s','t','mes','rent']];
 let jeu;
@@ -140,7 +170,7 @@ function fil(){
 }
 function question(){
   const q=jeu.qs[jeu.i];
-  $('#duel').innerHTML=`<p class="muted">Verbe ${jeu.i+1} sur ${N} : <b>${q.inf}</b> avec « ${q.s} »</p><p class="verbe" id="forme">${sujet(q)}${q.st}<i class="trou">&nbsp;</i><u class="trou">&nbsp;</u></p><p id="cons"><b>Quelle voyelle ?</b></p><div class="portes" id="portes">${FAM.map((f,i)=>`<button data-f="${i}">${f.v}</button>`).join('')}</div><div class="fb" id="fb2" role="status"></div>`;
+  $('#duel').innerHTML=`<p class="muted">Phrase ${jeu.i+1} sur ${N} : <b>${q.inf}</b> avec « ${q.s} »</p><p class="verbe phrase">${PHR[q.inf][0]} <span id="forme">${sujet(q)}${q.st}<i class="trou">&nbsp;</i><u class="trou">&nbsp;</u></span> ${PHR[q.inf][1]}</p><p id="cons"><b>Quelle voyelle ?</b></p><div class="portes" id="portes">${FAM.map((f,i)=>`<button data-f="${i}">${f.v}</button>`).join('')}</div><div class="fb" id="fb2" role="status"></div>`;
   $('#portes').onclick=e=>{const b=e.target.closest('button');if(!b)return;
     if(+b.dataset.f===q.f){const v=VOY[q.f][q.p];$('#forme').innerHTML=`${sujet(q)}${q.st}<i>${v}</i><u class="trou">&nbsp;</u>`;
       dit($('#fb2'),q.p===2?'Oui ! Et avec nous, la voyelle prend un accent circonflexe.':q.f===0&&q.p===3?'Oui ! Avec ils ou elles, les verbes en -er prennent -è.':'Oui, c’est la bonne voyelle.','ok');marque(q)}
@@ -155,13 +185,14 @@ function marque(q){
     if(b.dataset.v===bon){if(!q.faute)jeu.bon++;else jeu.rate.push(q);
       $('#forme').innerHTML=`${sujet(q)}${q.st}<i>${VOY[q.f][q.p]}</i><u>${bon}</u>`;$('#cons').textContent='';jeu.i++;fil();
       dit($('#fb2'),q.faute?'C’est trouvé ! Relis bien la forme complète.':'Parfait, du premier coup ! Thésée avance.','ok');
-      $('#portes').innerHTML=`<button class="main">${jeu.i<N?'Verbe suivant':'Sortir du Labyrinthe'}</button>`;$('#portes').onclick=()=>jeu.i<N?question():fin2();$('#portes button').focus({preventScroll:true})}
+      $('#portes').innerHTML=`<button class="main">${jeu.i<N?'Phrase suivante':'Sortir du Labyrinthe'}</button>`;$('#portes').onclick=()=>jeu.i<N?question():fin2();$('#portes button').focus({preventScroll:true})}
     else{q.faute=true;b.disabled=true;dit($('#fb2'),g?'Pas celle-ci. Pour ces verbes : je -s, il -t, nous -mes, ils -rent.':'Pas celle-ci. Pour les verbes en -er : je -i, il sans rien, nous -mes, ils -rent.','ko')}};
 }
 const forme=q=>sujet(q)+q.st+VOY[q.f][q.p]+FIN[q.f?1:0][q.p];
+const phrase=q=>`${PHR[q.inf][0]} <b>${forme(q)}</b> ${PHR[q.inf][1]}`;
 function fin2(){
   const r=jeu.rate;
-  $('#duel').innerHTML=`<h2>Thésée retrouve Ariane à la sortie !</h2><p class="verbe">${jeu.bon} / ${N}</p><p>verbe${jeu.bon>1?'s':''} réussi${jeu.bon>1?'s':''} du premier coup</p>${r.length?`<div style="text-align:left"><b>À relire :</b><ul>${r.map(q=>`<li>${q.inf} : ${forme(q)}</li>`).join('')}</ul></div>`:'<p>Aucune erreur : tu maîtrises le plan.</p>'}<div class="portes"><button id="re2">Rejouer avec d’autres verbes</button><button class="main" id="vers3">Affronter les verbes rebelles</button></div>`;
+  $('#duel').innerHTML=`<h2>Thésée retrouve Ariane à la sortie !</h2><p class="verbe">${jeu.bon} / ${N}</p><p>verbe${jeu.bon>1?'s':''} réussi${jeu.bon>1?'s':''} du premier coup</p>${r.length?`<div style="text-align:left"><b>À relire :</b><ul>${r.map(q=>`<li>${phrase(q)}</li>`).join('')}</ul></div>`:'<p>Aucune erreur : tu maîtrises le plan.</p>'}<div class="portes"><button id="re2">Rejouer avec d’autres phrases</button><button class="main" id="vers3">Affronter les verbes rebelles</button></div>`;
   $('#re2').onclick=init2;$('#vers3').onclick=()=>aller(3);
 }
 /* ---- épreuve 3 ---- */
