@@ -439,15 +439,15 @@ function evaluer(S,cat,trouves){
   const s=[...S],z=[...it.Z],av=Math.min(...z)<Math.min(...s),ap=Math.max(...z)>Math.max(...s);
   return{r:"incomplet",it,ou:av&&ap?"Regarde ce qui est écrit juste avant <b>et</b> juste après.":av?"Regarde ce qui est écrit juste avant.":"Regarde ce qui est écrit juste après."}}
  const sp=SPECIAUX.find(s=>(s.cat===cat||s.cat==="*")&&s.I.some(i=>S.has(i)));
- const autre=tous[0]||ITEMS.filter(part).sort(pasVu)[0];
+ const autre=[...tous].sort(pasVu)[0]||ITEMS.filter(part).sort(pasVu)[0];
  if(autre){const a=autre.alt[cat];
-  return a?{r:"defendable",it:autre,m:a}:{r:"categorie",it:autre,m:"Ce passage est intéressant, garde-le en tête ! Mais il ne va pas dans cette catégorie. "+CATS[cat].non}}
+  return{r:a?"defendable":"categorie",it:autre,entier:tous.length>0,m:a||CATS[cat].non}}
  if(sp)return{r:"defendable",m:sp.m};
  return{r:"rien",m:"Ce passage ne nous apprend pas grand-chose pour cette catégorie. "+CATS[cat].non}}
 
 /* ===== ÉTAT ===== */
 const CLE="thenardier-portrait-v1";
-const NEUF=()=>({ok:{},essais:0,pas:0,inc:0,large:0,corr:0,aides:0,niv:{}});
+const NEUF=()=>({ok:{},essais:0,pas:0,inc:0,large:0,corr:0,mal:{},aides:0,niv:{}});
 let etat=NEUF(),segs=[],cur=null,attente=null,erreurs=0,refus=new Set(),incs={},pauseT=null;
 try{const s=JSON.parse(localStorage.getItem(CLE));if(s&&s.ok)etat=Object.assign(NEUF(),s)}catch(e){}
 const garde=()=>{try{localStorage.setItem(CLE,JSON.stringify(etat))}catch(e){}};
@@ -516,9 +516,19 @@ function coller(cat){if(pauseT||attente)return;const S=choisis();if(!S.size)retu
  refus.add(cle);
  if(v.r==="incomplet"){etat.inc++;garde();const n=incs[v.it.id]=(incs[v.it.id]||0)+1;dire("presque","<b>Presque !</b> "+v.it.inc+(n>1&&!/^P[12]$/.test(v.it.id)?" "+v.ou:""));return}
  if(v.r==="large"){etat.large++;garde();dire("presque","<b>Presque !</b> "+v.m);return}
+ /* Expression pertinente mais mal classée : l'élève en est averti. La première fois, cela ne compte pas comme un « Pas encore » ;
+    s'il essaie ensuite une autre mauvaise catégorie pour la même expression, si. */
+ let tete="<b>Pas encore.</b> ";
+ if(v.it){const range=[v.it.id,JUMEAUX[v.it.id]].find(k=>etat.ok[k]);
+  if(range){dire("presque","<b>Bonne expression, mais tu l’as déjà classée</b> dans « "+CATS[ITEMS.find(i=>i.id===range).cat].nom+" ». Cherche un autre indice.");return}
+  const fois=etat.mal[v.it.id]=(etat.mal[v.it.id]||0)+1;garde();
+  tete="<b>"+(v.entier?"Bonne expression":"Bon indice")+", mais "+(fois>1?"encore mal classé":"mal classé")+(v.entier?"e":"")+" !</b> ";
+  const suite=" <b>Garde ton passage et choisis une autre catégorie.</b>";
+  if(v.r==="defendable"||fois===1){dire("presque",tete+v.m+suite);return}
+  v.m+=suite}
  if(v.r==="defendable"){dire("presque",v.m);return}
  const n0=compte().n,avant=niveau(n0);erreurs++;etat.pas++;garde();const chute=niveau(n0)<avant;if(chute)tableau();
- dire("non","<b>Pas encore.</b> "+v.m+(chute?"<br><b>Attention, ton niveau baisse d’un cran :</b> tu as plus de « Pas encore » que de bonnes réponses. Prends ton temps, il remontera avec tes prochaines bonnes réponses.":SOIN&&etat.pas%3===0?"<br><b>🐢 Ce n’est pas une course !</b> Relis la phrase entière avant de coller.":""));
+ dire("non",tete+v.m+(chute?"<br><b>Attention, ton niveau baisse d’un cran :</b> tu as plus de « Pas encore » que de bonnes réponses. Prends ton temps, il remontera avec tes prochaines bonnes réponses.":SOIN&&etat.pas%3===0?"<br><b>🐢 Ce n’est pas une course !</b> Relis la phrase entière avant de coller.":""));
  if(erreurs>=2)pause(Math.min(20,4+4*(erreurs-1)))}
 
 function melange(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -583,7 +593,7 @@ function confort(){const r=document.documentElement,s=r.style;
 for(const [id,k] of [["rPolice","police"],["rTaille","taille"],["rLigne","ligne"],["rLettre","lettre"],["rMot","mot"],["rFond","fond"]])$("#"+id).oninput=e=>{conf[k]=e.target.type==="range"?+e.target.value:e.target.value;confort()};
 /* Version dys : police, espacements, règle de lecture, écoute et aide lexicale d'un seul coup */
 const lexique=on=>{if(($("#bLex").getAttribute("aria-pressed")==="true")!==on)$("#bLex").click()};
-document.querySelectorAll(".bdys").forEach(b=>b.onclick=()=>{conf=conf.dys?{...DEF}:{...DYS};confort();lexique(conf.dys);
+document.querySelectorAll(".bdys").forEach(b=>b.onclick=()=>{conf=conf.dys?{...DEF}:{...DYS};confort();if(conf.dys)lexique(true);
  if(!conf.dys){window.speechSynthesis?.cancel();if(lu)lu.textContent="▶";lu=null;$("#reglages").hidden=true;$("#bReg").setAttribute("aria-expanded",false)}});
 $("#bStd").onclick=()=>{conf={...DYS};confort()};
 $("#bRegle").onclick=()=>{conf.regle=!conf.regle;confort()};
@@ -615,7 +625,7 @@ function conseils(){const {n}=compte(),l=[],nb=c=>ITEMS.filter(i=>i.cat===c&&eta
  if(etat.pas>=4&&etat.pas>=etat.inc&&etat.pas>=etat.large)l.push("Avant de coller, demande-toi : est-ce que je le vois, est-ce son caractère, est-ce ce que ressentent les autres, ou est-ce un exploit ?");
  else if(etat.inc>=3&&etat.inc>=etat.large)l.push("Relis ton passage tout seul : comprend-on de qui on parle et ce qui se passe ?");
  else if(etat.large>=3)l.push("Garde seulement les mots qui prouvent ton idée.");
- else if(n<4&&!etat.aides)l.push("Ouvre l’aide pour le vocabulaire difficile : un mot difficile cache souvent un indice.");
+ else if(n<4&&!etat.aides)l.push("Clique sur les « ? » du texte : un mot difficile cache souvent un indice.");
  if(!toutTrouve())l.push(CATS[tri[0]].nom+" : "+CONSEILS[tri[0]]);
  l.push(["Tu as commencé à entrer dans le texte. "+(conf.dys?"Réécoute-le":"Relis-le")+", puis cherche une seule expression de plus.","Tu as de bons indices. Choisis une catégorie et relis le texte en ne pensant qu’à elle.","Tu comprends bien ce portrait. Cherche maintenant les images et les comparaisons.","Tu peux maintenant répondre à la question : la Thénardier est-elle un monstre ? Appuie-toi sur deux expressions."][niveau(n)]);
  return l}
@@ -677,7 +687,7 @@ let sur=false;$("#bZero").onclick=e=>{const b=e.currentTarget;if(!sur){sur=true;
  sur=false;b.textContent="Tout recommencer";clearInterval(pauseT);pauseT=null;etat=NEUF();refus.clear();incs={};erreurs=0;$("#prenom").value=$("#classe").value="";$("#rendu").hidden=true;garde();vider();tableau();dire();$("#dBilan").close()};
 
 document.querySelectorAll(".expl").forEach(e=>e.hidden=!EXPLIQUER);
-confort();if(conf.dys)lexique(true);tableau();peindre();
+confort();lexique(true);/* vocabulaire visible pour tous dès le départ */tableau();peindre();
 if(!Object.keys(etat.ok).length&&!etat.essais)$("#dAide").showModal();
 </script>
 </body>
