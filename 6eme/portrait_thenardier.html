@@ -6,13 +6,11 @@
 <title>Le portrait de la Thénardier</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Lexend:wght@400;700&display=swap">
 <style>
-@font-face{font-family:"OpenDyslexic";font-weight:400;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@fontsource/opendyslexic@5/files/opendyslexic-latin-400-normal.woff2) format("woff2")}
-@font-face{font-family:"OpenDyslexic";font-weight:700;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@fontsource/opendyslexic@5/files/opendyslexic-latin-700-normal.woff2) format("woff2")}
 :root{--bg:#f6f4ef;--surface:#fff;--fg:#1f2230;--muted:#5d6274;--line:#dcd8cc;--accent:#5b2c83;--accent-bg:#e8ddf2;--tray:#efe9dc;--on:#fff;
 --ok:#1b6e3e;--ok-bg:#d9f0e1;--presque:#7a4b00;--presque-bg:#ffedc2;--non:#8f2f2f;--non-bg:#fbe5e1;
 --physique:#a8400c;--physique-bg:#ffe3d1;--morale:#5b2c83;--morale-bg:#eadff5;--effets:#0f5c8a;--effets-bg:#d8ebf7;--capacites:#4c6400;--capacites-bg:#e8f0c8;
 --display:"Bricolage Grotesque","Avenir Next",system-ui,sans-serif;--body:"Atkinson Hyperlegible",Verdana,system-ui,sans-serif;
---t-size:20px;--t-line:1.75;--t-letter:0em;--t-word:0em;--gauche:48%}
+--t-size:20px;--t-line:1.75;--t-letter:0pt;--t-word:0em;--gauche:48%}
 [data-fond=blanc]{--bg:#fff;--tray:#f3f3f5;--line:#d5d6dd}
 [data-fond=bleu]{--bg:#e6f0f7;--surface:#f7fbfe;--tray:#d6e5ef;--line:#b9cedc}
 [data-fond=sombre]{--bg:#14151b;--surface:#1d1f29;--fg:#ebecf2;--muted:#a9adbd;--line:#3a3e54;--accent:#c9a2f0;--accent-bg:#35234b;--tray:#23252f;--on:#17131d;
@@ -42,7 +40,7 @@ header{padding:10px 16px;border-bottom:2px solid var(--line);display:flex;flex-w
 #niveau{border:0;min-height:34px;padding:2px 12px;font-weight:700;text-decoration:underline;text-underline-offset:3px}#niveau:hover{filter:brightness(.92)}
 #raison{border-left:5px solid var(--niv);padding-left:12px}
 .badge{background:var(--niv);color:var(--nt);border-radius:8px;padding:1px 10px;print-color-adjust:exact;-webkit-print-color-adjust:exact}
-.zones{display:grid;grid-template-columns:3fr 5fr 2fr 3fr;gap:4px;font-size:.72rem;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere;line-height:1.25;color:var(--muted)}.zones span{border-top:4px solid var(--niv);padding-top:2px;min-width:0}
+.zones{display:grid;grid-template-columns:3fr 5fr 3fr 2fr;gap:4px;font-size:.72rem;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere;line-height:1.25;color:var(--muted)}.zones span{border-top:4px solid var(--niv);padding-top:2px;min-width:0}
 .zones span.ici{color:var(--fg);font-weight:700}
 
 #reglages{padding:12px 16px;background:var(--tray);border-bottom:2px solid var(--line);display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end}
@@ -51,6 +49,8 @@ header{padding:10px 16px;border-bottom:2px solid var(--line);display:flex;flex-w
 #reglages input[type=range]{width:130px;min-height:44px;accent-color:var(--accent)}
 
 #consigne{padding:10px 16px 8px;border-bottom:1px solid var(--line)}
+.mission{border:2px solid var(--accent);border-left-width:8px;border-radius:10px;background:var(--accent-bg);padding:12px 16px;font-size:1.12rem}.mission b{color:var(--accent)}
+.cadre{border:2px solid var(--presque);border-radius:10px;background:var(--presque-bg);color:var(--presque);padding:10px 14px}
 #allure{padding:8px 16px;background:var(--presque-bg);color:var(--presque);border-bottom:2px solid var(--line)}
 main{flex:1;min-height:0;display:grid;grid-template-columns:var(--gauche) 14px minmax(0,1fr)}
 .pan{overflow:auto;padding:16px;min-width:0;min-height:0;position:relative}
@@ -60,6 +60,8 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:var(--gauche) 14px m
 
 #texte{font-size:var(--t-size);line-height:var(--t-line);letter-spacing:var(--t-letter);word-spacing:var(--t-word);user-select:none;-webkit-user-select:none;max-width:44em}
 .para{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;margin-bottom:.9em}
+:root:not(.dys) .para{grid-template-columns:minmax(0,1fr)}:root:not(.dys) .para>button,:root:not(.dys) .ecoute{display:none}
+.dys body,.dys button,.dys select,.dys input{letter-spacing:var(--t-letter)}.dys .zones{letter-spacing:0}
 .para>button{padding:0;width:44px;height:44px;align-self:start;font-size:16px;letter-spacing:0;line-height:1}
 .w{cursor:pointer;border-radius:3px;padding:.1em 0;border-bottom:3px solid transparent}
 .w:hover{background:var(--accent-bg)}
@@ -74,6 +76,7 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:var(--gauche) 14px m
 
 #depot{background:var(--tray);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
 .passage{background:var(--surface);border:2px dashed var(--muted);border-radius:10px;padding:10px 14px;min-height:52px;overflow-wrap:anywhere}
+.passage.deux{min-height:0;margin-bottom:8px}
 .passage.plein{border:2px solid var(--accent);font-weight:700}
 .cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .cats button{font-weight:700;border-color:currentColor;line-height:1.2}
@@ -118,26 +121,26 @@ dialog li{margin:6px 0}
   </div>
   <div class="row">
     <button id="bAide">Mode d’emploi</button>
-    <button id="bReg" aria-expanded="false">Aa Confort de lecture</button>
+    <button class="bdys" aria-pressed="false">Version dys</button>
+    <button id="bReg" aria-expanded="false" hidden>Régler la version dys</button>
     <button id="bBilan">Mon bilan à rendre</button>
   </div>
 </header>
 <div id="reglages" hidden>
-  <button id="bDys" class="fort">Réglage dys en un clic</button>
-  <label>Police<select id="rPolice"><option value="">Atkinson (très lisible)</option><option value="OpenDyslexic">OpenDyslexic</option><option value="Lexend">Lexend</option><option value="Arial">Arial</option><option value="Verdana">Verdana</option></select></label>
+  <label>Police<select id="rPolice"><option value="">Atkinson (très lisible)</option><option value="Lexend">Lexend</option><option value="Arial">Arial</option><option value="Verdana">Verdana</option></select></label>
   <label>Taille<input type="range" id="rTaille" min="16" max="34" step="1"></label>
   <label>Entre les lignes<input type="range" id="rLigne" min="1.4" max="3" step="0.1"></label>
-  <label>Entre les lettres<input type="range" id="rLettre" min="0" max="0.2" step="0.01"></label>
+  <label><span>Entre les lettres : <b id="vLettre"></b></span><input type="range" id="rLettre" min="0" max="4" step="0.5"></label>
   <label>Entre les mots<input type="range" id="rMot" min="0" max="0.8" step="0.05"></label>
   <label>Fond<select id="rFond"><option value="">Crème</option><option value="blanc">Blanc</option><option value="bleu">Bleu clair</option><option value="sombre">Sombre</option></select></label>
   <button id="bRegle" aria-pressed="false">Règle de lecture</button>
-  <button id="bStd">Réglage de départ</button>
+  <button id="bStd">Revenir aux réglages dys de départ</button>
 </div>
-<p id="consigne"><b>Consigne :</b> Quel portrait Victor Hugo fait-il de la Thénardier ? Relève dans le texte des expressions qui la décrivent, puis classe-les dans quatre catégories : portrait physique, portrait moral, effets sur les humains, capacités extraordinaires.</p>
+<p id="consigne"><b>Consigne :</b> Le personnage dont tu vas découvrir le portrait est-il un monstre ? Pour le savoir, sélectionne les mots ou les expressions qui te semblent intéressantes et classe-les dans l’une des quatre catégories : portrait physique, portrait moral, effets sur les humains, capacités extraordinaires.</p>
 <p id="allure"><b>🐢 Ce n’est pas une course !</b> Relis avant de coller : ton niveau de maîtrise dépend aussi du soin de tes réponses.</p>
 <main>
   <section class="pan" id="pt" aria-label="Le texte">
-    <div class="row" style="justify-content:space-between"><h2>Le texte</h2><button id="bLex" aria-pressed="false">Aide lexicale</button></div>
+    <div class="row" style="justify-content:space-between"><h2>Le texte</h2><button id="bLex" aria-pressed="false">Besoin d’aide pour le vocabulaire difficile ?</button></div>
     <p class="muted petit">Cosette, une petite fille de huit ans, est placée chez les Thénardier, qui tiennent une auberge.</p>
     <div id="texte"></div>
     <p class="muted petit">Victor Hugo, <i>Les Misérables</i>, deuxième partie, livre troisième, chapitre II, 1862.</p>
@@ -158,17 +161,16 @@ dialog li{margin:6px 0}
 
 <dialog id="dAide" aria-labelledby="tA">
   <h2 id="tA">Ton travail</h2>
-  <p><b>Consigne :</b> Quel portrait Victor Hugo fait-il de la Thénardier ? Relève dans le texte des expressions qui la décrivent, puis classe-les dans quatre catégories : portrait physique, portrait moral, effets sur les humains, capacités extraordinaires.</p>
+  <p class="mission"><b>Consigne :</b> Le personnage dont tu vas découvrir le portrait est-il un monstre ? Pour le savoir, sélectionne les mots ou les expressions qui te semblent intéressantes et classe-les dans l’une des quatre catégories : portrait physique, portrait moral, effets sur les humains, capacités extraordinaires.</p>
   <h3 style="margin-top:10px">Comment faire ?</h3>
   <ol>
-    <li><b>Lis le texte en entier</b> une première fois. Tu peux aussi l’écouter avec ▶.</li>
-    <li><b>Choisis un passage</b> : clique sur le premier mot, puis sur le dernier mot. À la souris, tu peux aussi glisser.</li>
-    <li><b>Colle-le dans une catégorie</b> du tableau. Un passage trop court ou trop long ne compte pas encore : la page te dit quoi améliorer.</li>
+    <li><b>Lis le texte en entier</b> une première fois.<span class="ecoute"> Tu peux aussi l’écouter avec ▶.</span></li>
+    <li><b>Pour sélectionner un passage du texte</b>, clique sur le premier mot, puis sur le dernier mot.</li>
+    <li><b>Clique sur l’une des 4 catégories</b> pour y coller le passage. Si tu sélectionnes un passage intéressant mais trop court ou trop long, un message t’avertit d’améliorer ta sélection.</li>
     <li class="expl"><b>Explique ce que tu comprends</b> en choisissant la bonne phrase. La réponse compte seulement quand le passage <b>et</b> l’explication sont justes.</li>
   </ol>
-  <p><b>🐢 Ce n’est pas une course !</b> Tu ne perds jamais de bonne réponse, et un « Presque ! » ne compte pas contre toi. Mais si tu réponds au hasard, la page fait une pause. Et si tu as plus de « Pas encore » que de bonnes réponses, ton niveau de maîtrise baisse d’un cran. Il remonte quand tu réponds avec soin.</p>
-  <p>Quand plusieurs mots éloignés expriment la même idée, réunis-les avec « + Autre morceau ».</p>
-  <button class="fort" data-ferme>J’ai compris</button>
+  <p class="cadre"><b>🐢 Ce n’est pas une course !</b> Si tu réponds au hasard, sans réfléchir, tu reçois un message d’avertissement et ton niveau de maîtrise baisse d’un cran. Il remonte si tu réponds avec soin.</p>
+  <div class="row"><button class="fort" data-ferme>J’ai compris</button></div>
 </dialog>
 <dialog id="dNiv" aria-labelledby="tN" style="max-width:560px">
   <h2 id="tN">Pourquoi ce niveau ?</h2>
@@ -246,7 +248,7 @@ const ITEMS=[
  cles:["visage","criblé","taches","rousseur","aspect","écumoire"],need:[["criblé de taches de rousseur"],["visage","taches de rousseur"],["visage","écumoire"]],
  inc:"Bonne piste ! Il manque quelque chose : on doit savoir <b>quelle partie du corps</b> est décrite et <b>à quoi elle ressemble</b>.",
  alt:{},
- qcm:["Elle est laide : son visage semble plein de trous.",["Elle fait très bien la cuisine.","L’ustensile est une image. Qu’est-ce qui ressemble à cet ustensile, dans la phrase ?"],["Elle a l’air douce et jeune.","Regarde le mot « criblé » dans l’aide lexicale : donne-t-il une impression de douceur ?"]],
+ qcm:["Elle est laide : son visage semble plein de trous.",["Elle fait très bien la cuisine.","L’ustensile est une image. Qu’est-ce qui ressemble à cet ustensile, dans la phrase ?"],["Elle a l’air douce et jeune.","Regarde le mot « criblé » dans l’aide pour le vocabulaire difficile : donne-t-il une impression de douceur ?"]],
  aide:["Une partie de son corps est comparée à un ustensile de cuisine. Laquelle ?","Relis le début du 3e paragraphe."]},
 {id:"P4",cat:"physique",full:"« Elle avait de la barbe »",zone:["Elle avait de la barbe"],cles:["barbe"],need:[["avait de la barbe"]],
  inc:"C’est bien cela ! Prends la phrase entière pour qu’on comprenne de qui on parle.",
@@ -262,7 +264,7 @@ const ITEMS=[
 {id:"M1",cat:"morale",full:"« Elle jurait splendidement »",zone:["Elle jurait splendidement"],cles:["jurait","splendidement"],need:[["Elle jurait"],["jurait splendidement"]],
  inc:"Bonne piste ! Un seul mot, c’est trop court : ajoute qui fait l’action, ou de quelle manière.",
  alt:{capacites:"Victor Hugo s’amuse : « splendidement » est ironique. Est-ce un pouvoir, ou une façon de se conduire ?"},
- qcm:["Elle est grossière, peu éduquée.",["Elle parle très bien.","« Splendidement » est ironique. Vérifie le sens de « jurer » dans l’aide lexicale."],["Elle tient toujours ses promesses.","« Jurer » a deux sens. Ici, il ne s’agit pas de promettre : regarde l’aide lexicale."]],
+ qcm:["Elle est grossière, peu éduquée.",["Elle parle très bien.","« Splendidement » est ironique. Vérifie le sens de « jurer » dans l’aide pour le vocabulaire difficile."],["Elle tient toujours ses promesses.","« Jurer » a deux sens. Ici, il ne s’agit pas de promettre : regarde l’aide pour le vocabulaire difficile."]],
  aide:["Comment parle-t-elle ? Est-elle polie ?","Relis le milieu du 3e paragraphe."]},
 {id:"M2",cat:"morale",full:"« Quand on l’entendait parler, on disait : C’est un gendarme »",zone:["Quand on l’entendait parler on disait C’est un gendarme"],cles:["entendait","parler","gendarme"],
  need:[["parler","gendarme"]],
@@ -273,20 +275,20 @@ const ITEMS=[
 {id:"M3",cat:"morale",full:"« Elle faisait […] la pluie, le beau temps, le diable »",zone:["Elle faisait tout dans la maison les lits les chambres la lessive la cuisine la pluie le beau temps le diable"],
  cles:["pluie","beau temps","diable"],need:[["pluie","beau temps"]],
  inc:"Bonne piste ! L’expression est plus longue que cela : prends-la en entier.",
- alt:{capacites:"Bien essayé ! Si on lit mot à mot, commander la météo serait extraordinaire. Mais c’est une <b>expression imagée</b> : cherche son sens dans l’aide lexicale."},
+ alt:{capacites:"Bien essayé ! Si on lit mot à mot, commander la météo serait extraordinaire. Mais c’est une <b>expression imagée</b> : cherche son sens dans l’aide pour le vocabulaire difficile."},
  qcm:["Elle est autoritaire : c’est elle qui décide de tout.",["Elle peut changer la météo.","C’est une expression imagée : on ne la lit pas mot à mot."],["Elle est toujours de bonne humeur.","Regarde le dernier mot de la liste : annonce-t-il quelqu’un d’agréable ?"]],
  aide:["Dans la liste de ce qu’elle « fait », les derniers mots ne sont pas des tâches ménagères.","Relis la première phrase du 2e paragraphe, jusqu’au bout."]},
 {id:"M4",cat:"morale",full:"« quand on la regardait boire, on disait : C’est un charretier »",zone:["quand on la regardait boire on disait C’est un charretier"],cles:["regardait","boire","charretier"],
  need:[["boire","charretier"]],
  inc:"Bonne piste ! Il faut les deux parties : <b>ce qu’elle fait</b> et <b>à qui on la compare</b>.",
  alt:{effets:"Idée défendable : ce sont bien les gens qui parlent. Mais cette comparaison nous apprend surtout quelque chose <b>sur elle</b>. Quoi donc ?"},
- qcm:["Elle est alcoolique : elle boit beaucoup.",["Elle conduit très bien les chevaux.","« C’est un charretier » est une image. Quelle action est en train de faire la Thénardier ?"],["Elle a souvent soif parce qu’elle travaille dur.","Regarde ce qu’on disait des charretiers à cette époque, dans l’aide lexicale."]],
+ qcm:["Elle est alcoolique : elle boit beaucoup.",["Elle conduit très bien les chevaux.","« C’est un charretier » est une image. Quelle action est en train de faire la Thénardier ?"],["Elle a souvent soif parce qu’elle travaille dur.","Regarde ce qu’on disait des charretiers à cette époque, dans l’aide pour le vocabulaire difficile."]],
  aide:["Quelle mauvaise habitude a-t-elle ? Un métier de l’époque sert de comparaison.","Relis le milieu du 4e paragraphe."]},
 {id:"M5",cat:"morale",full:"« quand on la voyait manier Cosette, on disait : C’est le bourreau »",zone:["quand on la voyait manier Cosette on disait C’est le bourreau"],cles:["voyait","manier","bourreau"],
  need:[["manier","bourreau"]],
  inc:"Bonne piste ! Il faut les deux parties : <b>ce qu’elle fait</b> et <b>à qui on la compare</b>.",
  alt:{effets:"Idée défendable : Cosette subit ce traitement. Mais que nous apprend ce passage sur le <b>comportement</b> de la Thénardier ?"},
- qcm:["Elle est violente et cruelle avec Cosette.",["Elle s’occupe bien de Cosette.","Cherche le sens de « bourreau » dans l’aide lexicale."],["Elle a peur de Cosette.","Qui domine l’autre, dans cette scène ?"]],
+ qcm:["Elle est violente et cruelle avec Cosette.",["Elle s’occupe bien de Cosette.","Cherche le sens de « bourreau » dans l’aide pour le vocabulaire difficile."],["Elle a peur de Cosette.","Qui domine l’autre, dans cette scène ?"]],
  aide:["Comment traite-t-elle la petite fille ?","Relis la fin de la première phrase du 4e paragraphe."]},
 {id:"E1",cat:"effets",full:"« Tout tremblait au son de sa voix, les vitres, les meubles et les gens »",zone:["Tout tremblait au son de sa voix les vitres les meubles et les gens"],
  cles:["tremblait","au son","voix","vitres","meubles","gens"],need:[["tremblait","gens"]],
@@ -394,6 +396,7 @@ const LEXIQUE=[
  ["criblé de","Couvert d’un très grand nombre de petites marques, comme percé de trous.","Quelle image cela te donne-t-il ?"],
  ["écumoire","Grande cuillère plate percée de petits trous, utilisée en cuisine.","Ferme les yeux et imagine l’objet : à quoi le compare-t-on dans la phrase ?"],
  ["jurait","« Jurer » a deux sens : 1. promettre ; 2. dire des gros mots. Ici, c’est le deuxième sens.","Que penses-tu d’un adulte qui parle ainsi ?"],
+ ["splendidement","D’une manière magnifique, admirable. Ici, Victor Hugo se moque : il dit le contraire de ce qu’il pense. C’est de l’ironie.","Cherche d’abord le sens de « jurait ». Est-ce vraiment une chose que l’on admire ?"],
  ["vantait","« Se vanter » : raconter avec fierté ce que l’on sait faire, parfois en exagérant.","De quoi est-elle si fière ?"],
  ["gendarme","Militaire chargé de faire respecter la loi. Il donne des ordres d’une voix forte.","Quel ton de voix imagines-tu ?"],
  ["charretier","Homme qui conduit une charrette tirée par des chevaux. À l’époque, les charretiers avaient la réputation d’être grossiers et de fréquenter les cabarets.","Que fait la Thénardier au moment où on la compare à lui ?"],
@@ -451,12 +454,13 @@ const garde=()=>{try{localStorage.setItem(CLE,JSON.stringify(etat))}catch(e){}};
 const BASE=ITEMS.filter(i=>!i.bonus), PLEIN=13;/* PLEIN : score qui remplit la jauge (jamais affiché) */
 const compte=()=>({n:ITEMS.filter(i=>etat.ok[i.id]).length});
 /* Mission bonus : à partir de OBJECTIF bonnes réponses, chaque nouvelle expression est un bonus ⭐ */
-const OBJECTIF=11, bonus=()=>Math.max(0,compte().n-OBJECTIF), mission=()=>compte().n>=OBJECTIF, toutTrouve=()=>ITEMS.every(fait);
+const OBJECTIF=12, bonus=()=>Math.max(0,compte().n-OBJECTIF), mission=()=>compte().n>=OBJECTIF, toutTrouve=()=>ITEMS.every(fait);
 const score=()=>{const n=Math.min(OBJECTIF,compte().n),b=bonus();return n+" bonne"+(n>1?"s":"")+" réponse"+(n>1?"s":"")+(b?" et "+b+" bonus ⭐":"")};
 const fait=i=>etat.ok[i.id]||etat.ok[JUMEAUX[i.id]];
 /* Seuils des niveaux : 0-3 insuffisante, 4-8 fragile, 9-10 satisfaisante, 11-13 très bonne */
 const baisse=n=>SOIN&&etat.pas>=5&&etat.pas>n;
-const brut=n=>n>=11?3:n>=9?2:n>=4?1:0;
+/* 1-3 insuffisante, 4-8 fragile, 9-11 satisfaisante, 12 et plus très bonne */
+const brut=n=>n>=OBJECTIF?3:n>=9?2:n>=4?1:0;
 const niveau=n=>Math.max(0,brut(n)-(baisse(n)?1:0)), NIV=["Maîtrise insuffisante","Maîtrise fragile","Maîtrise satisfaisante","Très bonne maîtrise"];
 
 /* ===== TEXTE ET SÉLECTION ===== */
@@ -485,10 +489,10 @@ function peindre(){const S=choisis();
  spans.forEach((s,i)=>s.className="w"+(S.has(i)?" sel":""));
  for(const [id,o] of Object.entries(etat.ok)){const it=ITEMS.find(x=>x.id===id);(o.i||[]).forEach(i=>spans[i]?.classList.add("tr-"+it.cat))}
  const p=$("#passage");p.classList.toggle("plein",S.size>0);
- p.textContent=S.size?citation():mission()?(toutTrouve()?"Mission accomplie ⭐":"Mission bonus ⭐ Cherche d’autres expressions qui font de la Thénardier un monstre."):"Choisis un passage dans le texte : clique sur le premier mot, puis sur le dernier.";
+ p.textContent=S.size?citation():mission()?(toutTrouve()?"Mission accomplie ⭐":"Mission bonus ⭐ Cherche d’autres expressions qui font de la Thénardier un monstre."):"1. Je choisis un passage dans le texte : je clique sur le premier mot, puis sur le dernier.";
  $("#outils").hidden=!!attente||!S.size;$("#bPlus").disabled=!cur;
  if(!attente)etapeCats(S.size>0)}
-function etapeCats(actif){const e=$("#etape");e.replaceChildren(el("p",{className:"petit",textContent:"Coller ce passage dans :"}),el("div",{className:"cats"},...Object.entries(CATS).map(([c,o])=>{
+function etapeCats(actif){const e=$("#etape");e.replaceChildren(el("p",{className:"passage deux",textContent:"2. Je colle ce passage dans :"}),el("div",{className:"cats"},...Object.entries(CATS).map(([c,o])=>{
  const b=el("button",{className:c,textContent:o.ico+" "+o.nom,disabled:!actif||!!pauseT});b.onclick=()=>coller(c);return b})))}
 function dire(type,html){const f=$("#fb");f.className=type?"fb "+type:"";f.innerHTML=html||""}
 $("#bPlus").onclick=()=>{if(cur){segs.push(cur);cur=null;peindre();dire("presque","Le morceau est gardé. Choisis maintenant le suivant dans le texte.")}};
@@ -566,16 +570,22 @@ function lire(p,b){const s=window.speechSynthesis;if(!s){dire("presque","La lect
  u.onend=u.onerror=()=>{if(lu===b){b.textContent="▶";lu=null}};lu=b;b.textContent="■";s.speak(u)}
 
 /* ===== CONFORT DE LECTURE ===== */
-const DEF={police:"",taille:20,ligne:1.7,lettre:0,mot:0,fond:"",regle:false},DYS={...DEF,police:"OpenDyslexic",taille:20,ligne:2,lettre:.02,mot:.08};
+const DEF={dys:false,police:"",taille:20,ligne:1.7,lettre:0,mot:0,fond:"",regle:false},/* tout ce que contient la version dys au départ */DYS={...DEF,dys:true,regle:true,police:"Arial",taille:20,ligne:2,lettre:1.5,mot:.15};
 let conf={...DEF};try{conf={...DEF,...JSON.parse(localStorage.getItem(CLE+"-confort")||"{}")}}catch(e){}
+if(!conf.dys)conf={...DEF};else if(conf.police==="OpenDyslexic")conf={...DYS};
 function confort(){const r=document.documentElement,s=r.style;
- s.setProperty("--t-size",conf.taille+"px");s.setProperty("--t-line",conf.ligne);s.setProperty("--t-letter",conf.lettre+"em");s.setProperty("--t-word",conf.mot+"em");
+ r.classList.toggle("dys",conf.dys);document.querySelectorAll(".bdys").forEach(b=>b.setAttribute("aria-pressed",conf.dys));$("#bReg").hidden=!conf.dys;
+ s.setProperty("--t-size",conf.taille+"px");s.setProperty("--t-line",conf.ligne);s.setProperty("--t-letter",conf.lettre+"pt");s.setProperty("--t-word",conf.mot+"em");
  conf.police?s.setProperty("--body",'"'+conf.police+'",Verdana,sans-serif'):s.removeProperty("--body");conf.police?s.setProperty("--display",'"'+conf.police+'",Verdana,sans-serif'):s.removeProperty("--display");r.dataset.fond=conf.fond;
- $("#rPolice").value=conf.police;$("#rTaille").value=conf.taille;$("#rLigne").value=conf.ligne;$("#rLettre").value=conf.lettre;$("#rMot").value=conf.mot;$("#rFond").value=conf.fond;
+ $("#rPolice").value=conf.police;$("#rTaille").value=conf.taille;$("#rLigne").value=conf.ligne;$("#rLettre").value=conf.lettre;$("#vLettre").textContent=String(conf.lettre).replace(".",",")+" pt";$("#rMot").value=conf.mot;$("#rFond").value=conf.fond;
  $("#bRegle").setAttribute("aria-pressed",conf.regle);if(!conf.regle)$("#regle").hidden=true;
  try{localStorage.setItem(CLE+"-confort",JSON.stringify(conf))}catch(e){}}
 for(const [id,k] of [["rPolice","police"],["rTaille","taille"],["rLigne","ligne"],["rLettre","lettre"],["rMot","mot"],["rFond","fond"]])$("#"+id).oninput=e=>{conf[k]=e.target.type==="range"?+e.target.value:e.target.value;confort()};
-$("#bDys").onclick=()=>{conf={...DYS,fond:conf.fond,regle:conf.regle};confort()};$("#bStd").onclick=()=>{conf={...DEF};confort()};
+/* Version dys : police, espacements, règle de lecture, écoute et aide lexicale d'un seul coup */
+const lexique=on=>{if(($("#bLex").getAttribute("aria-pressed")==="true")!==on)$("#bLex").click()};
+document.querySelectorAll(".bdys").forEach(b=>b.onclick=()=>{conf=conf.dys?{...DEF}:{...DYS};confort();lexique(conf.dys);
+ if(!conf.dys){window.speechSynthesis?.cancel();if(lu)lu.textContent="▶";lu=null;$("#reglages").hidden=true;$("#bReg").setAttribute("aria-expanded",false)}});
+$("#bStd").onclick=()=>{conf={...DYS};confort()};
 $("#bRegle").onclick=()=>{conf.regle=!conf.regle;confort()};
 $("#bReg").onclick=e=>{const z=$("#reglages");z.hidden=!z.hidden;e.currentTarget.setAttribute("aria-expanded",!z.hidden)};
 const pt=$("#pt");pt.addEventListener("pointermove",e=>{if(!conf.regle)return;const r=$("#regle"),b=pt.getBoundingClientRect(),t=zoneT.getBoundingClientRect();
@@ -605,9 +615,9 @@ function conseils(){const {n}=compte(),l=[],nb=c=>ITEMS.filter(i=>i.cat===c&&eta
  if(etat.pas>=4&&etat.pas>=etat.inc&&etat.pas>=etat.large)l.push("Avant de coller, demande-toi : est-ce que je le vois, est-ce son caractère, est-ce ce que ressentent les autres, ou est-ce un exploit ?");
  else if(etat.inc>=3&&etat.inc>=etat.large)l.push("Relis ton passage tout seul : comprend-on de qui on parle et ce qui se passe ?");
  else if(etat.large>=3)l.push("Garde seulement les mots qui prouvent ton idée.");
- else if(n<4&&!etat.aides)l.push("Ouvre l’aide lexicale : un mot difficile cache souvent un indice.");
+ else if(n<4&&!etat.aides)l.push("Ouvre l’aide pour le vocabulaire difficile : un mot difficile cache souvent un indice.");
  if(!toutTrouve())l.push(CATS[tri[0]].nom+" : "+CONSEILS[tri[0]]);
- l.push(["Tu as commencé à entrer dans le texte. Réécoute-le, puis cherche une seule expression de plus.","Tu as de bons indices. Choisis une catégorie et relis le texte en ne pensant qu’à elle.","Tu comprends bien ce portrait. Cherche maintenant les images et les comparaisons.","Tu peux maintenant répondre à la question : la Thénardier est-elle un monstre ? Appuie-toi sur deux expressions."][niveau(n)]);
+ l.push(["Tu as commencé à entrer dans le texte. "+(conf.dys?"Réécoute-le":"Relis-le")+", puis cherche une seule expression de plus.","Tu as de bons indices. Choisis une catégorie et relis le texte en ne pensant qu’à elle.","Tu comprends bien ce portrait. Cherche maintenant les images et les comparaisons.","Tu peux maintenant répondre à la question : la Thénardier est-elle un monstre ? Appuie-toi sur deux expressions."][niveau(n)]);
  return l}
 
 /* ===== BILAN ===== */
@@ -667,7 +677,7 @@ let sur=false;$("#bZero").onclick=e=>{const b=e.currentTarget;if(!sur){sur=true;
  sur=false;b.textContent="Tout recommencer";clearInterval(pauseT);pauseT=null;etat=NEUF();refus.clear();incs={};erreurs=0;$("#prenom").value=$("#classe").value="";$("#rendu").hidden=true;garde();vider();tableau();dire();$("#dBilan").close()};
 
 document.querySelectorAll(".expl").forEach(e=>e.hidden=!EXPLIQUER);
-confort();tableau();peindre();
+confort();if(conf.dys)lexique(true);tableau();peindre();
 if(!Object.keys(etat.ok).length&&!etat.essais)$("#dAide").showModal();
 </script>
 </body>
