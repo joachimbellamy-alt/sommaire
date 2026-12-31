@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le portrait de la Thénardier</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Lexend:wght@400;700&display=swap">
+<style>
+@font-face{font-family:"OpenDyslexic";font-weight:400;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@fontsource/opendyslexic@5/files/opendyslexic-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"OpenDyslexic";font-weight:700;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@fontsource/opendyslexic@5/files/opendyslexic-latin-700-normal.woff2) format("woff2")}
+:root{--bg:#f6f4ef;--surface:#fff;--fg:#1f2230;--muted:#5d6274;--line:#dcd8cc;--accent:#5b2c83;--accent-bg:#e8ddf2;--tray:#efe9dc;--on:#fff;
+--ok:#1b6e3e;--ok-bg:#d9f0e1;--presque:#7a4b00;--presque-bg:#ffedc2;--non:#8f2f2f;--non-bg:#fbe5e1;
+--physique:#a8400c;--physique-bg:#ffe3d1;--morale:#5b2c83;--morale-bg:#eadff5;--effets:#0f5c8a;--effets-bg:#d8ebf7;--capacites:#4c6400;--capacites-bg:#e8f0c8;
+--display:"Bricolage Grotesque","Avenir Next",system-ui,sans-serif;--body:"Atkinson Hyperlegible",Verdana,system-ui,sans-serif;
+--t-size:20px;--t-line:1.75;--t-letter:0em;--t-word:0em;--gauche:48%}
+[data-fond=blanc]{--bg:#fff;--tray:#f3f3f5;--line:#d5d6dd}
+[data-fond=bleu]{--bg:#e6f0f7;--surface:#f7fbfe;--tray:#d6e5ef;--line:#b9cedc}
+[data-fond=sombre]{--bg:#14151b;--surface:#1d1f29;--fg:#ebecf2;--muted:#a9adbd;--line:#3a3e54;--accent:#c9a2f0;--accent-bg:#35234b;--tray:#23252f;--on:#17131d;
+--ok:#74dba0;--ok-bg:#153a26;--presque:#ffcf70;--presque-bg:#46330d;--non:#ffa19b;--non-bg:#4a2422;
+--physique:#ffab7a;--physique-bg:#4e2a14;--morale:#cfadf3;--morale-bg:#38264e;--effets:#8accf2;--effets-bg:#123a52;--capacites:#c6db6d;--capacites-bg:#343f0e;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:17px;line-height:1.5;display:flex;flex-direction:column}
+h1,h2,h3,p,ul{margin:0}h1,h2,h3{font-family:var(--display);line-height:1.2}
+h1{font-size:1.35rem}h2{font-size:1.1rem}
+button,select,input{font:inherit;color:inherit}
+button{background:var(--surface);border:2px solid var(--line);border-radius:10px;padding:6px 14px;min-height:44px;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--accent)}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.fort{background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:700}
+[aria-pressed=true],[aria-expanded=true]{background:var(--accent-bg);border-color:var(--accent)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.muted{color:var(--muted)}.petit{font-size:.9rem}
+
+header{padding:10px 16px;border-bottom:2px solid var(--line);display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between}
+.score{flex:1 1 340px;max-width:620px}
+.score .ligne{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.score b{font-size:1.1rem}
+.jauge{height:16px;border-radius:5px;background:var(--surface);border:1.5px solid var(--muted);margin:4px 0 3px;overflow:hidden}
+.jauge i{display:block;height:100%;width:0;background:var(--niv)}
+.n0{--niv:#d32f2f;--nt:#fff}.n1{--niv:#f59322;--nt:#1f2230}.n2{--niv:#1f6fc4;--nt:#fff}.n3{--niv:#2a8540;--nt:#fff}
+#niveau{border:0;min-height:34px;padding:2px 12px;font-weight:700;text-decoration:underline;text-underline-offset:3px}#niveau:hover{filter:brightness(.92)}
+#raison{border-left:5px solid var(--niv);padding-left:12px}
+.badge{background:var(--niv);color:var(--nt);border-radius:8px;padding:1px 10px;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.zones{display:grid;grid-template-columns:3fr 5fr 2fr 3fr;gap:4px;font-size:.72rem;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere;line-height:1.25;color:var(--muted)}.zones span{border-top:4px solid var(--niv);padding-top:2px;min-width:0}
+.zones span.ici{color:var(--fg);font-weight:700}
+
+#reglages{padding:12px 16px;background:var(--tray);border-bottom:2px solid var(--line);display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end}
+#reglages label{display:flex;flex-direction:column;font-size:.9rem;gap:2px}
+#reglages select{min-height:44px;border:2px solid var(--line);border-radius:10px;background:var(--surface);padding:4px 8px}
+#reglages input[type=range]{width:130px;min-height:44px;accent-color:var(--accent)}
+
+#allure{padding:8px 16px;background:var(--presque-bg);color:var(--presque);border-bottom:2px solid var(--line)}
+main{flex:1;min-height:0;display:grid;grid-template-columns:var(--gauche) 14px minmax(0,1fr)}
+.pan{overflow:auto;padding:16px;min-width:0;min-height:0;position:relative}
+#sep{cursor:col-resize;background:var(--line);display:grid;place-items:center;touch-action:none}
+#sep::before{content:"";width:4px;height:44px;border-radius:4px;background:var(--muted)}
+.pan>*+*{margin-top:12px}
+
+#texte{font-size:var(--t-size);line-height:var(--t-line);letter-spacing:var(--t-letter);word-spacing:var(--t-word);user-select:none;-webkit-user-select:none;max-width:44em}
+.para{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;margin-bottom:.9em}
+.para>button{padding:0;width:44px;height:44px;align-self:start;font-size:16px;letter-spacing:0;line-height:1}
+.w{cursor:pointer;border-radius:3px;padding:.1em 0;border-bottom:3px solid transparent}
+.w:hover{background:var(--accent-bg)}
+.w.tr-physique{border-bottom-color:var(--physique);background:var(--physique-bg)}.w.tr-morale{border-bottom-color:var(--morale);background:var(--morale-bg)}
+.w.tr-effets{border-bottom-color:var(--effets);background:var(--effets-bg)}.w.tr-capacites{border-bottom-color:var(--capacites);background:var(--capacites-bg)}
+.w.sel{background:var(--accent);color:var(--on)}
+.lx{min-height:0;width:26px;height:26px;padding:0;border-radius:50%;border:2px solid var(--effets);color:var(--effets);font:700 15px/1 var(--body);letter-spacing:0;margin-right:.3em;vertical-align:middle}
+.lx.ouvert{background:var(--effets);color:var(--bg)}
+#regle{position:absolute;left:0;right:0;height:calc(var(--t-size)*var(--t-line)*1.15);background:var(--presque-bg);opacity:.55;mix-blend-mode:multiply;pointer-events:none;margin:0;border-block:2px solid var(--presque)}
+[data-fond=sombre] #regle{mix-blend-mode:screen}
+#lexique{position:sticky;bottom:0;background:var(--surface);border:2px solid var(--effets);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+
+#depot{background:var(--tray);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.passage{background:var(--surface);border:2px dashed var(--muted);border-radius:10px;padding:10px 14px;min-height:52px;overflow-wrap:anywhere}
+.passage.plein{border:2px solid var(--accent);font-weight:700}
+.cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.cats button{font-weight:700;border-color:currentColor;line-height:1.2}
+.physique{color:var(--physique);background:var(--physique-bg)}.morale{color:var(--morale);background:var(--morale-bg)}.effets{color:var(--effets);background:var(--effets-bg)}.capacites{color:var(--capacites);background:var(--capacites-bg)}
+.fb{border-radius:10px;padding:10px 14px}.fb.ok{background:var(--ok-bg);color:var(--ok)}.fb.presque{background:var(--presque-bg);color:var(--presque)}.fb.non{background:var(--non-bg);color:var(--non)}
+.choix{display:flex;flex-direction:column;gap:8px}.choix button{text-align:left}
+.carte{border:2px solid var(--line);border-radius:14px;background:var(--surface);overflow:hidden}
+.carte>div:first-child{padding:8px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.carte>div:first-child button{color:var(--fg);min-height:40px;font-size:.92rem}
+.carte p{padding:8px 14px}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;vertical-align:top;padding:8px 14px;border-top:1.5px solid var(--line);width:50%;overflow-wrap:anywhere}
+th{font-size:.88rem;color:var(--muted);font-weight:400}
+.conseil{font-weight:700}
+#conseils{background:var(--accent-bg);border-radius:12px;padding:12px 16px}#conseils h3{margin:0 0 6px}#conseils ul{padding-left:20px}
+.aide{background:var(--presque-bg);color:var(--presque)}
+dialog{border:2px solid var(--accent);border-radius:14px;background:var(--bg);color:var(--fg);max-width:860px;width:calc(100% - 24px);padding:20px}dialog::backdrop{background:rgba(10,8,20,.6)}
+dialog>*+*{margin-top:12px}dialog h3{margin-top:16px}dialog input{min-height:44px;border:2px solid var(--line);border-radius:10px;padding:4px 10px;background:var(--surface)}
+dialog li{margin:6px 0}
+@media (max-width:760px){
+ html,body{height:auto}main{display:block}#sep{display:none}.pan{overflow:visible}
+ #pt{border-bottom:3px solid var(--line)}
+ #depot{position:sticky;bottom:0;z-index:3;box-shadow:0 -4px 14px rgba(0,0,0,.18);max-height:50vh;overflow:auto;padding:10px;gap:6px;font-size:14px}
+ #depot button{min-height:40px;padding:4px 8px}.passage{min-height:0;padding:6px 10px}.fb{padding:6px 10px}#etape:has(.cats button:disabled):not(:has(.cats button:enabled)){display:none}
+ header{padding:8px 12px}header .petit{display:none}.zones{font-size:0}header button{font-size:14px;padding:4px 8px;min-height:40px}
+ main{display:flex;flex-direction:column}#pd{display:contents}#depot{order:2;margin:0 8px}#cartes{order:3;padding:12px 16px}
+ #lexique{position:static}
+}
+@media (prefers-reduced-motion:no-preference){.jauge i{transition:width .5s,background .4s}}
+@media print{
+ html,body{height:auto}body{background:#fff;color:#000;display:block}body>*:not(dialog){display:none!important}
+ dialog{position:static;border:0;max-width:none;width:100%;max-height:none;height:auto;overflow:visible;padding:0;background:#fff;color:#000}.np{display:none!important}dialog::backdrop{display:none}tr{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header>
+  <div><p class="petit" style="margin:0"><a href="index.html">← Retour à l’espace Français 6ème</a></p><h1>Le portrait de la Thénardier</h1><p class="muted petit">Les monstres sont-ils ceux qu’on croit ?</p></div>
+  <div class="score">
+    <div class="ligne"><span>Bonnes réponses : <b id="nb">0</b> <b id="nbonus"></b> <span class="muted" style="margin-left:12px;display:inline-block">Essais : <span id="nessais">0</span></span></span><button id="niveau" title="Pourquoi ce niveau ?"></button></div>
+    <div class="jauge" id="jauge" aria-hidden="true"></div>
+    <div class="zones" id="zones"><span class="n0">Insuffisante</span><span class="n1">Fragile</span><span class="n2">Satisfaisante</span><span class="n3">Très bonne</span></div>
+  </div>
+  <div class="row">
+    <button id="bAide">Mode d’emploi</button>
+    <button id="bReg" aria-expanded="false">Aa Confort de lecture</button>
+    <button id="bBilan">Mon bilan à rendre</button>
+  </div>
+</header>
+<div id="reglages" hidden>
+  <button id="bDys" class="fort">Réglage dys en un clic</button>
+  <label>Police<select id="rPolice"><option value="">Atkinson (très lisible)</option><option value="OpenDyslexic">OpenDyslexic</option><option value="Lexend">Lexend</option><option value="Arial">Arial</option><option value="Verdana">Verdana</option></select></label>
+  <label>Taille<input type="range" id="rTaille" min="16" max="34" step="1"></label>
+  <label>Entre les lignes<input type="range" id="rLigne" min="1.4" max="3" step="0.1"></label>
+  <label>Entre les lettres<input type="range" id="rLettre" min="0" max="0.2" step="0.01"></label>
+  <label>Entre les mots<input type="range" id="rMot" min="0" max="0.8" step="0.05"></label>
+  <label>Fond<select id="rFond"><option value="">Crème</option><option value="blanc">Blanc</option><option value="bleu">Bleu clair</option><option value="sombre">Sombre</option></select></label>
+  <button id="bRegle" aria-pressed="false">Règle de lecture</button>
+  <button id="bStd">Réglage de départ</button>
+</div>
+<p id="allure"><b>🐢 Ce n’est pas une course !</b> Relis avant de coller : ton niveau de maîtrise dépend aussi du soin de tes réponses.</p>
+<main>
+  <section class="pan" id="pt" aria-label="Le texte">
+    <div class="row" style="justify-content:space-between"><h2>Le texte</h2><button id="bLex" aria-pressed="false">Aide lexicale</button></div>
+    <p class="muted petit">Cosette, une petite fille de huit ans, est placée chez les Thénardier, qui tiennent une auberge.</p>
+    <div id="texte"></div>
+    <p class="muted petit">Victor Hugo, <i>Les Misérables</i>, deuxième partie, livre troisième, chapitre II, 1862.</p>
+    <div id="lexique" hidden></div>
+    <div id="regle" hidden></div>
+  </section>
+  <div id="sep" role="separator" aria-orientation="vertical" aria-label="Largeur du texte et du tableau" tabindex="0"></div>
+  <section class="pan" id="pd" aria-label="Le tableau">
+    <div id="depot">
+      <div class="passage" id="passage"></div>
+      <div class="row" id="outils"><button id="bPlus">+ Autre morceau</button><button id="bEff">Effacer</button></div>
+      <div id="etape"></div>
+      <div id="fb" role="status" aria-live="polite"></div>
+    </div>
+    <div id="cartes"></div>
+  </section>
+</main>
+
+<dialog id="dAide" aria-labelledby="tA">
+  <h2 id="tA">Comment faire ?</h2>
+  <ol>
+    <li><b>Lis le texte en entier</b> une première fois. Tu peux aussi l’écouter avec ▶.</li>
+    <li><b>Choisis un passage</b> : clique sur le premier mot, puis sur le dernier mot. À la souris, tu peux aussi glisser.</li>
+    <li><b>Colle-le dans une catégorie</b> du tableau. Un passage trop court ou trop long ne compte pas encore : la page te dit quoi améliorer.</li>
+    <li class="expl"><b>Explique ce que tu comprends</b> en choisissant la bonne phrase. La réponse compte seulement quand le passage <b>et</b> l’explication sont justes.</li>
+  </ol>
+  <p><b>🐢 Ce n’est pas une course !</b> Tu ne perds jamais de bonne réponse, et un « Presque ! » ne compte pas contre toi. Mais si tu réponds au hasard, la page fait une pause. Et si tu as plus de « Pas encore » que de bonnes réponses, ton niveau de maîtrise baisse d’un cran. Il remonte quand tu réponds avec soin.</p>
+  <p>Quand plusieurs mots éloignés expriment la même idée, réunis-les avec « + Autre morceau ».</p>
+  <button class="fort" data-ferme>J’ai compris</button>
+</dialog>
+<dialog id="dNiv" aria-labelledby="tN" style="max-width:560px">
+  <h2 id="tN">Pourquoi ce niveau ?</h2>
+  <div id="pourquoi"></div>
+  <button class="fort" data-ferme>J’ai compris</button>
+</dialog>
+<dialog id="dBilan" aria-labelledby="tB">
+  <h2 id="tB">Le portrait de la Thénardier : mon bilan</h2>
+  <div class="row"><label>Prénom et nom : <input id="prenom" autocomplete="off" maxlength="50"></label><label>Classe : <input id="classe" autocomplete="off" maxlength="12" size="6"></label></div>
+  <div class="row np"><button class="fort" id="bPdf">Télécharger ma fiche en PDF</button><span class="muted petit">Tu la déposeras ensuite dans École directe.</span></div>
+  <p id="rendu" class="fb np" role="status" aria-live="polite" hidden></p>
+  <div id="bilan"></div>
+  <div class="row np"><button id="bPrint">Imprimer</button><button data-ferme>Retour au texte</button><button id="bZero">Tout recommencer</button></div>
+</dialog>
+
+<script>
+"use strict";
+/* ===== RÉGLAGE ENSEIGNANT =====
+   false : un passage juste et bien classé donne le point.
+   true  : l’élève doit aussi choisir la bonne explication (« je comprends que… »). */
+const EXPLIQUER=false;
+/* true : si l’élève a au moins 5 messages « Pas encore » ET plus de « Pas encore » que de bonnes réponses,
+   son niveau baisse d’un cran. Il remonte dès que les bonnes réponses repassent devant.
+   Les « Presque ! » ne comptent jamais. false : le niveau dépend seulement des bonnes réponses. */
+const SOIN=true;
+
+/* ===== LE TEXTE ===== */
+const TEXTE=[
+"Les lecteurs ont peut-être, dès sa première apparition, conservé quelque souvenir de cette Thénardier grande, blonde, rouge, grasse, charnue, carrée, énorme et agile ; elle tenait de la race de ces sauvagesses colosses qui se courbent dans les foires avec des pavés pendus à leur chevelure.",
+"Elle faisait tout dans la maison, les lits, les chambres, la lessive, la cuisine, la pluie, le beau temps, le diable. Elle avait pour tout domestique Cosette ; une souris au service d’un éléphant. Tout tremblait au son de sa voix, les vitres, les meubles et les gens.",
+"Son large visage, criblé de taches de rousseur, avait l’aspect d’une écumoire. Elle avait de la barbe. Elle jurait splendidement ; elle se vantait de casser une noix d’un coup de poing. Jamais l’idée ne serait venue à personne de dire d’elle : c’est une femme.",
+"Quand on l’entendait parler, on disait : C’est un gendarme ; quand on la regardait boire, on disait : C’est un charretier ; quand on la voyait manier Cosette, on disait : C’est le bourreau. Au repos, il lui sortait de la bouche une dent."];
+
+const CATS={
+ physique:{nom:"Portrait physique",ico:"👁",def:"Son corps, son visage, son allure.",
+   non:"Le portrait physique, c’est ce qu’on pourrait voir sur une photo d’elle. Est-ce vraiment le cas ici ?"},
+ morale:{nom:"Portrait moral",ico:"💭",def:"Son caractère et son comportement.",
+   non:"Le portrait moral, c’est son caractère et sa façon de se conduire. Est-ce que ce passage en parle ?"},
+ effets:{nom:"Effets sur les humains",ico:"😨",def:"Ce que les autres ressentent ou font devant elle.",
+   non:"Pour cette catégorie, cherche ce que les autres ressentent, ou la façon dont ils réagissent."},
+ capacites:{nom:"Capacités extraordinaires",ico:"💪",def:"Ce qu’elle peut faire et que presque personne ne peut faire.",
+   non:"Une capacité extraordinaire, c’est une chose que presque personne n’est capable de faire. Est-ce le cas ici ?"}};
+
+/* Conseils affichés pendant le travail et repris dans le bilan */
+const CONSEILS={
+ physique:"Imagine que tu dois la dessiner. Quels mots t’aideraient ?",
+ morale:"Cherche des mots ou phrases qui permettent d’en savoir plus sur son caractère ou son comportement.",
+ effets:"Cherche ce qui ferait peur ou dégoûterait quelqu’un qui la rencontre.",
+ capacites:"Cherche ce que tu serais incapable de faire."};
+
+/* ===== LES RÉPONSES ATTENDUES =====
+ zone   : passage(s) où l'élève peut sélectionner sans que ce soit « en trop »
+ need   : une liste de possibilités ; la réponse est complète si TOUS les morceaux d'une possibilité y sont
+ cles   : mots qui montrent que l'élève est sur la bonne piste
+ full   : l'expression complète affichée après validation
+ inc    : message si la réponse est incomplète
+ alt    : message si le passage est mis dans une autre catégorie défendable
+ qcm    : [bonne réponse, [réponse fausse, explication], [réponse fausse, explication]]
+ aide   : [question, endroit du texte] */
+const ADJ="cette Thénardier grande blonde rouge grasse charnue carrée énorme et agile", SOURIS="une souris au service d’un éléphant";
+const ITEMS=[
+{id:"P1",cat:"physique",full:"« grande », « carrée »",zone:[ADJ],cles:["grande","carrée","énorme"],
+ need:[["grande","carrée"],["grande","énorme"],["carrée","énorme"]],
+ inc:"Bonne piste ! Mais un seul mot ne suffit pas : Victor Hugo emploie plusieurs adjectifs pour cette idée. Ajoute un autre adjectif qui décrit la même chose.",
+ alt:{capacites:"Être grande ou carrée, c’est impressionnant, mais est-ce quelque chose qu’elle <b>sait faire</b> ?"},
+ qcm:["Elle a une stature imposante : elle prend de la place.",["Elle est élégante et bien habillée.","Le texte ne parle pas de ses vêtements. Pense à la silhouette que dessinent ces adjectifs."],["Elle a grandi trop vite, elle est maigre.","Relis l’adjectif « carrée » : fait-il penser à quelqu’un de maigre ?"]],
+ aide:["À quoi ressemble sa silhouette de loin ? Cherche au moins deux adjectifs sur sa taille et ses épaules.","Relis la longue liste d’adjectifs du 1er paragraphe."]},
+{id:"P2",cat:"physique",full:"« grasse », « charnue », « énorme », « éléphant »",zone:[ADJ,SOURIS],cles:["grasse","charnue","énorme","éléphant"],
+ need:[["grasse","charnue"],["grasse","énorme"],["grasse","éléphant"],["charnue","énorme"],["charnue","éléphant"],["énorme","éléphant"]],
+ inc:"Bonne piste ! D’autres mots du texte insistent sur la même idée. Réunis-en au moins deux avec « + Autre morceau ».",
+ alt:{},
+ qcm:["Elle est en surpoids, et les mots choisis sont péjoratifs (ils se moquent d’elle).",["Elle est en bonne santé, et l’auteur l’admire.","Comparer quelqu’un à cet animal, est-ce un compliment ici ?"],["Elle aime beaucoup les animaux.","L’animal est une image : à quoi sert cette comparaison ?"]],
+ aide:["Quels mots insistent sur son poids ? L’un d’eux est un animal.","Relis la liste d’adjectifs du 1er paragraphe, puis la 2e phrase du 2e paragraphe."]},
+{id:"P3",cat:"physique",full:"« Son large visage, criblé de taches de rousseur, avait l’aspect d’une écumoire »",zone:["Son large visage criblé de taches de rousseur avait l’aspect d’une écumoire"],
+ cles:["visage","criblé","taches","rousseur","aspect","écumoire"],need:[["criblé de taches de rousseur"],["visage","taches de rousseur"],["visage","écumoire"]],
+ inc:"Bonne piste ! Il manque quelque chose : on doit savoir <b>quelle partie du corps</b> est décrite et <b>à quoi elle ressemble</b>.",
+ alt:{},
+ qcm:["Elle est laide : son visage semble plein de trous.",["Elle fait très bien la cuisine.","L’ustensile est une image. Qu’est-ce qui ressemble à cet ustensile, dans la phrase ?"],["Elle a l’air douce et jeune.","Regarde le mot « criblé » dans l’aide lexicale : donne-t-il une impression de douceur ?"]],
+ aide:["Une partie de son corps est comparée à un ustensile de cuisine. Laquelle ?","Relis le début du 3e paragraphe."]},
+{id:"P4",cat:"physique",full:"« Elle avait de la barbe »",zone:["Elle avait de la barbe"],cles:["barbe"],need:[["avait de la barbe"]],
+ inc:"C’est bien cela ! Prends la phrase entière pour qu’on comprenne de qui on parle.",
+ alt:{effets:"Cela peut surprendre les gens, c’est vrai. Mais le texte dit-il ici ce qu’ils ressentent, ou décrit-il quelque chose qu’on voit ?"},
+ qcm:["Elle a des caractéristiques masculines.",["Elle est très âgée.","Le texte ne donne pas son âge. Chez qui trouve-t-on d’habitude ce détail ?"],["Elle s’est déguisée pour faire peur.","Rien n’indique un déguisement : c’est une description."]],
+ aide:["Un détail de son visage est inattendu chez une femme.","Relis la 2e phrase du 3e paragraphe. Elle est très courte."]},
+{id:"P5",cat:"physique",full:"« Jamais l’idée ne serait venue à personne de dire d’elle : c’est une femme »",zone:["Jamais l’idée ne serait venue à personne de dire d’elle c’est une femme"],
+ cles:["Jamais","idée","venue","personne","femme"],need:[["Jamais","femme"]],
+ inc:"Attention, ce morceau tout seul ne dit pas la même chose que la phrase entière ! Prends-la du premier au dernier mot.",
+ alt:{effets:"Idée défendable : c’est bien ce que les gens pensent. Mais ils jugent surtout son <b>apparence</b>. Où vas-tu ranger ce passage ?"},
+ qcm:["C’est une personne repoussante, qui n’a rien de féminin aux yeux des autres.",["Personne ne la connaît.","Au contraire, on parle d’elle ! Relis la fin de la phrase."],["Tout le monde la trouve très féminine.","Repère le mot « Jamais » au début de la phrase : il change tout le sens."]],
+ aide:["Une phrase dit ce que personne ne penserait d’elle en la voyant.","Relis la dernière phrase du 3e paragraphe."]},
+{id:"M1",cat:"morale",full:"« Elle jurait splendidement »",zone:["Elle jurait splendidement"],cles:["jurait","splendidement"],need:[["Elle jurait"],["jurait splendidement"]],
+ inc:"Bonne piste ! Un seul mot, c’est trop court : ajoute qui fait l’action, ou de quelle manière.",
+ alt:{capacites:"Victor Hugo s’amuse : « splendidement » est ironique. Est-ce un pouvoir, ou une façon de se conduire ?"},
+ qcm:["Elle est grossière, peu éduquée.",["Elle parle très bien.","« Splendidement » est ironique. Vérifie le sens de « jurer » dans l’aide lexicale."],["Elle tient toujours ses promesses.","« Jurer » a deux sens. Ici, il ne s’agit pas de promettre : regarde l’aide lexicale."]],
+ aide:["Comment parle-t-elle ? Est-elle polie ?","Relis le milieu du 3e paragraphe."]},
+{id:"M2",cat:"morale",full:"« Quand on l’entendait parler, on disait : C’est un gendarme »",zone:["Quand on l’entendait parler on disait C’est un gendarme"],cles:["entendait","parler","gendarme"],
+ need:[["parler","gendarme"]],
+ inc:"Bonne piste ! Il faut les deux parties : <b>ce qu’elle fait</b> et <b>à qui on la compare</b>.",
+ alt:{effets:"Idée défendable : ce sont bien les gens qui parlent. Mais cette comparaison nous apprend surtout quelque chose <b>sur elle</b>. Quoi donc ?"},
+ qcm:["Elle est autoritaire : elle parle comme si elle donnait des ordres.",["Elle travaille dans la police.","« C’est un gendarme » est une image. Comment parle un gendarme ?"],["Elle protège les plus faibles.","Pense à la façon dont elle parle, et à Cosette."]],
+ aide:["À quel métier fait penser sa façon de parler ?","Relis le début du 4e paragraphe."]},
+{id:"M3",cat:"morale",full:"« Elle faisait […] la pluie, le beau temps, le diable »",zone:["Elle faisait tout dans la maison les lits les chambres la lessive la cuisine la pluie le beau temps le diable"],
+ cles:["pluie","beau temps","diable"],need:[["pluie","beau temps"]],
+ inc:"Bonne piste ! L’expression est plus longue que cela : prends-la en entier.",
+ alt:{capacites:"Bien essayé ! Si on lit mot à mot, commander la météo serait extraordinaire. Mais c’est une <b>expression imagée</b> : cherche son sens dans l’aide lexicale."},
+ qcm:["Elle est autoritaire : c’est elle qui décide de tout.",["Elle peut changer la météo.","C’est une expression imagée : on ne la lit pas mot à mot."],["Elle est toujours de bonne humeur.","Regarde le dernier mot de la liste : annonce-t-il quelqu’un d’agréable ?"]],
+ aide:["Dans la liste de ce qu’elle « fait », les derniers mots ne sont pas des tâches ménagères.","Relis la première phrase du 2e paragraphe, jusqu’au bout."]},
+{id:"M4",cat:"morale",full:"« quand on la regardait boire, on disait : C’est un charretier »",zone:["quand on la regardait boire on disait C’est un charretier"],cles:["regardait","boire","charretier"],
+ need:[["boire","charretier"]],
+ inc:"Bonne piste ! Il faut les deux parties : <b>ce qu’elle fait</b> et <b>à qui on la compare</b>.",
+ alt:{effets:"Idée défendable : ce sont bien les gens qui parlent. Mais cette comparaison nous apprend surtout quelque chose <b>sur elle</b>. Quoi donc ?"},
+ qcm:["Elle est alcoolique : elle boit beaucoup.",["Elle conduit très bien les chevaux.","« C’est un charretier » est une image. Quelle action est en train de faire la Thénardier ?"],["Elle a souvent soif parce qu’elle travaille dur.","Regarde ce qu’on disait des charretiers à cette époque, dans l’aide lexicale."]],
+ aide:["Quelle mauvaise habitude a-t-elle ? Un métier de l’époque sert de comparaison.","Relis le milieu du 4e paragraphe."]},
+{id:"M5",cat:"morale",full:"« quand on la voyait manier Cosette, on disait : C’est le bourreau »",zone:["quand on la voyait manier Cosette on disait C’est le bourreau"],cles:["voyait","manier","bourreau"],
+ need:[["manier","bourreau"]],
+ inc:"Bonne piste ! Il faut les deux parties : <b>ce qu’elle fait</b> et <b>à qui on la compare</b>.",
+ alt:{effets:"Idée défendable : Cosette subit ce traitement. Mais que nous apprend ce passage sur le <b>comportement</b> de la Thénardier ?"},
+ qcm:["Elle est violente et cruelle avec Cosette.",["Elle s’occupe bien de Cosette.","Cherche le sens de « bourreau » dans l’aide lexicale."],["Elle a peur de Cosette.","Qui domine l’autre, dans cette scène ?"]],
+ aide:["Comment traite-t-elle la petite fille ?","Relis la fin de la première phrase du 4e paragraphe."]},
+{id:"E1",cat:"effets",full:"« Tout tremblait au son de sa voix, les vitres, les meubles et les gens »",zone:["Tout tremblait au son de sa voix les vitres les meubles et les gens"],
+ cles:["tremblait","au son","voix","vitres","meubles","gens"],need:[["tremblait","gens"]],
+ inc:"Bonne piste ! Pour cette catégorie, on doit savoir <b>ce qui se passe</b> et <b>à qui cela arrive</b>. Le passage est-il entier ?",
+ alt:{capacites:"Idée défendable : faire trembler les vitres avec sa voix, c’est très exagéré ! Mais regarde qui d’autre tremble, à la fin de la phrase.",
+      morale:"Cela en dit long sur son caractère, c’est vrai. Mais qui fait l’action de « trembler » dans cette phrase ?"},
+ qcm:["Les gens ont peur d’elle.",["Il y a un tremblement de terre.","Relis : qu’est-ce qui provoque ce tremblement ?"],["Les gens ont froid dans l’auberge.","On peut trembler pour plusieurs raisons. Ici, quelle est la cause ?"]],
+ aide:["Que se passe-t-il autour d’elle quand elle parle ?","Relis la dernière phrase du 2e paragraphe."]},
+{id:"C1",cat:"capacites",full:"« elle tenait de la race de ces sauvagesses colosses qui se courbent dans les foires avec des pavés pendus à leur chevelure »",
+ zone:["elle tenait de la race de ces sauvagesses colosses qui se courbent dans les foires avec des pavés pendus à leur chevelure"],
+ cles:["race","sauvagesses","colosses","courbent","foires","pavés","pendus","chevelure"],need:[["colosses","pavés"],["pavés","chevelure"]],
+ inc:"Bonne piste ! Mais on ne voit pas encore <b>l’exploit</b> accompli. Prends un passage plus long.",
+ alt:{physique:"Idée défendable : « colosses » évoque aussi la taille. Mais relis tout le passage : que sont capables de <b>faire</b> ces femmes ?"},
+ qcm:["Elle a une force hors du commun, comme les femmes qu’on montrait dans les foires.",["Elle a de très longs cheveux.","Qu’est-ce qui est accroché à ces chevelures ? Est-ce léger ?"],["Elle a travaillé dans une foire.","« Elle tenait de » signifie « elle ressemblait à ». C’est une comparaison."]],
+ aide:["À quelles femmes de spectacle Victor Hugo la compare-t-il ? Que savent-elles faire ?","Relis la deuxième moitié du 1er paragraphe."]},
+{id:"C2",cat:"capacites",full:"« elle se vantait de casser une noix d’un coup de poing »",zone:["elle se vantait de casser une noix d’un coup de poing"],cles:["vantait","casser","noix","coup","poing"],need:[["noix","poing"]],
+ inc:"Bonne piste ! Casser une noix, beaucoup de gens savent le faire… C’est <b>la manière</b> qui est extraordinaire. Prends tout.",
+ alt:{morale:"Idée défendable : se vanter, c’est un trait de caractère. Mais de <b>quoi</b> se vante-t-elle ? Est-ce que tout le monde peut le faire ?"},
+ qcm:["Elle a une force physique hors du commun.",["Elle est très gourmande.","Ce n’est pas la noix qui compte, mais la manière de la casser."],["Elle est maladroite et casse tout.","Elle en est fière : elle « se vante ». Le fait-elle par accident ?"]],
+ aide:["De quoi est-elle fière ? Pourrais-tu le faire ?","Relis le milieu du 3e paragraphe."]},
+/* Réponses justes absentes de la fiche de correction (bonus:1). Elles comptent comme les autres. */
+{id:"B1",bonus:1,cat:"physique",full:"« Au repos, il lui sortait de la bouche une dent »",zone:["Au repos il lui sortait de la bouche une dent"],cles:["sortait","bouche","dent"],need:[["sortait","dent"],["bouche","dent"]],
+ inc:"Bonne piste ! Prends la phrase entière pour qu’on puisse imaginer la scène.",alt:{},
+ qcm:["Elle est effrayante, presque comme une bête ou une ogresse.",["Elle a mal aux dents.","Le texte ne parle pas de douleur. À quelle créature ce détail fait-il penser ?"],["Elle sourit souvent.","« Au repos » : elle ne sourit pas. Et pourtant, que voit-on ?"]]},
+{id:"D1",bonus:1,cat:"effets",full:"« le diable »",zone:["la pluie le beau temps le diable"],cles:["diable"],need:[["diable"]],inc:"",alt:{},
+ qcm:["Elle fait peur, comme le diable.",["Elle fait rire les gens.","Le diable est-il un personnage amusant ?"],["Elle rassure les gens.","Que ressent-on quand on pense au diable ?"]]},
+{id:"K1",bonus:1,cat:"effets",full:"« on disait : C’est le bourreau »",zone:["on disait C’est le bourreau"],cles:["bourreau"],need:[["bourreau"]],inc:"",alt:{},
+ qcm:["Elle terrorise les autres, comme un bourreau.",["Les gens l’admirent.","Admire-t-on un bourreau ?"],["Les gens se moquent d’elle.","Que ressent-on face à un bourreau ?"]]},
+{id:"J1",bonus:1,cat:"effets",full:"« Jamais l’idée ne serait venue à personne de dire d’elle : c’est une femme »",zone:["Jamais l’idée ne serait venue à personne de dire d’elle c’est une femme"],cles:["Jamais","idée","venue","personne","femme"],need:[["Jamais","femme"]],
+ inc:"Attention, ce morceau tout seul ne dit pas la même chose que la phrase entière ! Prends-la du premier au dernier mot.",alt:{},
+ qcm:["Les autres la trouvent repoussante.",["Personne ne la connaît.","Au contraire, on parle d’elle !"],["Tout le monde la trouve très féminine.","Repère le mot « Jamais »."]]},
+{id:"V1",bonus:1,cat:"capacites",full:"« Tout tremblait au son de sa voix, les vitres, les meubles […] »",zone:["Tout tremblait au son de sa voix les vitres les meubles et les gens"],cles:["tremblait","au son","voix","vitres","meubles"],need:[["tremblait","voix"],["tremblait","vitres"]],
+ inc:"Bonne piste ! Il faut comprendre <b>ce qui se passe</b> et <b>ce qui le provoque</b>. Prends un passage plus long.",alt:{},
+ qcm:["Sa voix a une puissance surhumaine.",["La maison est en mauvais état.","Qu’est-ce qui fait trembler les vitres ?"],["Elle chante très bien.","Est-ce la beauté ou la force de sa voix que l’on remarque ?"]]},
+{id:"A1",bonus:1,cat:"capacites",full:"« énorme et agile »",zone:["énorme et agile"],cles:["agile"],need:[["énorme","agile"]],
+ inc:"Bonne piste ! Une personne agile, cela existe. Qu’est-ce qui rend son agilité <b>étonnante</b> ? Regarde l’adjectif juste avant.",alt:{},
+ qcm:["Elle est étonnamment souple et rapide pour son corps.",["Elle bouge très lentement.","Cherche le sens d’« agile »."],["Elle fait beaucoup de sport.","Le texte n’en parle pas."]]},
+{id:"S1",bonus:1,cat:"physique",full:"« sauvagesses colosses »",zone:["ces sauvagesses colosses"],cles:["colosses"],need:[["colosses"]],inc:"",alt:{},
+ qcm:["Elle a un corps de géante.",["Elle est petite et fragile.","Cherche le sens de « colosses »."],["Elle est très élégante.","Cherche le sens de « colosses »."]]},
+/* Même phrase que B1, acceptée aussi dans les effets ; elle ne compte qu’une fois (voir JUMEAUX) */
+{id:"B3",bonus:1,cat:"effets",full:"« Au repos, il lui sortait de la bouche une dent »",zone:["Au repos il lui sortait de la bouche une dent"],cles:["sortait","bouche","dent"],need:[["sortait","dent"],["bouche","dent"]],
+ inc:"Bonne piste ! Prends la phrase entière pour qu’on puisse imaginer la scène.",alt:{},
+ qcm:["Elle provoque la peur et le dégoût, même quand elle ne fait rien.",["Elle fait rire tout le monde.","Imagine cette dent qui dépasse : aurais-tu envie de rire devant elle ?"],["Elle donne envie de la soigner.","Le texte ne parle pas de douleur. Que ressent-on en voyant cette bouche ?"]]},
+{id:"B2",bonus:1,cat:"morale",full:"« Elle avait pour tout domestique Cosette ; une souris au service d’un éléphant »",zone:["Elle avait pour tout domestique Cosette une souris au service d’un éléphant"],cles:["domestique","souris","au service","éléphant"],
+ need:[["souris","éléphant"],["domestique Cosette"]],inc:"Bonne piste ! Prends un passage plus long, pour qu’on voie <b>les deux personnages</b>.",alt:{},
+ qcm:["Elle profite d’une enfant faible et sans défense.",["Elle élève des animaux.","La souris et l’éléphant sont des images. Qui représentent-ils ?"],["Elle a beaucoup de domestiques.","« Pour tout domestique » signifie « comme seul domestique »."]]}
+];
+/* Pourquoi cette expression va dans cette catégorie : affiché après chaque bonne réponse */
+const RAISONS={
+ P1:"C’est du portrait physique, car ces adjectifs décrivent sa silhouette : on la voit prendre toute la place.",
+ P2:"C’est du portrait physique, car ces mots décrivent son corps très gros. Ils sont péjoratifs : ils se moquent d’elle.",
+ P3:"C’est du portrait physique, car on décrit son visage. L’image de l’écumoire, pleine de trous, le rend laid.",
+ P4:"C’est du portrait physique, car la barbe se voit sur son visage. Ce détail lui donne un air masculin.",
+ P5:"C’est du portrait physique, car on la juge ici sur son apparence : rien en elle ne paraît féminin.",
+ M1:"C’est du portrait moral, car dire des gros mots est une façon de se conduire : elle est grossière.",
+ M2:"C’est du portrait moral, car sa façon de parler montre son caractère : comme un gendarme, elle donne des ordres.",
+ M3:"C’est du portrait moral, car l’expression montre son caractère autoritaire : chez elle, c’est elle qui décide de tout.",
+ M4:"C’est du portrait moral, car boire beaucoup est un comportement. La comparaison avec le charretier insiste sur ce défaut.",
+ M5:"C’est du portrait moral, car sa façon de traiter Cosette montre qu’elle est violente et cruelle.",
+ E1:"C’est un effet sur les humains, car les gens tremblent : ils ont peur d’elle.",
+ C1:"C’est une capacité extraordinaire, car porter des pavés avec ses cheveux demande une force que presque personne n’a.",
+ C2:"C’est une capacité extraordinaire, car presque personne ne peut casser une noix avec son poing.",
+ D1:"C’est un effet sur les humains, car le diable fait peur : ce mot la rapproche d’une créature effrayante.",
+ K1:"C’est un effet sur les humains, car un bourreau fait peur : voilà ce que les gens pensent en la voyant.",
+ J1:"C’est un effet sur les humains, car on apprend ce que les autres pensent d’elle : personne ne voit en elle une femme.",
+ V1:"C’est une capacité extraordinaire, car une voix qui fait trembler les vitres et les meubles est surhumaine.",
+ A1:"C’est une capacité extraordinaire, car il est très étonnant d’être agile avec un corps énorme.",
+ S1:"C’est du portrait physique, car un colosse est une personne très grande et très forte : on imagine son corps.",
+ B1:"C’est du portrait physique, car on voit cette dent dépasser de sa bouche, comme chez une bête.",
+ B3:"C’est un effet sur les humains, car cette dent peut provoquer la peur, mais aussi le dégoût.",
+ B2:"C’est du portrait moral, car on voit son comportement : elle profite d’une enfant petite et faible comme une souris."};
+/* Autres classements défendables : la page discute l’idée, sans compter d’erreur */
+const PLUS={
+ P1:{effets:"Sa taille peut impressionner les gens, c’est vrai. Mais le texte dit-il ici ce qu’ils ressentent ?"},
+ P2:{effets:"Cela peut impressionner, c’est vrai. Mais le texte dit-il ici ce que les gens ressentent ?"},
+ P3:{effets:"Ce visage peut provoquer la peur ou le dégoût, c’est vrai. Mais le texte dit-il ici ce que les gens ressentent, ou ce qu’ils voient ?"},
+ M1:{effets:"Ses gros mots peuvent choquer, c’est vrai. Mais ici, on parle de ce qu’elle fait, elle. Qu’est-ce que cela dit de sa façon de se conduire ?"},
+ M2:{physique:"On pourrait imaginer un gendarme grand et fort, bien vu. Mais regarde le verbe : qu’est-elle en train de faire quand on la compare à lui ?"},
+ M5:{physique:"« Manier » se fait avec les mains, c’est vrai. Mais le texte décrit-il son corps, ou sa façon de traiter Cosette ?"},
+ C1:{morale:"« Sauvagesses » peut faire penser à un caractère brutal, bien vu. Mais lis la suite : que savent faire ces femmes ?",effets:"Dans les foires, le public était impressionné, bien vu ! Mais pourquoi ? Que savaient faire ces femmes ?"},
+ C2:{physique:"Il faut un corps très fort, bien vu. Mais le passage décrit-il son apparence, ou ce qu’elle <b>réussit à faire</b> ?",effets:"Cela impressionnerait tout le monde, c’est vrai. Mais le passage parle-t-il des autres, ou de ce qu’elle réussit à faire ?"},
+ B2:{effets:"Cosette subit cette situation, c’est vrai. Mais que nous apprend ce passage sur la <b>conduite</b> de la Thénardier ?",physique:"Cette image oppose deux tailles, bien vu. Qui est la souris ? Qui est l’éléphant ? Garde le mot qui décrit la Thénardier."}};
+for(const it of ITEMS)it.alt={...PLUS[it.id],...it.alt};
+/* Même passage accepté dans deux catégories : il ne compte qu’une fois */
+const JUMEAUX={B1:"B3",B3:"B1",P5:"J1",J1:"P5",E1:"V1",V1:"E1"};
+/* Passages souvent choisis, mais qui ne sont pas des réponses attendues */
+const SPECIAUX=[
+ {p:["blonde","rouge"],cat:"physique",m:"Tu as raison, c’est bien un détail physique. Mais il ne la rend pas monstrueuse. Dans la même liste, cherche des adjectifs qui impressionnent davantage."},
+ {p:["agile"],cat:"physique",m:"Cet adjectif parle plutôt de ses mouvements. Dans la même liste, cherche ceux qui décrivent sa silhouette."},
+ {p:["les lits les chambres","la lessive la cuisine","faisait tout"],cat:"morale",m:"Ce sont des tâches ménagères : elles ne disent pas grand-chose de son caractère. Mais continue la phrase jusqu’au bout, elle devient surprenante !"},
+ {p:["les lits les chambres","la lessive la cuisine","faisait tout"],cat:"capacites",m:"Faire tout cela seule demande de l’énergie, bien vu. Mais beaucoup de gens y arrivent. Cherche une chose que presque personne ne peut faire."},
+ {p:["Les lecteurs"],cat:"*",m:"Ici, Victor Hugo s’adresse à ceux qui lisent son livre. Le portrait commence un peu plus loin."}];
+
+const LEXIQUE=[
+ ["charnue","Qui a beaucoup de chair : bien en chair.","De quelle partie d’elle parle-t-on : son corps ou son caractère ?"],
+ ["tenait de la race de","« Tenir de » veut dire « ressembler à ». Ici : elle ressemblait à ces femmes, elle semblait de la même famille qu’elles.","Lis la suite : à quelles femmes ressemble-t-elle ?"],
+ ["sauvagesses","Mot ancien et méprisant : femmes que l’on jugeait sauvages, sans éducation. On ne l’emploie plus aujourd’hui.","Est-ce un mot gentil pour parler de quelqu’un ?"],
+ ["colosses","Personnes très grandes et très fortes, comme des géants.","Qu’est-ce que des géants pourraient réussir à faire ?"],
+ ["foires","Grandes fêtes avec des marchands et des spectacles. On y montrait des gens capables de choses étonnantes.","Pourquoi le public payait-il pour voir ces femmes ?"],
+ ["pavés","Gros blocs de pierre qui servent à recouvrir les rues. Un seul pèse plusieurs kilos.","Imagine la scène : où ces pierres sont-elles accrochées ?"],
+ ["chevelure","L’ensemble des cheveux.","Essaie d’imaginer ce que l’on ressent avec des pierres accrochées là !"],
+ ["la pluie le beau temps","« Faire la pluie et le beau temps » est une expression imagée : décider de tout, avoir tous les pouvoirs.","Dans une classe ou une famille, comment appelle-t-on une personne qui décide toujours de tout ?"],
+ ["le diable","« Faire le diable » : s’agiter, faire du vacarme, être insupportable.","Aimerais-tu vivre dans la même maison qu’elle ? Que ressentirais-tu ?"],
+ ["domestique","Personne qui travaille dans la maison de quelqu’un d’autre : ménage, cuisine, courses…","Quel âge a Cosette ? Est-ce normal ?"],
+ ["criblé de","Couvert d’un très grand nombre de petites marques, comme percé de trous.","Quelle image cela te donne-t-il ?"],
+ ["écumoire","Grande cuillère plate percée de petits trous, utilisée en cuisine.","Ferme les yeux et imagine l’objet : à quoi le compare-t-on dans la phrase ?"],
+ ["jurait","« Jurer » a deux sens : 1. promettre ; 2. dire des gros mots. Ici, c’est le deuxième sens.","Que penses-tu d’un adulte qui parle ainsi ?"],
+ ["vantait","« Se vanter » : raconter avec fierté ce que l’on sait faire, parfois en exagérant.","De quoi est-elle si fière ?"],
+ ["gendarme","Militaire chargé de faire respecter la loi. Il donne des ordres d’une voix forte.","Quel ton de voix imagines-tu ?"],
+ ["charretier","Homme qui conduit une charrette tirée par des chevaux. À l’époque, les charretiers avaient la réputation d’être grossiers et de fréquenter les cabarets.","Que fait la Thénardier au moment où on la compare à lui ?"],
+ ["manier","Tenir et bouger quelque chose avec ses mains. On emploie d’habitude ce verbe pour un <b>objet</b>.","Pourquoi est-ce choquant d’employer ce verbe pour une enfant ?"],
+ ["bourreau","Homme chargé d’exécuter ou de torturer les condamnés.","Que ressent quelqu’un qui se trouve face à un bourreau ?"],
+ ["Au repos","Quand elle ne bouge pas, quand elle ne fait rien.","Sa bouche est fermée… et pourtant, que voit-on ?"]];
+
+/* ===== OUTILS ===== */
+const $=s=>document.querySelector(s), el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
+const norm=s=>s.toLowerCase().replace(/[’']/g,"'").replace(/[^\p{L}\p{N}' -]/gu,"").trim();
+const MOTS=[];/* {t:texte, n:normalisé, p:paragraphe} */
+TEXTE.forEach((p,i)=>p.replace(/ ([;:])/g,"\u00a0$1").split(" ").forEach(t=>MOTS.push({t,n:norm(t.replace(/\u00a0/g,"")),p:i})));
+const pareil=(i,m)=>MOTS[i].n===m||MOTS[i].n.replace(/^[ld]'/,"")===m;/* « l’aspect » = « aspect » */
+function trouve(phrase){const q=phrase.split(" ").map(norm);
+ for(let i=0;i<=MOTS.length-q.length;i++)if(q.every((m,k)=>pareil(i+k,m)))return q.map((_,k)=>i+k);
+ throw Error("Passage introuvable dans le texte : "+phrase)}
+for(const it of ITEMS){it.Z=new Set(it.zone.flatMap(trouve));
+ const dans=ph=>{const q=ph.split(" ").map(norm),z=[...it.Z].sort((a,b)=>a-b);
+  for(let i=0;i<=z.length-q.length;i++)if(q.every((m,k)=>pareil(z[i+k],m)&&z[i+k]===z[i]+k))return q.map((_,k)=>z[i+k]);
+  throw Error(it.id+" : "+ph)};
+ it.N=it.need.map(a=>a.flatMap(dans));it.K=new Set(it.cles.flatMap(dans))}
+const ADJ_NEUTRES=["blonde","rouge","agile"].flatMap(trouve);
+SPECIAUX.forEach(s=>s.I=s.p.flatMap(trouve));
+
+/* ===== ÉVALUATION =====  S : ensemble des numéros de mots choisis ; cat : catégorie ; trouves : ids déjà validés */
+function evaluer(S,cat,trouves){
+ const complet=it=>it.N.some(a=>a.every(i=>S.has(i))), part=it=>[...it.K].filter(i=>S.has(i)).length;
+ const pasVu=(a,b)=>(trouves.has(a.id)-trouves.has(b.id))||part(b)-part(a);
+ const tous=ITEMS.filter(complet), idees=new Set(tous.filter(i=>!i.bonus).map(i=>i.id==="P2"?"P1":i.id));
+ if(idees.size>1||S.size>45)return{r:"large",m:idees.size>1?"Il y a <b>plusieurs indices différents</b> dans ce passage. Sépare-les : une seule idée à la fois.":"Ce passage est beaucoup trop long. Garde seulement les mots qui prouvent ton idée."};
+ const memes=tous.filter(i=>i.cat===cat).sort(pasVu);
+ if(memes.length){const it=memes[0];
+  if(trouves.has(it.id))return{r:"deja",it};
+  if(it.id==="P1"||it.id==="P2"){if(ADJ_NEUTRES.filter(i=>S.has(i)).length>=2)return{r:"large",it,m:"Tu as pris presque toute la liste. <b>Trie les adjectifs</b> : garde seulement ceux qui expriment la même idée."}}
+  const trop=[...S].filter(i=>!it.Z.has(i)).length;
+  if(trop>4)return{r:"large",it,m:"Le bon indice est dans ton passage, mais il est <b>trop long</b>. Enlève les mots qui parlent d’autre chose."};
+  return{r:"ok",it,deux:memes.length>1&&it.id[0]==="P"&&memes[1].id[0]==="P"&&!trouves.has(memes[1].id)}}
+ const pm=ITEMS.filter(i=>i.cat===cat&&part(i)).sort(pasVu);
+ if(pm.length){const it=pm[0];if(trouves.has(it.id))return{r:"deja",it};
+  const s=[...S],z=[...it.Z],av=Math.min(...z)<Math.min(...s),ap=Math.max(...z)>Math.max(...s);
+  return{r:"incomplet",it,ou:av&&ap?"Regarde ce qui est écrit juste avant <b>et</b> juste après.":av?"Regarde ce qui est écrit juste avant.":"Regarde ce qui est écrit juste après."}}
+ const sp=SPECIAUX.find(s=>(s.cat===cat||s.cat==="*")&&s.I.some(i=>S.has(i)));
+ const autre=tous[0]||ITEMS.filter(part).sort(pasVu)[0];
+ if(autre){const a=autre.alt[cat];
+  return a?{r:"defendable",it:autre,m:a}:{r:"categorie",it:autre,m:"Ce passage est intéressant, garde-le en tête ! Mais il ne va pas dans cette catégorie. "+CATS[cat].non}}
+ if(sp)return{r:"defendable",m:sp.m};
+ return{r:"rien",m:"Ce passage ne nous apprend pas grand-chose pour cette catégorie. "+CATS[cat].non}}
+
+/* ===== ÉTAT ===== */
+const CLE="thenardier-portrait-v1";
+const NEUF=()=>({ok:{},essais:0,pas:0,inc:0,large:0,corr:0,aides:0,niv:{}});
+let etat=NEUF(),segs=[],cur=null,attente=null,erreurs=0,refus=new Set(),incs={},pauseT=null;
+try{const s=JSON.parse(localStorage.getItem(CLE));if(s&&s.ok)etat=Object.assign(NEUF(),s)}catch(e){}
+const garde=()=>{try{localStorage.setItem(CLE,JSON.stringify(etat))}catch(e){}};
+const BASE=ITEMS.filter(i=>!i.bonus), PLEIN=13;/* PLEIN : score qui remplit la jauge (jamais affiché) */
+const compte=()=>({n:ITEMS.filter(i=>etat.ok[i.id]).length});
+/* Mission bonus : à partir de OBJECTIF bonnes réponses, chaque nouvelle expression est un bonus ⭐ */
+const OBJECTIF=11, bonus=()=>Math.max(0,compte().n-OBJECTIF), mission=()=>compte().n>=OBJECTIF, toutTrouve=()=>ITEMS.every(fait);
+const score=()=>{const n=Math.min(OBJECTIF,compte().n),b=bonus();return n+" bonne"+(n>1?"s":"")+" réponse"+(n>1?"s":"")+(b?" et "+b+" bonus ⭐":"")};
+const fait=i=>etat.ok[i.id]||etat.ok[JUMEAUX[i.id]];
+/* Seuils des niveaux : 0-3 insuffisante, 4-8 fragile, 9-10 satisfaisante, 11-13 très bonne */
+const baisse=n=>SOIN&&etat.pas>=5&&etat.pas>n;
+const brut=n=>n>=11?3:n>=9?2:n>=4?1:0;
+const niveau=n=>Math.max(0,brut(n)-(baisse(n)?1:0)), NIV=["Maîtrise insuffisante","Maîtrise fragile","Maîtrise satisfaisante","Très bonne maîtrise"];
+
+/* ===== TEXTE ET SÉLECTION ===== */
+const zoneT=$("#texte"),spans=[];
+TEXTE.forEach((_,p)=>{const b=el("button",{textContent:"▶",title:"Écouter ce paragraphe"});b.setAttribute("aria-label","Écouter le paragraphe "+(p+1));b.onclick=()=>lire(p,b);
+ const d=el("div");MOTS.forEach((m,i)=>{if(m.p!==p)return;const s=el("span",{className:"w",textContent:m.t+" ",tabIndex:i?-1:0});s.dataset.i=i;spans[i]=s;d.append(s)});
+ zoneT.append(el("div",{className:"para"},b,d))});
+const plage=c=>c?Array.from({length:Math.abs(c[1]-c[0])+1},(_,k)=>Math.min(...c)+k):[];
+const choisis=()=>new Set([...segs,...(cur?[cur]:[])].flatMap(plage));
+function citation(){const S=[...choisis()].sort((a,b)=>a-b),g=[];S.forEach((i,k)=>{k&&S[k-1]===i-1?g.at(-1).push(MOTS[i].t):g.push([MOTS[i].t])});
+ return g.map(x=>"« "+x.join(" ").replace(/[\s,;:.]+$/,"")+" »").join(" + ")}
+function clicMot(i){if(attente)return;
+ if(cur&&cur[0]===cur[1]){cur=cur[0]===i?null:[cur[0],i]}else cur=[i,i];
+ dire();peindre()}
+let glisse=null,aGlisse=false;
+zoneT.addEventListener("pointerdown",e=>{aGlisse=false;const w=e.target.closest(".w");glisse=w&&e.pointerType==="mouse"&&!attente?+w.dataset.i:null});
+zoneT.addEventListener("pointermove",e=>{if(glisse===null||!(e.buttons&1))return;const w=document.elementFromPoint(e.clientX,e.clientY)?.closest?.(".w");
+ if(w&&(aGlisse||+w.dataset.i!==glisse)){aGlisse=true;cur=[glisse,+w.dataset.i];dire();peindre()}});
+addEventListener("pointerup",()=>glisse=null);
+zoneT.addEventListener("click",e=>{if(aGlisse){aGlisse=false;return}const w=e.target.closest(".w");if(w)clicMot(+w.dataset.i)});
+zoneT.addEventListener("keydown",e=>{const w=e.target.closest(".w");if(!w)return;const i=+w.dataset.i;
+ if(e.key==="Enter"||e.key===" "){e.preventDefault();clicMot(i)}
+ const j=e.key==="ArrowRight"?i+1:e.key==="ArrowLeft"?i-1:-1;if(spans[j]){e.preventDefault();w.tabIndex=-1;spans[j].tabIndex=0;spans[j].focus()}});
+
+function peindre(){const S=choisis();
+ spans.forEach((s,i)=>s.className="w"+(S.has(i)?" sel":""));
+ for(const [id,o] of Object.entries(etat.ok)){const it=ITEMS.find(x=>x.id===id);(o.i||[]).forEach(i=>spans[i]?.classList.add("tr-"+it.cat))}
+ const p=$("#passage");p.classList.toggle("plein",S.size>0);
+ p.textContent=S.size?citation():mission()?(toutTrouve()?"Mission accomplie ⭐":"Mission bonus ⭐ Cherche d’autres expressions qui font de la Thénardier un monstre."):"Choisis un passage dans le texte : clique sur le premier mot, puis sur le dernier.";
+ $("#outils").hidden=!!attente||!S.size;$("#bPlus").disabled=!cur;
+ if(!attente)etapeCats(S.size>0)}
+function etapeCats(actif){const e=$("#etape");e.replaceChildren(el("p",{className:"petit",textContent:"Coller ce passage dans :"}),el("div",{className:"cats"},...Object.entries(CATS).map(([c,o])=>{
+ const b=el("button",{className:c,textContent:o.ico+" "+o.nom,disabled:!actif||!!pauseT});b.onclick=()=>coller(c);return b})))}
+function dire(type,html){const f=$("#fb");f.className=type?"fb "+type:"";f.innerHTML=html||""}
+$("#bPlus").onclick=()=>{if(cur){segs.push(cur);cur=null;peindre();dire("presque","Le morceau est gardé. Choisis maintenant le suivant dans le texte.")}};
+const vider=()=>{segs=[];cur=null;attente=null;peindre()};
+$("#bEff").onclick=()=>{vider();dire()};
+
+/* La pause : seulement après plusieurs essais au hasard, jamais pour une réponse presque juste */
+function pause(sec){clearInterval(pauseT);const note=el("p",{style:"margin-top:6px;font-weight:700"});$("#fb").append(note);
+ const bloque=()=>document.querySelectorAll("#etape button").forEach(b=>b.disabled=true);
+ const tic=()=>{if(sec<=0){clearInterval(pauseT);pauseT=null;note.textContent="Tu peux réessayer.";attente?document.querySelectorAll("#etape button").forEach(b=>b.disabled=false):etapeCats(choisis().size>0);return}
+  if(!note.isConnected)$("#fb").append(note);note.textContent="Prends le temps de relire : "+sec+" s";bloque();sec--};
+ pauseT=setInterval(tic,1000);tic()}
+
+function coller(cat){if(pauseT||attente)return;const S=choisis();if(!S.size)return;
+ etat.essais++;garde();$("#nessais").textContent=etat.essais;/* un essai = un clic sur une catégorie */
+ const cle=cat+":"+[...S].sort((a,b)=>a-b).join();
+ if(refus.has(cle)){dire("presque","Tu as déjà essayé exactement cela. Change le passage ou la catégorie.");return}
+ const v=evaluer(S,cat,new Set(Object.keys(etat.ok).flatMap(i=>JUMEAUX[i]?[i,JUMEAUX[i]]:[i])));
+ if(v.r==="ok"){erreurs=0;return EXPLIQUER?expliquer(v,S):valider(v.it,S,0,bravo(v))}
+ if(v.r==="deja"){dire("presque",etat.ok[v.it.id]?"Tu as déjà trouvé cette idée, bravo ! Cherche un autre indice.":"Bien vu, ce passage convient aussi à cette catégorie ! Mais tu l’as déjà utilisé, il ne compte qu’une fois. Cherche un autre indice.");return}
+ refus.add(cle);
+ if(v.r==="incomplet"){etat.inc++;garde();const n=incs[v.it.id]=(incs[v.it.id]||0)+1;dire("presque","<b>Presque !</b> "+v.it.inc+(n>1&&!/^P[12]$/.test(v.it.id)?" "+v.ou:""));return}
+ if(v.r==="large"){etat.large++;garde();dire("presque","<b>Presque !</b> "+v.m);return}
+ if(v.r==="defendable"){dire("presque",v.m);return}
+ const n0=compte().n,avant=niveau(n0);erreurs++;etat.pas++;garde();const chute=niveau(n0)<avant;if(chute)tableau();
+ dire("non","<b>Pas encore.</b> "+v.m+(chute?"<br><b>Attention, ton niveau baisse d’un cran :</b> tu as plus de « Pas encore » que de bonnes réponses. Prends ton temps, il remontera avec tes prochaines bonnes réponses.":SOIN&&etat.pas%3===0?"<br><b>🐢 Ce n’est pas une course !</b> Relis la phrase entière avant de coller.":""));
+ if(erreurs>=2)pause(Math.min(20,4+4*(erreurs-1)))}
+
+function melange(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const bravo=v=>(v.deux?"Cette liste cache même deux idées : ici, nous gardons "+v.it.full+". L’autre idée reste à trouver.":"L’expression complète est : "+v.it.full+".")+"<br><b>Pourquoi ici ?</b> "+RAISONS[v.it.id]+"<br>";
+function expliquer(v,S){const it=v.it;attente=it;let rates=0;peindre();
+ dire("ok","<b>Bon passage !</b> "+bravo(v));
+ const e=$("#etape");
+ const poser=()=>{e.replaceChildren(el("p",{innerHTML:"<b>Quand il est écrit cela, je comprends que…</b>"}),el("div",{className:"choix"},...melange(it.qcm.map((q,k)=>[q,k])).map(([q,k])=>{
+  const b=el("button",{textContent:k?q[0]:q});b.onclick=()=>{if(pauseT)return;
+   if(!k){valider(it,S,rates);return}
+   rates++;poser();dire("non","<b>Pas encore.</b> "+q[1]);pause(rates>1?10:5)};return b})))};
+ poser();$("#pd").scrollTo?.({top:0,behavior:"smooth"})}
+function valider(it,S,rates,info=""){if(incs[it.id])etat.corr++;const avant=niveau(compte().n);
+ etat.ok[it.id]={c:citation(),i:[...S].filter(i=>it.Z.has(i)),r:rates};garde();
+ const apres=niveau(compte().n);vider();tableau();
+ dire("ok",(apres>avant?"<b>Bravo, tu atteins un nouveau palier : "+NIV[apres].toLowerCase()+" !</b> ":bonus()?"<b>Bonus ⭐ Bien trouvé !</b> ":"<b>Bonne réponse, +1 !</b> ")+(info?info+" ":"")+(toutTrouve()?"<b>Extraordinaire, tu as relevé tous les indices du texte !</b>":apres>avant&&mission()?"<b>Mission bonus ⭐</b> Le texte cache encore des indices. Chaque nouvelle expression juste te donne une étoile.":mission()?"Il reste des indices à découvrir.":"Cherche un autre indice dans le texte."))}
+
+/* ===== TABLEAU ET JAUGE ===== */
+$("#jauge").append(el("i"));
+function lignes(c){return ITEMS.filter(i=>i.cat===c&&etat.ok[i.id]).map(i=>el("tr",{},el("td",{textContent:i.full}),...(EXPLIQUER?[el("td",{textContent:i.qcm[0]})]:[])))}
+const grille=l=>el("table",{},el("thead",{},el("tr",{},...(EXPLIQUER?["Quand il est écrit dans le texte…","je comprends que…"]:["Expressions relevées dans le texte"]).map(t=>el("th",{textContent:t})))),el("tbody",{},...l));
+function tableau(){const {n}=compte(),v=niveau(n);
+ $("#nb").textContent=Math.min(OBJECTIF,n);$("#nessais").textContent=etat.essais;$("#nbonus").textContent=bonus()?"+ "+bonus()+" bonus ⭐":"";$("#niveau").textContent=n?NIV[v]:"À toi de jouer !";$("#niveau").className=n?"badge n"+v:"";$("#jauge").className="jauge n"+v;
+ $("#jauge").firstChild.style.width=(mission()?100:n/PLEIN*100)+"%";[...$("#zones").children].forEach((e,i)=>e.classList.toggle("ici",n>0&&i===v));
+ $("#cartes").replaceChildren(...Object.entries(CATS).map(([c,o])=>{const att=BASE.filter(i=>i.cat===c),t=ITEMS.filter(i=>i.cat===c&&etat.ok[i.id]).length;
+  const b=el("button",{textContent:"💡 Coup de pouce",}),z=el("p",{className:"aide",hidden:true});
+  b.onclick=()=>{const it=att.find(i=>!fait(i));if(!it){z.textContent=mission()?"Relis lentement : parfois, un seul mot suffit à faire peur ou à étonner.":"Tu as déjà de très bons indices ici. Cherche aussi dans les autres catégories.";z.hidden=false;return}
+   const k=etat.niv[it.id]||0;if(k<2){etat.niv[it.id]=k+1;etat.aides++;garde()}
+   z.innerHTML=it.aide[0]+(k>0?"<br><b>Où chercher ?</b> "+it.aide[1]:"");z.hidden=false;b.textContent=k>0?"💡 Revoir l’aide":"💡 Un peu plus d’aide"};
+  const l=lignes(c);
+  return el("article",{className:"carte",style:"margin-bottom:12px"},el("div",{className:c},el("div",{},el("h2",{textContent:o.ico+" "+o.nom+(t?" : "+t:"")}),el("span",{className:"petit",textContent:o.def})),b),el("p",{className:"conseil",textContent:"🔎 "+CONSEILS[c]}),z,l.length?grille(l):el("p",{className:"muted",textContent:"Aucun passage pour l’instant."}))}))}
+
+/* ===== AIDE LEXICALE ===== */
+LEXIQUE.forEach(([m,d,q])=>{const b=el("button",{className:"lx",textContent:"?",hidden:true});b.setAttribute("aria-label","Aide pour : "+m);
+ const titre=trouve(m).map(i=>MOTS[i].t).join(" ").replace(/[\s,;:.]+$/,"");
+ b.onclick=()=>{document.querySelectorAll(".lx.ouvert").forEach(x=>x.classList.remove("ouvert"));b.classList.add("ouvert");
+  const z=$("#lexique"),i=el("p",{innerHTML:"<b>Pour réfléchir :</b> "+q,hidden:true}),bi=el("button",{textContent:"Un indice pour réfléchir"}),bf=el("button",{textContent:"Fermer"});
+  bi.onclick=()=>{i.hidden=false;bi.hidden=true;etat.aides++;garde()};bf.onclick=()=>{z.hidden=true;b.classList.remove("ouvert")};
+  z.replaceChildren(el("p",{innerHTML:"<b>"+titre+"</b> : "+d}),i,el("div",{className:"row"},bi,bf));z.hidden=false};
+ spans[trouve(m).at(-1)].after(b)});
+$("#bLex").onclick=e=>{const on=e.currentTarget.getAttribute("aria-pressed")!=="true";e.currentTarget.setAttribute("aria-pressed",on);
+ document.querySelectorAll(".lx").forEach(b=>{b.hidden=!on;b.classList.remove("ouvert")});$("#lexique").hidden=true};
+
+/* ===== LECTURE À VOIX HAUTE ===== */
+let lu=null;
+function lire(p,b){const s=window.speechSynthesis;if(!s){dire("presque","La lecture à voix haute n’est pas disponible sur cet appareil.");return}
+ const meme=lu===b;s.cancel();if(lu)lu.textContent="▶";lu=null;if(meme)return;
+ const u=new SpeechSynthesisUtterance(TEXTE[p]);u.lang="fr-FR";u.rate=.85;const v=s.getVoices().find(v=>/^fr/i.test(v.lang));if(v)u.voice=v;
+ u.onend=u.onerror=()=>{if(lu===b){b.textContent="▶";lu=null}};lu=b;b.textContent="■";s.speak(u)}
+
+/* ===== CONFORT DE LECTURE ===== */
+const DEF={police:"",taille:20,ligne:1.7,lettre:0,mot:0,fond:"",regle:false},DYS={...DEF,police:"OpenDyslexic",taille:20,ligne:2,lettre:.02,mot:.08};
+let conf={...DEF};try{conf={...DEF,...JSON.parse(localStorage.getItem(CLE+"-confort")||"{}")}}catch(e){}
+function confort(){const r=document.documentElement,s=r.style;
+ s.setProperty("--t-size",conf.taille+"px");s.setProperty("--t-line",conf.ligne);s.setProperty("--t-letter",conf.lettre+"em");s.setProperty("--t-word",conf.mot+"em");
+ conf.police?s.setProperty("--body",'"'+conf.police+'",Verdana,sans-serif'):s.removeProperty("--body");conf.police?s.setProperty("--display",'"'+conf.police+'",Verdana,sans-serif'):s.removeProperty("--display");r.dataset.fond=conf.fond;
+ $("#rPolice").value=conf.police;$("#rTaille").value=conf.taille;$("#rLigne").value=conf.ligne;$("#rLettre").value=conf.lettre;$("#rMot").value=conf.mot;$("#rFond").value=conf.fond;
+ $("#bRegle").setAttribute("aria-pressed",conf.regle);if(!conf.regle)$("#regle").hidden=true;
+ try{localStorage.setItem(CLE+"-confort",JSON.stringify(conf))}catch(e){}}
+for(const [id,k] of [["rPolice","police"],["rTaille","taille"],["rLigne","ligne"],["rLettre","lettre"],["rMot","mot"],["rFond","fond"]])$("#"+id).oninput=e=>{conf[k]=e.target.type==="range"?+e.target.value:e.target.value;confort()};
+$("#bDys").onclick=()=>{conf={...DYS,fond:conf.fond,regle:conf.regle};confort()};$("#bStd").onclick=()=>{conf={...DEF};confort()};
+$("#bRegle").onclick=()=>{conf.regle=!conf.regle;confort()};
+$("#bReg").onclick=e=>{const z=$("#reglages");z.hidden=!z.hidden;e.currentTarget.setAttribute("aria-expanded",!z.hidden)};
+const pt=$("#pt");pt.addEventListener("pointermove",e=>{if(!conf.regle)return;const r=$("#regle"),b=pt.getBoundingClientRect(),t=zoneT.getBoundingClientRect();
+ r.hidden=e.clientY<t.top||e.clientY>t.bottom;r.style.top=(e.clientY-b.top+pt.scrollTop-r.offsetHeight/2)+"px"});
+
+/* ===== SÉPARATEUR ===== */
+const sep=$("#sep");let larg=48;const poserL=v=>{larg=Math.max(28,Math.min(70,v));document.documentElement.style.setProperty("--gauche",larg+"%")};
+sep.onpointerdown=e=>sep.setPointerCapture(e.pointerId);sep.onpointermove=e=>{if(sep.hasPointerCapture(e.pointerId))poserL(e.clientX/innerWidth*100)};
+sep.onkeydown=e=>{if(e.key==="ArrowLeft")poserL(larg-3);if(e.key==="ArrowRight")poserL(larg+3)};
+
+/* ===== POURQUOI CE NIVEAU ? ===== sans jamais dire combien de réponses il reste */
+function pourquoi(){const {n}=compte(),b=brut(n),v=niveau(n),l=[];
+ if(!n)l.push("Tu n’as pas encore relevé d’expression juste. Ton niveau se calcule d’abord avec tes bonnes réponses.");
+ else l.push("Tu as trouvé "+n+" expression"+(n>1?"s":"")+" juste"+(n>1?"s":"")+". "+["C’est un début, mais il faut plus d’indices pour bien comprendre ce portrait.","Tu as compris une partie du portrait, mais il manque encore des indices importants.","Tu as compris l’essentiel du portrait. Encore quelques indices et tu passeras au niveau suivant.","C’est assez pour montrer que tu comprends très bien ce portrait."][b]);
+ const vides=Object.keys(CATS).filter(c=>!ITEMS.some(i=>i.cat===c&&etat.ok[i.id])).map(c=>"« "+CATS[c].nom+" »");
+ if(n&&vides.length)l.push("Tu n’as encore rien relevé dans "+vides.join(", ").replace(/, ([^,]*)$/," et $1")+".");
+ if(v<b)l.push("Tu as aussi "+etat.pas+" « Pas encore » : c’est plus que tes bonnes réponses, donc ton niveau a baissé d’un cran. Sans cela, il serait « "+NIV[b]+" ». Relis avant de coller, et il remontera.");
+ return l}
+$("#niveau").onclick=()=>{$("#pourquoi").replaceChildren(...pourquoi().map(t=>el("p",{textContent:t,style:"margin-bottom:8px"})));$("#dNiv").showModal()};
+
+/* ===== CONSEILS DU BILAN ===== une réussite, une méthode si besoin, une catégorie, une phrase selon le niveau */
+function conseils(){const {n}=compte(),l=[],nb=c=>ITEMS.filter(i=>i.cat===c&&etat.ok[i.id]).length,part=c=>nb(c)/ITEMS.filter(i=>i.cat===c).length;
+ const tri=Object.keys(CATS).sort((a,b)=>part(a)-part(b)),riche=Object.keys(CATS).sort((a,b)=>nb(b)-nb(a))[0];
+ if(etat.corr>=2)l.push("Bravo : tu as su corriger tes « Presque ! ». C’est comme cela qu’on progresse.");
+ else if(n>=4&&etat.pas*4<=n)l.push("Bravo : tu as pris le temps de relire, et cela se voit.");
+ else if(n)l.push("Bravo : "+{physique:"tu as bien observé l’apparence de la Thénardier.",morale:"tu as bien repéré le caractère de la Thénardier.",effets:"tu as bien vu ce que la Thénardier provoque chez les autres.",capacites:"tu as bien repéré ce qui est extraordinaire chez la Thénardier."}[riche]);
+ if(etat.pas>=4&&etat.pas>=etat.inc&&etat.pas>=etat.large)l.push("Avant de coller, demande-toi : est-ce que je le vois, est-ce son caractère, est-ce ce que ressentent les autres, ou est-ce un exploit ?");
+ else if(etat.inc>=3&&etat.inc>=etat.large)l.push("Relis ton passage tout seul : comprend-on de qui on parle et ce qui se passe ?");
+ else if(etat.large>=3)l.push("Garde seulement les mots qui prouvent ton idée.");
+ else if(n<4&&!etat.aides)l.push("Ouvre l’aide lexicale : un mot difficile cache souvent un indice.");
+ if(!toutTrouve())l.push(CATS[tri[0]].nom+" : "+CONSEILS[tri[0]]);
+ l.push(["Tu as commencé à entrer dans le texte. Réécoute-le, puis cherche une seule expression de plus.","Tu as de bons indices. Choisis une catégorie et relis le texte en ne pensant qu’à elle.","Tu comprends bien ce portrait. Cherche maintenant les images et les comparaisons.","Tu peux maintenant répondre à la question : la Thénardier est-elle un monstre ? Appuie-toi sur deux expressions."][niveau(n)]);
+ return l}
+
+/* ===== BILAN ===== */
+$("#bAide").onclick=()=>$("#dAide").showModal();
+document.querySelectorAll("[data-ferme]").forEach(b=>b.onclick=()=>b.closest("dialog").close());
+$("#bBilan").onclick=()=>{const {n}=compte(),direct=Object.values(etat.ok).filter(o=>!o.r).length,z=$("#bilan");
+ z.replaceChildren(el("p",{innerHTML:"<b class='badge n"+niveau(n)+"'>"+NIV[niveau(n)]+"</b> "+score()+"."}),
+  el("p",{className:"muted petit",textContent:"Essais : "+etat.essais+(n?", dont "+n+" réussi"+(n>1?"s":""):"")+". « Pas encore » : "+etat.pas+(EXPLIQUER?". Explications justes du premier coup : "+direct:"")+". Aides utilisées : "+etat.aides+"."}),
+  el("div",{id:"raison",className:"n"+niveau(n)},el("b",{textContent:"Pourquoi ce niveau ?"}),...pourquoi().map(t=>el("p",{textContent:t}))),
+  el("div",{id:"conseils"},el("h3",{textContent:"Mes conseils pour progresser"}),el("ul",{},...conseils().map(t=>el("li",{textContent:t})))),
+  ...Object.entries(CATS).flatMap(([c,o])=>{const l=lignes(c);
+   return[el("h3",{textContent:o.nom}),l.length?grille(l):el("p",{className:"muted petit",textContent:"Aucune expression relevée pour l’instant."})]}));
+ $("#rendu").hidden=true;$("#dBilan").showModal()};
+$("#bPrint").onclick=()=>print();
+
+/* ===== FICHE PDF À RENDRE ===== fabriquée dans le navigateur, rien n’est envoyé */
+const WIN={"’":0x92,"‘":0x91,"…":0x85,"–":0x96,"—":0x97,"œ":0x9c,"Œ":0x8c,"•":0x95,"“":0x93,"”":0x94,"€":0x80};
+const octets=t=>[...t].map(c=>{if(WIN[c])return String.fromCharCode(WIN[c]);if(c.charCodeAt(0)<256)return c;const d=c.normalize("NFD")[0];return d.charCodeAt(0)<128?d:"?"}).join("");
+function fichePdf(nom,classe){
+ const L=595,H=842,M=42,pages=[];let c,y;const cv=document.createElement("canvas").getContext("2d");
+ const larg=(t,z,g)=>{cv.font=(g?"bold ":"")+z+"px Arial, Helvetica, sans-serif";return cv.measureText(t).width*1.02};
+ const page=()=>{c=[];pages.push(c);y=H-M}, place=h=>{if(y-h<M+16)page()};
+ const ecrit=(t,x,yy,z,g,col)=>c.push(col+" rg BT /"+(g?"F2":"F1")+" "+z+" Tf "+x+" "+yy.toFixed(1)+" Td ("+octets(t).replace(/[\\()]/g,"\\$&")+") Tj ET");
+ const coupe=(t,z,g,w)=>{const out=[];let l="";for(const m of t.split(" ")){const e=l?l+" "+m:m;if(l&&larg(e,z,g)>w){out.push(l);l=m}else l=e}out.push(l);return out};
+ const para=(t,{z=12,g=false,x=M,col="0.1 0.1 0.15",ap=4}={})=>{for(const l of coupe(t,z,g,L-M-x)){place(z*1.5);y-=z*1.5;ecrit(l,x,y+z*.4,z,g,col)}y-=ap};
+ const BLEU="0.08 0.15 0.42",GRIS="0.35 0.36 0.42",n=compte().n,v=niveau(n);
+ page();
+ para("Le portrait de la Thénardier",{z:20,g:true,col:BLEU,ap:0});
+ para("Victor Hugo, Les Misérables, 1862",{z:11,col:GRIS,ap:8});
+ para("Prénom et nom\u00a0: "+nom+(classe?"      Classe\u00a0: "+classe:"")+"      Date\u00a0: "+new Date().toLocaleDateString("fr-FR"),{ap:10});
+ const b=NIV[v],w=larg(b,13,true)+20;place(26);y-=24;
+ c.push(["0.827 0.184 0.184","0.961 0.576 0.133","0.122 0.435 0.769","0.165 0.522 0.251"][v]+" rg "+M+" "+y.toFixed(1)+" "+w.toFixed(1)+" 22 re f");
+ ecrit(b,M+10,y+6.5,13,true,v===1?"0.1 0.1 0.15":"1 1 1");
+ ecrit(score().replace(" ⭐",""),M+w+12,y+6.5,13,true,"0.1 0.1 0.15");y-=6;
+ para("Essais\u00a0: "+etat.essais+".   «\u00a0Pas encore\u00a0»\u00a0: "+etat.pas+".   Aides utilisées\u00a0: "+etat.aides+".",{z:10.5,col:GRIS,ap:8});
+ const titre=(t,h=56)=>{place(h);para(t,{z:15,g:true,col:BLEU,ap:0});c.push("0.75 0.76 0.8 RG 0.8 w "+M+" "+(y+1).toFixed(1)+" m "+(L-M)+" "+(y+1).toFixed(1)+" l S");y-=3};
+ const puce=(t,o)=>{place(20);ecrit("•",M+4,y-13.2,12,false,BLEU);para(t,{x:M+18,ap:3,...o})};
+ titre("Pourquoi ce niveau ?");pourquoi().forEach(t=>puce(t));y-=8;
+ titre("Mes conseils pour progresser");conseils().forEach(t=>puce(t));y-=8;
+ for(const [k,o] of Object.entries(CATS)){const l=ITEMS.filter(i=>i.cat===k&&etat.ok[i.id]);titre(o.nom,l.length?100:56);
+  if(!l.length)para("Aucune expression relevée.",{col:GRIS});
+  for(const i of l){place((coupe(i.full,12,false,L-2*M-18).length*18)+(coupe(RAISONS[i.id],11,false,L-2*M-18).length*16.5)+4);puce(i.full,{ap:0});para(RAISONS[i.id],{z:11,x:M+18,col:GRIS,ap:EXPLIQUER?0:5});if(EXPLIQUER)para("Je comprends que\u00a0: "+i.qcm[0],{x:M+18,col:GRIS})}
+  y-=8}
+ pages.forEach((p,i)=>{c=p;ecrit((nom?nom+" - ":"")+"page "+(i+1)+" / "+pages.length,M,24,9,false,GRIS)});
+ const obj=["<</Type/Catalog/Pages 2 0 R/Lang(fr-FR)>>","<</Type/Pages/Count "+pages.length+"/Kids["+pages.map((_,i)=>(5+2*i)+" 0 R").join(" ")+"]>>",
+  "<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>>","<</Type/Font/Subtype/Type1/BaseFont/Helvetica-Bold/Encoding/WinAnsiEncoding>>"];
+ pages.forEach((p,i)=>{const t=p.join("\n");obj.push("<</Type/Page/Parent 2 0 R/MediaBox[0 0 "+L+" "+H+"]/Resources<</Font<</F1 3 0 R/F2 4 0 R>>>>/Contents "+(6+2*i)+" 0 R>>","<</Length "+t.length+">>\nstream\n"+t+"\nendstream")});
+ let d="%PDF-1.4\n";const pos=obj.map((o,i)=>{const p=d.length;d+=(i+1)+" 0 obj\n"+o+"\nendobj\n";return p}),x=d.length;
+ d+="xref\n0 "+(obj.length+1)+"\n0000000000 65535 f \n"+pos.map(p=>String(p).padStart(10,"0")+" 00000 n \n").join("")+"trailer\n<</Size "+(obj.length+1)+"/Root 1 0 R>>\nstartxref\n"+x+"\n%%EOF";
+ return Uint8Array.from(d,k=>k.charCodeAt(0))}
+$("#bPdf").onclick=()=>{const nom=$("#prenom").value.trim(),classe=$("#classe").value.trim(),m=$("#rendu");m.hidden=false;
+ if(!nom){m.className="fb np presque";m.textContent="Écris d’abord ton prénom et ton nom : ton professeur doit savoir à qui est la fiche.";$("#prenom").focus();return}
+ const fichier="Thenardier_"+(nom.replace(/œ/g,"oe").replace(/Œ/g,"Oe").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Za-z0-9]+/g,"_").replace(/^_|_$/g,"")||"eleve")+".pdf";
+ const u=URL.createObjectURL(new Blob([fichePdf(nom,classe)],{type:"application/pdf"})),a=el("a",{href:u,download:fichier});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
+ m.className="fb np ok";m.innerHTML="<b>Ta fiche est prête !</b> Elle s’appelle <b>"+fichier+"</b> et se trouve dans tes téléchargements. Ouvre École directe et dépose ce fichier dans le devoir demandé."};
+let sur=false;$("#bZero").onclick=e=>{const b=e.currentTarget;if(!sur){sur=true;b.textContent="Tout effacer ? Clique encore pour confirmer";setTimeout(()=>{sur=false;b.textContent="Tout recommencer"},4000);return}
+ sur=false;b.textContent="Tout recommencer";clearInterval(pauseT);pauseT=null;etat=NEUF();refus.clear();incs={};erreurs=0;$("#prenom").value=$("#classe").value="";$("#rendu").hidden=true;garde();vider();tableau();dire();$("#dBilan").close()};
+
+document.querySelectorAll(".expl").forEach(e=>e.hidden=!EXPLIQUER);
+confort();tableau();peindre();
+if(!Object.keys(etat.ok).length&&!etat.essais)$("#dAide").showModal();
+</script>
+</body>
+</html>
