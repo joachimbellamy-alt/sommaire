@@ -212,6 +212,7 @@ function migrerDepuisLocalStorage() {
 }
 
 async function sauvegarderSupports() {
+    if (window.compte) window.compte.apresSauvegarde();
     try {
         const db = await ouvrirDB();
         await new Promise((resolve, reject) => {
@@ -1105,6 +1106,7 @@ function afficherVue(nom) {
     const titreEl = document.getElementById('titreHeader');
     if (titreEl) titreEl.textContent = titres[nom] || 'Mes révisions';
     vueActuelle = nom;
+    if (window.compte) window.compte.changementDeVue();
     if (nom === 'edition') {
         // Hauteur réelle de l'en-tête, pour coller la barre d'outils juste dessous.
         const entete = document.querySelector('header');
@@ -6437,6 +6439,7 @@ async function traiterImportDepuisLien() {
     afficherBanniereEcranAccueilSiBesoin();
     verifierOnboarding();
     await traiterImportDepuisLien();
+    if (window.compte) window.compte.demarrer(); // après le chargement des fiches
 
     if ('serviceWorker' in navigator) {
         // BUG CRITIQUE corrigé ici (v127) : ce bloc attendait l'événement

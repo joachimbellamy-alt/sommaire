@@ -1101,6 +1101,25 @@ body.filtre-actif .masque:not(.due){display:none;}
 
 <!-- ===================== VUE RÉGLAGES ===================== -->
 <div id="vueReglages" style="display:none;">
+    <div id="blocCompte" class="settings-group" style="padding:14px;display:none;">
+        <div style="font-weight:600;margin-bottom:8px;">👤 Mon compte</div>
+        <form id="compteFormulaire" novalidate>
+            <p style="margin:0 0 10px;font-size:14px;line-height:1.5;">Retrouve tes fiches et tes progrès sur tous tes appareils.</p>
+            <input type="email" id="compteEmail" autocomplete="username" placeholder="Adresse e-mail" aria-label="Adresse e-mail" style="width:100%;box-sizing:border-box;border:1px solid #D1D1D6;border-radius:8px;padding:10px;font-size:16px;font-family:inherit;margin-bottom:8px;">
+            <input type="password" id="compteMdp" autocomplete="current-password" placeholder="Mot de passe" aria-label="Mot de passe" style="width:100%;box-sizing:border-box;border:1px solid #D1D1D6;border-radius:8px;padding:10px;font-size:16px;font-family:inherit;margin-bottom:10px;">
+            <button type="submit" id="compteBoutonConnexion" style="-webkit-appearance:none;width:100%;background:#007AFF;color:#fff;border:none;border-radius:10px;padding:12px;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit;">Se connecter</button>
+            <p style="margin:8px 0 0;font-size:12px;color:#6E6E73;">Facultatif : l'appli fonctionne aussi sans compte.</p>
+        </form>
+        <div id="compteConnecte" style="display:none;">
+            <div id="compteAdresse" style="font-size:14px;word-break:break-all;"></div>
+            <div id="compteEtat" style="color:#1A7A35;margin:8px 0 2px;font-size:14px;"></div>
+            <div id="compteDate" style="font-size:12px;color:#6E6E73;margin-bottom:12px;"></div>
+            <button type="button" id="compteSynchroniser" style="-webkit-appearance:none;width:100%;background:#fff;color:#007AFF;border:1px solid #007AFF;border-radius:10px;padding:10px;font-size:14px;cursor:pointer;font-family:inherit;margin-bottom:6px;">Synchroniser maintenant</button>
+            <button type="button" id="compteDeconnexion" style="-webkit-appearance:none;width:100%;background:none;color:#D70015;border:none;padding:8px;font-size:14px;cursor:pointer;font-family:inherit;">Se déconnecter</button>
+        </div>
+        <div id="compteMessage" aria-live="polite" style="font-size:13px;color:#8a5500;margin-top:8px;"></div>
+    </div>
+
     <div class="settings-group">
         <div class="settings-row" onclick="ouvrirModalDys()">
             <span class="settings-icon">Aa</span>
@@ -1708,5 +1727,6 @@ body.filtre-actif .masque:not(.due){display:none;}
 </div>
 
 <script src="app.js"></script>
+<script src="compte.js"></script>
 </body>
 </html>

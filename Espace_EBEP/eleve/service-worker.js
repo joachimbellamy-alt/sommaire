@@ -1,4 +1,4 @@
-const CACHE_NAME = 'memo-eleve-v148';
+const CACHE_NAME = 'memo-eleve-v149';
 // Cache à part pour KaTeX (formules mathématiques) : rempli à la première
 // utilisation d'une formule, et conservé d'une version de l'app à l'autre pour
 // ne pas obliger à le retélécharger à chaque mise à jour.
@@ -7,6 +7,7 @@ const FICHIERS_A_METTRE_EN_CACHE = [
     './',
     './index.html',
     './app.js',
+    './compte.js',
     './manifest.json',
     './icon-192.png',
     './icon-512.png'
@@ -46,6 +47,8 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
     if (event.request.method !== 'GET') return;
+    // Les échanges avec le compte en ligne ne passent jamais par le cache.
+    if (new URL(event.request.url).hostname.endsWith('.supabase.co')) return;
     event.respondWith(
         caches.match(event.request).then((reponseCache) => {
             if (reponseCache) return reponseCache;
