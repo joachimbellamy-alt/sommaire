@@ -14,56 +14,56 @@
       "creeLe": 1798809247874,
       "cartes": [
         {
-          "question": "Quelles sont les quatre voyelles du passé simple ?",
+          "question": "Quelles sont les quatre voyelles qui permettent de reconnaître un verbe au passé simple ?",
           "reponse": "a (ou è), i, u, in"
         },
         {
-          "question": "Infinitif en -er : quelle voyelle ?",
-          "reponse": "a (è avec ils, elles)",
+          "question": "Au passé simple, quelle voyelle prennent les verbes en -er, comme « tomber » ?",
+          "reponse": "a, et è avec « ils » ou « elles »",
           "exemple": "il tomba, ils tombèrent"
         },
         {
-          "question": "Infinitif en -ir ou -re : quelle voyelle, le plus souvent ?",
+          "question": "Au passé simple, quelle voyelle prennent la plupart des verbes en -ir et en -re, comme « finir » et « prendre » ?",
           "reponse": "i",
           "exemple": "il finit, il prit"
         },
         {
-          "question": "Infinitif en -oir ou -oire : quelle voyelle, le plus souvent ?",
+          "question": "Au passé simple, quelle voyelle prennent la plupart des verbes en -oir et en -oire, comme « vouloir » et « boire » ?",
           "reponse": "u",
           "exemple": "il voulut, il but"
         },
         {
-          "question": "Infinitif en -enir : quelle voyelle ?",
+          "question": "Au passé simple, quelle voyelle prennent les verbes en -enir, comme « venir » et « devenir » ?",
           "reponse": "in",
           "exemple": "il vint, il devint"
         },
         {
-          "question": "Quelle marque avec nous ?",
+          "question": "Tu conjugues un verbe au passé simple avec « nous ». Quelles lettres écris-tu à la fin, et quel accent ne dois-tu pas oublier ?",
           "reponse": "-mes, avec un accent circonflexe sur la voyelle",
           "exemple": "nous partîmes"
         },
         {
-          "question": "Quelle marque avec ils, elles ?",
+          "question": "Tu conjugues un verbe au passé simple avec « ils » ou « elles ». Quelles lettres écris-tu toujours à la fin ?",
           "reponse": "-rent",
           "exemple": "ils regardèrent, elles prirent"
         },
         {
-          "question": "Quelle marque avec il, elle, on pour un verbe en -er ?",
-          "reponse": "Rien : pas de -t",
+          "question": "Tu conjugues un verbe en -er, comme « regarder », au passé simple avec « il », « elle » ou « on ». Faut-il écrire un -t à la fin ?",
+          "reponse": "Non, le verbe se termine par -a, sans -t",
           "exemple": "elle regarda"
         },
         {
-          "question": "Quelle marque avec il, elle, on pour les autres verbes ?",
+          "question": "Tu conjugues un verbe qui n’est pas en -er, comme « partir », au passé simple avec « il », « elle » ou « on ». Quelle lettre écris-tu à la fin ?",
           "reponse": "-t",
           "exemple": "elle partit"
         },
         {
-          "question": "Quelle marque avec je pour un verbe en -er ?",
+          "question": "Tu conjugues un verbe en -er, comme « regarder », au passé simple avec « je ». Quelle lettre écris-tu après le -a ?",
           "reponse": "-i",
           "exemple": "je regardai"
         },
         {
-          "question": "Quelle marque avec je pour les autres verbes ?",
+          "question": "Tu conjugues un verbe qui n’est pas en -er, comme « finir », au passé simple avec « je ». Quelle lettre écris-tu à la fin ?",
           "reponse": "-s",
           "exemple": "je finis, je vins"
         },
