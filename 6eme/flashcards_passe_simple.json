@@ -1,0 +1,77 @@
+{
+  "type": "sauvegarde-memo-revisions",
+  "version": 1,
+  "exporteLe": "2027-01-01T13:14:07.000Z",
+  "supports": [
+    {
+      "id": "6e-monstres-passe-simple-cours",
+      "nom": "Le passé simple",
+      "matiere": "Français",
+      "chapitre": "Les monstres — Le passé simple",
+      "type": "texte",
+      "etat": {},
+      "mode": "simple",
+      "creeLe": 1798809247874,
+      "cartes": [
+        {
+          "question": "Quelles sont les quatre voyelles du passé simple ?",
+          "reponse": "a (ou è), i, u, in"
+        },
+        {
+          "question": "Infinitif en -er : quelle voyelle ?",
+          "reponse": "a (è avec ils, elles)",
+          "exemple": "il tomba, ils tombèrent"
+        },
+        {
+          "question": "Infinitif en -ir ou -re : quelle voyelle, le plus souvent ?",
+          "reponse": "i",
+          "exemple": "il finit, il prit"
+        },
+        {
+          "question": "Infinitif en -oir ou -oire : quelle voyelle, le plus souvent ?",
+          "reponse": "u",
+          "exemple": "il voulut, il but"
+        },
+        {
+          "question": "Infinitif en -enir : quelle voyelle ?",
+          "reponse": "in",
+          "exemple": "il vint, il devint"
+        },
+        {
+          "question": "Quelle marque avec nous ?",
+          "reponse": "-mes, avec un accent circonflexe sur la voyelle",
+          "exemple": "nous partîmes"
+        },
+        {
+          "question": "Quelle marque avec ils, elles ?",
+          "reponse": "-rent",
+          "exemple": "ils regardèrent, elles prirent"
+        },
+        {
+          "question": "Quelle marque avec il, elle, on pour un verbe en -er ?",
+          "reponse": "Rien : pas de -t",
+          "exemple": "elle regarda"
+        },
+        {
+          "question": "Quelle marque avec il, elle, on pour les autres verbes ?",
+          "reponse": "-t",
+          "exemple": "elle partit"
+        },
+        {
+          "question": "Quelle marque avec je pour un verbe en -er ?",
+          "reponse": "-i",
+          "exemple": "je regardai"
+        },
+        {
+          "question": "Quelle marque avec je pour les autres verbes ?",
+          "reponse": "-s",
+          "exemple": "je finis, je vins"
+        },
+        {
+          "question": "Dans un récit, à quoi sert le passé simple ?",
+          "reponse": "À raconter les actions qui font avancer l’histoire."
+        }
+      ]
+    }
+  ]
+}
